@@ -1,0 +1,39 @@
+/* act six: the festival, and the roof after it */
+#ov .tally{font:400 24px Jua,sans-serif;color:var(--red);min-height:32px}
+.fd{cursor:grab;touch-action:none}#vf{touch-action:none}.cnt{cursor:pointer;transition:opacity .4s}.cnt.got{opacity:.32}.cnt.wait{cursor:default}
+.cnt:not(.wait):not(.got):hover{filter:brightness(1.12)}.fd:focus-visible,.cnt:focus-visible,#fw:focus-visible{outline:4px solid var(--red);outline-offset:2px}
+#ov .pads button{min-width:104px;text-align:center;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+#ov .cap.said{font-family:"Gowun Batang",serif;font-size:22px}
+.talk1{animation:tk .22s infinite alternate}@keyframes tk{to{transform:translate(300px,368px) scale(1.75)}}
+/* taking the game down */
+.gone{visibility:hidden!important}
+.take{cursor:pointer;animation:wob .7s ease-in-out infinite alternate;outline:3px dashed #ffe58a;outline-offset:5px;border-radius:8px}
+#panel .take{outline-color:var(--red)}#note.take{outline-color:var(--red);outline-offset:3px}
+@keyframes wob{from{transform:rotate(-.8deg)}to{transform:rotate(.8deg)}}
+.rip{animation:rip .5s ease-in forwards!important;transform-origin:0 0}@keyframes rip{to{transform:rotate(24deg) translateY(120px);opacity:0}}
+.stk.pulled{transition:none}.stk.pulled .pl{animation:away .5s ease-in forwards}@keyframes away{to{transform:rotate(80deg) translateY(-60px) scale(.5);opacity:0}}
+/* the dark */
+body.dark #ov{background:#17131f;color:#e9dfe6}body.dark #ov button{background:#3b3049;box-shadow:none;font-family:"Gowun Batang",serif}
+body.dark #ov .cap{font-family:"Gowun Batang",serif;font-size:19px}body.dark #hud{display:none}body.dark .bag button{background:#3b3049;color:#e9dfe6;box-shadow:none;font-family:"Gowun Batang",serif}
+body.dark #panel h3{color:#b9a9bd;font-family:"Gowun Batang",serif}body.dark #panel h2{font-family:"Gowun Batang",serif}
+body.dark .mark path{fill:#ffcf7a;stroke:none;opacity:.8}body.dark :focus-visible{outline-color:#ffcf7a}
+body.dark .talk .face{background:#2d2540}
+.crs{animation:cr 1s infinite alternate}@keyframes cr{from{opacity:.4}}
+.strips{width:min(100%,640px);display:grid;gap:0;flex:1;align-content:center}
+body.dark #ov .strips button{background:#efe3c4;color:#3a2e28;border-radius:0;border-bottom:2px dashed #a8957a;text-align:left;min-height:40px;padding:5px 14px;font-size:17px;transition:transform .5s,opacity .5s}
+body.dark #ov .strips button:hover{background:#fff3d6}#ov .strips i{font-style:normal;color:#9a3b30}#ov .strips .torn{transform:translateX(26px) rotate(1.2deg);opacity:.42;pointer-events:none}
+#ov .pull{width:min(80%,400px);height:16px;border-radius:8px;background:#2d2540;position:relative;flex:none}#ov .pull i{position:absolute;top:-5px;width:12px;height:26px;margin-left:-6px;border-radius:6px;background:#ffcf7a}
+body.dark #ov .hold i{background:#ffcf7a44}
+/* before tonight, and after */
+#form{min-height:100%;display:grid;place-items:center;background:#17131f;color:#e9dfe6;font-family:"Gowun Batang",serif;padding:24px 16px}
+#form>div{max-width:560px;width:100%}#form p{font-size:20px;margin:0 0 18px}#form .box{background:#efe3c4;color:#3a2e28;padding:20px 24px;margin:0 0 20px;font-size:21px}#form .box b{display:block;border:2px solid #3a2e28;height:54px;margin-top:12px}
+#form button{display:block;width:100%;margin:0 0 12px;background:#3b3049;box-shadow:none;font-family:inherit;font-size:19px;padding:12px 18px}#form small{font-size:15px;color:#b9a9bd}
+#fin{min-height:100%;display:grid;place-items:center;text-align:center;background:#c9c0b8;color:#3a2430;padding:24px}#fin h1{font:400 clamp(34px,7vw,60px)/1.1 "Gowun Batang",serif;margin:0 0 8px}#fin p{font:400 19px "Gowun Batang",serif;margin:0 0 26px}#fin button{background:#6b5648;box-shadow:none;font-family:"Gowun Batang",serif;padding:12px 26px}
+@media(max-width:560px){body.dark #ov .strips button{font-size:14px;min-height:34px;padding:3px 8px}#ov .cap{font-size:15px;min-height:44px}#ov .pads button{min-width:84px}body.dark #ov .cap{font-size:16px}}
+body.dark .link{color:#b9a9bd!important}
+#ov .strips.all .torn{opacity:1}
+#ov .grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;width:min(96%,720px);background:#59565f;border-radius:14px;padding:14px}
+#ov .grid button{display:grid;justify-items:center;align-content:start;gap:8px;background:#f4efe6;color:var(--ink);box-shadow:none;padding:12px 6px;font-size:15px;line-height:1.2;text-align:center;border-radius:8px}
+#ov .grid u{width:26px;height:46px;border-radius:6px;background:linear-gradient(#ffd34d 50%,#b9b2a8 50%);border:3px solid #59565f}#ov .grid .off{background:#a39d98}#ov .grid .off u{background:linear-gradient(#77716e 50%,#d9322e 50%)}
+#ov .fest{font:400 19px Jua;display:flex;gap:10px;align-items:center}#ov .fest b{font-weight:400;color:var(--red);min-width:52px}#ov .fest i{width:min(40vw,260px);height:16px;border-radius:9px;background:#8f1b1e;overflow:hidden}#ov .fest i u{display:block;height:100%;background:linear-gradient(#ffe58a,#ffb52e);transition:width .6s}
+@media(max-width:560px){#ov .grid{gap:5px;padding:6px}#ov .grid button{font-size:12px;padding:5px 2px;gap:3px}#ov .grid u{width:18px;height:24px}}

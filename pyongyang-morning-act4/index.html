@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>The House on the Hill</title>
+<meta name="claude:search" content="Act four of Pyongyang Morning, a satirical point-and-click cozy game. You play Bora, who carries a gift up to a grand house kept ready every night for a Special Guest nobody has ever seen. Sort deliveries, draw a bath, serve dinner to an empty chair and light the lamps. Illustrated red and gold rooms, storybook side panel, smiling stickers.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Gowun+Batang&family=Gowun+Dodum&family=Jua&display=swap">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header id="hud">
+  <h1>Pyongyang Morning</h1>
+  <div class="warm"><span><span id="wlab">Warmth</span> <b id="wnum">100%</b></span><i><u id="wbar"></u></i></div>
+  <div class="wx">Weather <b>Sunny</b></div>
+  <button id="snd" aria-pressed="true">Music on</button>
+</header>
+<main>
+  <section id="left">
+    <div id="stage"><div id="scroll"></div><div id="ov" hidden></div><div id="fade" hidden></div></div>
+    <p id="note" aria-live="polite"></p>
+  </section>
+  <aside id="panel" aria-live="polite"></aside>
+</main>
+<div id="full"></div>
+<script src="js/music.js"></script>
+<script src="js/sound.js"></script>
+<script src="js/art.js"></script>
+<script src="js/shared-kite.js"></script>
+<script src="js/house.js"></script>
+<script src="js/tasks.js"></script>
+<script src="js/game.js"></script>
+</body>
+</html>
