@@ -87,3 +87,35 @@ for (const k of ['chol', 'hana', 'min']) D[k] = (old => async function () {
   f.kicks = await jegiTask([['Chol', 'Nothing with singing in it, please. I was asleep for the singing.'], ['Bora', 'We’ll keep that one safe.'], ['Chol', 'I’ve been late twice, too. And I haven’t got a pencil.'], ['Chol', 'My mom’s on nights, and there’s the little one. It’s fine. I sleep in the songs.'], ['Hana', 'I’ve got eleven! I was cold. I was cold again. I told my mom I was hungry.'], ['Bora', 'Those are too good to use up.'], ['Hana', 'Oh! Can I have one of Eun-bi’s, then?'], ['Hana', 'Teacher Yun ties my scarf. And I never know which bit of a joke is the joke.'], ['Min-ho', 'I don’t need one. I was late. I was counting trucks.'], ['Min-ho', 'They go up the hill full and come down empty. You can tell by the tires.'], ['Bora', 'Just say you were late.'], ['Min-ho', 'It was forty minutes. …One minute. All right. It’s still true, it’s just not all of it.']]);
   f.m_chol = f.m_hana = f.m_min = 1; warm(30); save(); render(1); note('Recess was used in full! Take the faults to Eun-bi.');
 })(D[k]);
+
+// ---- under the wall: winding in what's left of the string ----
+// It ends up in the tin that Min-ho gives away in the evening.
+async function windTask(lines) {
+  page2('', R(-1800, -900, 4400, 2400, '#b9c2c0') + [...Array(9)].map((_, r) => [...Array(30)].map((_, i) => R(-1800 + i * 150 + (r % 2) * 75, -420 + r * 70, 146, 66, ['#a9b2b1', '#aeb7b5', '#a4adad'][(i * 7 + r * 3) % 3], 3)).join('')).join('') + R(-1800, 206, 4400, 1400, '#8fa47c') + R(-1800, 206, 4400, 10, '#7a8f69') + [...Array(60)].map((_, i) => L(`M${-700 + i * 37} ${222 + (i * 53) % 92}l-4-12m4 12l3-14`, '#7a8f69', 3)).join('') + '<g id="wn"></g>', 'There’s a lot of string left, and nothing on the end. Go round and round, and wind it in.', BTN('left', '◀', '') + BTN('up', '▲', '') + BTN('right', '▶', '') + BTN('down', '▼', ''));
+  ov.classList.add('own', 'still', 'wind3'); const h = hands(), tell = telling(lines, 70), ALL = lines.length + 3; let last = null, turn = 0, seen = 0, mx = null, t = 0, end = 0, idle = 0, pulls = 0, want = 0; const DEG = { right: 0, down: Math.PI / 2, left: Math.PI, up: -Math.PI / 2 };
+  mouse2((x, y, d) => { mx = Math.hypot(x - 380, y - 190) > 16 ? Math.atan2(y - 190, x - 380) : null; });
+  await frames(dt => {
+    h.read(); t += dt; tell.tick(dt); let a = Math.hypot(h.x, h.y) > .5 ? Math.atan2(h.y, h.x) : h.dir ? DEG[h.dir] : mx; mx = null;
+    if (a !== null && a !== undefined) { if (last !== null) { const d = Math.atan2(Math.sin(a - last), Math.cos(a - last)); if (Math.abs(d) < 2.4) { turn += d; idle = 0; } } last = a; } idle += dt;
+    if (Math.abs(turn) - seen > Math.PI * 1.7) { if (tell.pull()) { seen = Math.abs(turn); pulls++; Snd.fx('creak'); if (tell.over) { end = .01; Snd.fx('ok'); } } else if (!end) seen = Math.abs(turn) - Math.PI * 1.7; } if (Math.abs(turn) < seen - Math.PI * 1.8) seen = Math.abs(turn);
+    if (end) end += dt; want = Math.floor(t * 2.2) % 4; q2('.moves').querySelectorAll('button').forEach((b, i) => b.classList.toggle('hint', idle > 1.2 && !end && i === want));
+    const p = end ? 1 : Math.min(1, pulls / ALL), len = 720 * (1 - p), sp = tell.i >= 0 && tell.shown < tell.goal ? lines[tell.i][0] : '', A = last === null ? -1 : last, bob = n => sp === n ? Math.abs(Math.sin(t * 9)) * 1.5 : 0;
+    let s = `M424 226`; for (let x = 0; x < len; x += 24) s += `L${432 + x} ${(268 + Math.sin(x / 38 + turn * .25) * (10 + x / 40) + Math.min(30, x / 9)).toFixed(1)}`;
+    put2('#wn', (len > 20 ? `<path d="${s}" fill="none" stroke="#fbf6ea" stroke-width="3" stroke-linejoin="round"/>` : '') + E(250, 306, 50, 8, '#0002') + G(250, 306 - bob('Bora'), `<g transform="scale(1.18)">${hero()}</g>`) + E(520, 306, 46, 8, '#0002') + G(520, 306 - bob('Min-ho'), `<g transform="scale(-1.18 1.18)">${(Who.min || Who.minho)()}</g>`)
+      + L('M292 226L352 214', '#f4efe6', 12) + C(348, 214, 9, '#f0c4a4') + E(380, 306, 56, 8, '#0002') + P('M330 302q-6-50 22-58h58q26 10 20 58z', '#8d9695') + P('M340 262q4-14 20-16h40q-30 6-60 16z', '#a7b0ae') + R(338, 146, 84, 100, '#c9483f', 8) + R(334, 140, 92, 12, '#e0c27a', 5) + R(334, 238, 92, 12, '#e0c27a', 5) + [...Array(3 + Math.round(p * 11))].map((_, i) => L(`M336 ${232 - i * 6}q44 ${i % 2 ? 9 : 5} 88 -3`, i % 3 ? '#fbf6ea' : '#e9dfc8', 5)).join('')
+      + L(`M380 190L${380 + Math.cos(A) * 58} ${190 + Math.sin(A) * 38}`, '#6b4a34', 7) + C(380, 190, 7, '#6b4a34') + C(380 + Math.cos(A) * 58, 190 + Math.sin(A) * 38, 11, '#f0c4a4'));
+    return end > 1.8;
+  });
+  h.off(); ov.onpointermove = ov.onpointerdown = null; ov.className = ''; closeOv();
+}
+D.wallTalk = async () => {
+  const f = S.f; await say('min', 'It went down on the other side. I saw the tail go.'); Snd.fx('knock'); await wait(1300);
+  await say('min', 'I’ve knocked. I knocked twice.', 'Put your ear on it. Go on.');
+  $('#panel').innerHTML = ''; Snd.lev('windG', .04, 2); Snd.lev('rainG', .05, 3); note('Water, falling on water. Nothing else.'); await wait(4200); note('It smells of bread.'); await wait(3400); note(''); Snd.lev('rainG', 0, 2); Snd.lev('windG', .12, 2);
+  await windTask([['Min-ho', 'That’s Comrade Jin’s buns. That’s the one that got burnt on the side. I’d know it anywhere.'], ['Bora', 'Do you think somebody will throw it back?'], ['Min-ho', 'No. You’d hear feet. There aren’t any feet.'], ['Bora', 'Are you scared of anything?'], ['Min-ho', 'Dogs. Big ones.'], ['Min-ho', 'And when grown-ups stop in the middle of what they’re saying. I always think they’ve seen a dog.'], ['Bora', S.knows ? 'Uncle Pak gave you this string.' : 'The man on the bench gave you this string.']]);
+  render(1); const a = await ask('min', 'Is he in there?', ['I don’t know.', 'I don’t think so.', '(Say nothing.)']); await say('min', ...[['Me neither. I looked in the places I could think of.'], ['No. He’d have knocked back.'], ['He’d have liked the kite. He’d have said it was crooked, and then he’d have liked it.']][a]);
+  Snd.fx('bell'); await wait(1500); await say('min', 'That’s Circle. We’re really late.');
+  const k = await ask('min', 'What do I say, if they ask me?', ['Say one minute. Only that. Please, Min-ho.', 'Whatever you say, don’t say this.', 'What do you want to say?']);
+  await say('min', ...[['One minute. Only that.', 'What if they ask why?'], ['Which bit?', 'There’s quite a lot of it.'], ['What happened.', 'It isn’t anything bad. It’s just what happened.']][k]);
+  f.talked = 1; await step('evening');
+};
