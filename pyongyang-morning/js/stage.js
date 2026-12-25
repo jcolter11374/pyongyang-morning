@@ -5,14 +5,18 @@
 (() => {
   const root = document.documentElement, clamp = (v, a, b) => Math.max(a, Math.min(b, v)), FLOOR = 640;
   let cam = null, lift = 0, zoom = 1, last = 0;
-  Game.lying = () => innerWidth > innerHeight * 1.15;
+  // From act two on there are only wide rooms. In a tall window a card asks for the window to be turned.
+  const WIDE_ONLY = [2, 3], only = () => { const g = Game.running(); return !!g && WIDE_ONLY.includes(g.n); }, sideways = () => innerWidth > innerHeight * 1.15;
+  Game.lying = () => sideways() || only();
+  const turn = document.createElement('div'); turn.id = 'turn'; turn.hidden = true; turn.innerHTML = '<p><b>The view is wider than this.</b>Please turn your device on its side, or make the window wider. The country will wait.</p>';
+  addEventListener('DOMContentLoaded', () => document.body.append(turn)); const ask = () => { const h = sideways() || !only(); if (turn.hidden !== h) turn.hidden = h; };
   Game.full = false; Game.lookAt = null; Game.close = null;                       // where the camera should also look, and { x, y, h } for a close-up
   Game.wide = on => { if (root.classList.contains('wide') !== on) { root.classList.toggle('wide', on); cam = null; dispatchEvent(new Event('fit')); } };
   const scene = () => { const g = Game.running(), s = g && g.root.querySelector('#scroll'); return s && s.firstElementChild; };
   Game.far = () => { const v = scene(); return v && +v.dataset.far || 0; };                     // nobody walks past this point
   Game.width = () => { const v = scene(); return v && +v.dataset.w || 1000; };
   function look(t) {
-    requestAnimationFrame(look); const dt = Math.min(.05, (t - last) / 1000), v = scene(), w = v && +v.dataset.w; last = t;
+    requestAnimationFrame(look); ask(); const dt = Math.min(.05, (t - last) / 1000), v = scene(), w = v && +v.dataset.w; last = t;
     if (Game.full) return Game.wide(true);                     // a set piece has the whole window
     if (!w) { cam = null; if (v || !Game.running()) Game.wide(false); return; }
     const g = Game.running(), S = g.game.bridge.S(), W = innerWidth, H = innerHeight, talk = g.root.querySelector('#panel .talk'), ov = g.root.querySelector('#ov'), b = v.querySelector('#bora');

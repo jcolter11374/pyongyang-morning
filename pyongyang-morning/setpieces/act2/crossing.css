@@ -1,0 +1,9 @@
+@import url(world.css);
+.w2.crossing{background:#a9c3cf}
+.crossing .wheel{animation:x-turn 1s linear infinite;transform-box:fill-box;transform-origin:center;animation-play-state:paused}.crossing .go .wheel{animation-play-state:running}@keyframes x-turn{to{transform:rotate(360deg)}}
+.crossing .jog{animation:x-jog .34s infinite alternate ease-in-out;animation-play-state:paused}.crossing .go .jog{animation-play-state:running}@keyframes x-jog{to{transform:translateY(-2.5px)}}
+.crossing .lamp{animation:x-lamp .9s steps(1) infinite}@keyframes x-lamp{50%{opacity:.15}}
+.crossing .smoke{animation:x-smoke 1.5s infinite linear}@keyframes x-smoke{from{transform:none;opacity:.55}to{transform:translate(14px,-60px) scale(2.2);opacity:0}}
+.crossing .iron{animation:x-iron 1.3s infinite alternate ease-in-out}@keyframes x-iron{from{transform:translateX(-17px)}to{transform:translateX(13px)}}
+.crossing .torch{animation:x-torch .5s infinite alternate ease-in-out;transform-box:fill-box;transform-origin:50% 100%}@keyframes x-torch{to{transform:scale(.9,1.1)}}
+@media(prefers-reduced-motion:reduce){.crossing .smoke,.crossing .torch{animation:none}}

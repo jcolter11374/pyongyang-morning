@@ -1145,13 +1145,17 @@ function end() {
 // ======== act 1: rooms/act1-apartment.js ========
 // Apartment 302 drawn for the whole window, and the two tasks of the opening. This is added to the end of act one by build.mjs,
 // so it can use and replace anything in that act. js/stage.js moves the camera.
+// What stands between [shared and shared] is also given to the acts after this one.
+// [shared
 const AW = 1800, FAR = 1296, inApt = () => S.scene === 'apt' && Game.lying();
 // Every wide room of this act: w how wide it is, far where walking ends, marks, stand where Bora stops for each thing, who where people are,
 // enter where she comes in from each other room, draw the picture.
 const WIDE = {}, wideRoom = () => Game.lying() && WIDE[S.scene], share = (x, name = S.scene) => x / WIDE[name].w * 1000;
+// shared]
 function addRoom(name, o) {
   const scene = SCENE[name], marks = MARKS[name]; WIDE[name] = o; SCENE[name] = S => wideRoom() ? o.draw(S) : scene(S); Object.defineProperty(MARKS, name, { get: () => wideRoom() ? o.marks : marks });
 }
+// [shared
 const go1 = go; go = (scene, bx) => { const w = Game.lying() && WIDE[scene], x = w && w.enter && w.enter[S.scene]; return go1(scene, x ? share(x, scene) : bx); };
 Game.redraw = () => { if (S && WIDE[S.scene] && $('#scroll').firstElementChild && !$('#full').firstChild) render(1); };
 // what render() asks for: the size of the drawing, Bora's place in it, and Bora
@@ -1211,7 +1215,7 @@ const wideApt = S => {
   if (day) s += `<g pointer-events="none">${P('M654 246h108L1090 900H740z', 'url(#sh)', 'opacity=".6"')}${[[770, 330], [810, 400], [860, 460], [740, 280], [900, 520], [820, 500]].map((a, i) => `<circle class="mote" cx="${a[0]}" cy="${a[1]}" r="2.2" fill="#fffbe6" style="animation-delay:-${i * 1.7}s"/>`).join('')}</g>`;
   s += HS('portraits', 'The portraits', Leaders.ids.map((id, i) => leader(id, 918 + i * 112, 248, 88, 114, f.portraits)).join(''));
   s += HS('speaker', 'Loudspeaker', G(1290, 276, L('M0-36V-236', '#6d6255', 3) + `<g transform="scale(1.3)" class="spk">${speaker(0, 0)}</g>`));
-  s += HS('calendar', 'Calendar', G(368, 26, L('M1004 214l14-12 14 12', '#8a5c3b', 3) + R(984, 212, 68, 84, '#0002', 4, 'transform="translate(4 5)"') + R(984, 212, 68, 84, '#fffaf0', 4) + R(984, 212, 68, 22, '#d9322e', 4) + T(1018, 229, 15, '10월', '#fff') + T(1018, 270, 38, S.day === 2 ? '5' : '4', S.day === 2 ? '#3a2430' : '#d9322e') + T(1018, 288, 14, S.day === 2 ? '월' : '일', '#8c7a70')));
+  s += HS('calendar', 'Calendar', G(368, 26, L('M1004 214l14-12 14 12', '#8a5c3b', 3) + R(984, 212, 68, 84, '#0002', 4, 'transform="translate(4 5)"') + R(984, 212, 68, 84, '#fffaf0', 4) + R(984, 212, 68, 22, '#d9322e', 4) + T(1018, 229, 15, '10월', '#fff') + T(1018, 270, 38, S.date || (S.day === 2 ? '5' : '4'), S.date || S.day === 2 ? '#3a2430' : '#d9322e') + T(1018, 288, 14, S.week || (S.day === 2 ? '월' : '일'), '#8c7a70')));
   // a shelf of bowls, all of them empty
   s += G(400, 14, R(1156, 306, 190, 11, '#8a5c3b', 3) + L('M1174 317v20M1328 317v20', '#6d4a2e', 6) + [1184, 1222].map(x => P(`M${x - 17} 284h34q-2 21-12 21h-10q-10 0-12-21z`, '#f4efe6') + L(`M${x - 15} 291h30`, '#6fa3b8', 2.5)).join('') + [0, 1, 2].map(i => E(1272, 302 - i * 6, 24, 5, i % 2 ? '#e4d9c9' : '#f4efe6')).join('') + R(1310, 272, 22, 33, '#cc8b82', 6) + R(1313, 266, 16, 8, '#a65f3c', 3));
   // the lamp, for show
@@ -1237,8 +1241,10 @@ const wideMarks = { speaker: [1290, 268], door: [107, 266], portraits: [1088, 26
 // where Bora stops for each thing: on open floor, beside people and furniture and never on top of them
 const STAND = { door: 214, thermo: 236, jar: 360, stove: 628, window: 762, sill: 704, portraits: 1088, speaker: 1180, calendar: FAR, gran: FAR, table: FAR };
 Game.standAt = id => wideRoom() ? share(WIDE[S.scene].stand[id]) : NaN;
+// shared]
 addRoom('apt', { w: AW, far: FAR, marks: wideMarks, stand: STAND, who: { gran: 1460, ri: 1140, spk: 1290 }, enter: { landing: 214 }, draw: wideApt });
 const seat = () => inApt() ? FAR / AW * 1000 : 440;
+// [shared
 // Walking somewhere takes as long as the way is far.
 async function stroll(b, from) {
   if (!wideRoom()) return wait(480); const far = Math.abs(S.bx - from) * WIDE[S.scene].w / 1000, ms = Math.min(1500, Math.max(120, far / .62));
@@ -1258,6 +1264,7 @@ const keyA = () => `<kbd>${Game.pad.keys ? 'Enter' : Game.pad.on ? Game.pad.A : 
 const BEAT = Music.themes.day.beat;
 const beatNow = () => { const c = Snd.ctx; if (!c || c.state !== 'running' || !Snd.band) return performance.now() / 1000 / BEAT; return (Snd.band.now().t - (c.outputLatency || c.baseLatency || 0)) / BEAT; };
 
+// shared]
 // The loudspeaker calls, and Bora does it, there in the room and in time with the music.
 exerciseTask = async function () {
   const calls = [['Reach for the future the Party has promised!', 'up', 'One!', 'Nobody has ever nearly reached it so well.'], ['Gather up the Marshal\'s record harvest!', 'down', 'Two!', 'There was nothing there. It was a record.'],
@@ -1444,15 +1451,19 @@ async function certificate() {
   playOv(`<div class="call in"><b>You got barley!</b></div><div class="paper"><svg viewBox="0 0 420 250">${R(0, 0, 420, 250, '#fff6df', 6) + R(10, 10, 400, 230, 'none', 3, 'stroke="#dba83c" stroke-width="5"') + R(19, 19, 382, 212, 'none', 2, 'stroke="#dba83c" stroke-width="1.5"') + T(210, 66, 38, '감사장', '#d9322e') + T(210, 92, 17, 'Certificate of thanks', '#7a6d60') + T(210, 136, 23, 'With gratitude for your barley,', '#3a2430') + T(210, 164, 23, 'which was enjoyed by', '#3a2430') + T(184, 194, 20, 'Respected Comrade Kim Jong Un.', '#d9322e') + C(372, 204, 19, 'none', 'stroke="#d9322e" stroke-width="3.5"') + C(372, 204, 12, '#d9322e')}</svg></div><p class="cap">The jar is now empty, to leave room for more.</p><div class="moves"><button class="full">How generous</button></div>`);
   ov.classList.add('cert'); Snd.fx('ok'); let out = 0, t = 0; ov.querySelector('button').onclick = () => out = 1; await frames(dt => (t += dt) > .4 && (out || Game.pad.aNew)); closeOv();
 }
+// [shared
 // Something picked up is held up for a moment, so that it can be seen.
 const give1 = give, ART = { candle: () => R(-9, -14, 18, 34, '#fbf4e2', 3) + P('M-9-14q9-8 18 0v9q-3 6-6 0-4 10-7 0z', '#e6d9bd') + L('M0-16v-9', '#4b3b3f', 3), match: () => R(-26, -16, 52, 34, '#d9322e', 4) + R(-26, -16, 52, 10, '#6b4a34', 3) + T(0, 12, 14, '성냥', '#fff8ee') + L('M-12-20l8-16M8-20l6-16', '#e3c48f', 4) + C(-3, -37, 4, '#c0392b') + C(15, -37, 4, '#c0392b'), kettle: () => kettle(0, 24, .9), cert: () => `<g transform="rotate(-8)">${R(-26, -20, 52, 38, '#fff6df', 2) + R(-22, -16, 44, 30, 'none', 1, 'stroke="#dba83c" stroke-width="3"') + T(0, 4, 13, '감사장', '#d9322e')}</g>`, btn: () => C(0, 0, 20, '#d9a21f') + C(0, 0, 14, '#eebb35') + [[-5, -5], [5, -5], [-5, 5], [5, 5]].map(a => C(...a, 2.6, '#7a5a12')).join('') };
 let shown = null, shownAt = 0;
-give = i => { const had = has(i); give1(i); if (!had && ART[i] && S.day === 1 && !S.dark) { shown = i; shownAt = performance.now(); } };
+give = i => { const had = has(i); give1(i); if (!had && ART[i] && (S.act || S.day === 1) && !S.dark) { shown = i; shownAt = performance.now(); } };
 const gotArt = () => shown && wideRoom() && performance.now() - shownAt < 1900 ? `<g class="got-it" style="animation-delay:-${(performance.now() - shownAt | 0)}ms">${G(0, -196, C(0, 0, 44, '#fff8f4', 'stroke="#ffd34d" stroke-width="6"') + ART[shown]())}</g>` : '';
+// shared]
 
 // ======== act 1: rooms/act1-landing.js ========
 // The third floor, drawn for the whole window, and what its neighbors would rather you didn't notice.
+// [shared
 const landingDoor = (x, c, c2, num, o = {}) => R(x - 12, 196, 174, 312, '#fbf1e6', 5) + R(x, 208, 150, 300, o.open ? '#33262f' : c, 2)
+// shared]
   + (o.open ? R(x, 208, 150, 210, '#5b4552', 2) + R(x + 92, 246, 40, 52, '#8f7a86', 2) + P(`M${x} 208l-44 18v300l44-18z`, c2) + G(x + 80, 506, `<g transform="scale(1.12)">${o.open}</g>`)
     : R(x + 16, 224, 118, 116, c2, 4) + R(x + 16, 358, 118, 132, c2, 4) + L(`M${x + 20} 336V228h110`, '#fff', 3, 'opacity=".22"') + C(x + 134, 350, 8, '#e8c867') + C(x + 132, 348, 3, '#fff3c4')
     + R(x + 45, 256, 60, 34, '#fff8ee', 5) + T(x + 75, 281, 23, num, '#3a2430') + C(x + 75, 310, 6, '#2d2028') + C(x + 75, 310, 2.5, '#c9e4ea'))
@@ -1484,7 +1495,9 @@ Object.assign(D, {
 // ---- nothing to envy ----
 // Bora looks round a neighbor's doorway, and the neighbor gets in the way. o: head, back (the room), front(state) (who or what gets in
 // the way), look [[x, y, reach, what is said]], block(gaze, dt, found) moves it and says whether the view is covered.
+// [shared
 const EYES = `<g class="eyes"><circle class="ring" r="27" fill="none" stroke="#fff8f4" stroke-width="6" opacity=".6"/><circle class="arc" r="27" fill="none" stroke="#ffd34d" stroke-width="7" stroke-linecap="round" pathLength="100" stroke-dasharray="0 100" transform="rotate(-90)"/><g class="open">${E(-10, 0, 9.5, 12.5, '#fff', 'stroke="#3a2430" stroke-width="3"') + E(10, 0, 9.5, 12.5, '#fff', 'stroke="#3a2430" stroke-width="3"') + C(-9, 1, 5, '#3a2430') + C(9, 1, 5, '#3a2430')}</g><g class="shut">${L('M-18 0q8 7 16 0M2 0q8 7 16 0', '#3a2430', 4.5)}</g></g>`;
+// shared]
 // the frame around both doorways: the door, open, on the left, and the landing on the right
 const doorway = (who) => { const b = who === 'baek', c = b ? ['#9a5f52', '#b3776a', '301'] : ['#4d6d86', '#6385a0', '303']; return P('M84-900V1200L-150 1200V-900z', c[0]) + R(-120, -300, 170, 420, c[1], 6) + R(-120, 150, 170, 400, c[1], 6) + R(-85, 34, 100, 50, '#fff8ee', 6) + T(-35, 70, 32, c[2], '#3a2430') + C(56, 176, 12, '#e8c867') + [...Array(24)].map((_, i) => R(700 + i * 68, -900, 20, 1142, '#fff', 0, 'opacity=".12"')).join('') + R(760, 40, 168, 122, '#0002', 4) + R(756, 34, 168, 122, '#d9322e', 4) + R(764, 42, 152, 106, 'none', 2, 'stroke="#ffd34d" stroke-width="3"') + T(840, 82, 25, '세상에', '#ffe08a') + T(840, 111, 25, '부럼 없어라', '#ffe08a') + T(840, 137, 16, 'nothing to envy', '#fff'); };
 async function peek(o) {
@@ -1578,6 +1591,7 @@ async function offerAt(who, o) {
 
 // ======== act 1: rooms/act1-lobby.js ========
 // The lobby, drawn for the whole window: the elevator that is always about to move, the post, the photograph and the fourth step.
+// [shared
 const LW = 2040;
 const wideLobby = S => {
   const f = S.f, wet = S.day === 2; let s = `<defs>${radGrad}</defs>` + R(-60, -500, LW + 120, 1020, wet ? '#bdbac2' : '#ecd6c2') + [...Array(32)].map((_, i) => R(i * 68 - 40, -500, 22, 880, '#fff', 0, 'opacity=".16"')).join('') + R(-60, 380, LW + 120, 130, wet ? '#8e6d70' : '#b87c70') + R(-60, 372, LW + 120, 9, '#fbf1e6');
@@ -1585,7 +1599,7 @@ const wideLobby = S => {
   s += HS('out', 'To the courtyard', R(40, 190, 200, 318, '#fbf1e6', 5) + R(54, 204, 172, 304, '#5a8f88', 3) + R(66, 220, 66, 150, wet ? '#8c9ba8' : '#bcd6da', 3) + R(148, 220, 66, 150, wet ? '#8c9ba8' : '#bcd6da', 3) + L('M140 204v304', '#40706a', 6) + C(126, 408, 6, '#e8c867') + C(154, 408, 6, '#e8c867') + R(86, 262, 108, 34, '#fff8ee', 4) + T(140, 285, 18, 'courtyard', '#3a2430'));
   s += HS('post', 'The post boxes', R(310, 230, 170, 206, '#0002', 6, 'transform="translate(4 6)"') + R(310, 230, 170, 206, '#c9423d', 6) + T(395, 262, 24, '우편', '#fff') + [...Array(6)].map((_, i) => R(322 + i % 2 * 76, 276 + (i / 2 | 0) * 50, 70, 42, '#e9635c', 3) + R(334 + i % 2 * 76, 288 + (i / 2 | 0) * 50, 46, 6, '#7d1c1c', 3)).join('') + (f.back === 1 ? R(406, 366, 50, 30, '#fffaf0', 1, 'transform="rotate(-14 430 380)"') + T(430, 386, 10, 'returned', '#d9322e', 'transform="rotate(-14 430 380)"') : ''));
   s += HS('photo', 'Photograph of the residents', R(540, 196, 250, 176, '#0002', 5, 'transform="translate(4 6)"') + R(540, 196, 250, 176, '#8a5a24', 5) + R(550, 206, 230, 156, '#dba83c', 2) + `<svg x="555" y="211" width="220" height="146" viewBox="0 0 480 324" preserveAspectRatio="xMidYMid slice">${groupPhoto(wet ? { pak: 0, step: 0, num: 0, cup: 0 } : {})}</svg>` + (wet && !f.photo ? R(590, 384, 150, 34, '#fffaf0', 2) + T(665, 407, 20, 'please check', '#d9322e') : ''));
-  s += HS('d101', wet ? 'Door 101' : 'Uncle Pak, 101', landingDoor(850, wet ? '#5fa79a' : '#75805e', wet ? '#74bcae' : '#8a956f', '101', { mat: '#7d7466' }) + (wet ? G(925, 420, R(-62, -20, 124, 40, '#fffaf0', 2, 'transform="rotate(-3)"') + T(0, 7, 20, 'wet paint', '#d9322e', 'transform="rotate(-3)"')) : R(900, 514, 20, 9, '#8a5c3b', 4) + R(930, 514, 20, 9, '#8a5c3b', 4)));
+  s += S.later ? S.later(925) : HS('d101', wet ? 'Door 101' : 'Uncle Pak, 101', landingDoor(850, wet ? '#5fa79a' : '#75805e', wet ? '#74bcae' : '#8a956f', '101', { mat: '#7d7466' }) + (wet ? G(925, 420, R(-62, -20, 124, 40, '#fffaf0', 2, 'transform="rotate(-3)"') + T(0, 7, 20, 'wet paint', '#d9322e', 'transform="rotate(-3)"')) : R(900, 514, 20, 9, '#8a5c3b', 4) + R(930, 514, 20, 9, '#8a5c3b', 4)));
   s += HS('frame', 'A picture frame', R(1072, 214, 128, 158, '#0002', 4, 'transform="translate(4 6)"') + R(1072, 214, 128, 158, '#8a5a24', 4) + R(1080, 222, 112, 142, '#dba83c', 3) + R(1086, 228, 100, 130, '#fff6cf') + T(1136, 280, 15, 'Reserved for', '#7a6d60') + T(1136, 300, 15, 'the Marshal', '#d9322e') + T(1136, 320, 15, 'visiting us', '#7a6d60') + L('M1136 196v-14h-22', '#8d8797', 5) + P('M1106 196h60l-9-16h-42z', '#e8c867'));
   s += HS('lift', 'The elevator', R(1250, 176, 200, 334, '#6d6a78', 6) + R(1268, 212, 164, 298, '#a9a6b4', 3) + L('M1350 212v298', '#6d6a78', 6) + R(1284, 226, 50, 270, '#ffffff22', 2) + R(1300, 184, 100, 22, '#2f2b3a', 3) + T(1350, 201, 17, '3   ▲', '#ffb347') + C(1474, 350, 12, '#4b4653') + C(1474, 350, 7, '#ffb347'));
   if (f.hunt === 1) s += HS('nabi', 'Nabi the cat', G(1350, 562, `<g transform="scale(1.25)">${Who.nabi()}</g>`));
@@ -1595,6 +1609,7 @@ const wideLobby = S => {
   if (wet) s += R(-60, -500, LW + 120, 1600, '#5a6d86', 0, 'opacity=".12" pointer-events="none"');
   return s;
 };
+// shared]
 addRoom('lobby', { w: LW, far: 1640, draw: wideLobby, enter: { landing: 1540, yard: 160 }, who: {}, marks: { out: [140, 176], post: [395, 216], photo: [665, 182], lift: [1350, 166], up: [1700, 300], nabi: [1350, 474] }, stand: { out: 140, post: 395, photo: 665, d101: 925, frame: 1136, lift: 1350, nabi: 1270, up: 1560 } });
 Object.assign(D, { frame() { note(S.day === 2 ? 'The frame has been dusted overnight. Somebody expects somebody.' : 'It is for the photograph of the Marshal visiting Building 14. The visit hasn’t happened yet, but people are already nostalgic for it.'); } });
 
@@ -1840,6 +1855,7 @@ pawTask = async function () {
 
 // ======== act 1: rooms/act1-yard.js ========
 // The courtyard, drawn for the whole window: the pump, Uncle Pak's letter and radio, and the evening broadcast.
+// [shared
 const YW = 2240, yardAt = x => Game.lying() ? x / YW * 1000 : null;
 const POT = { x: 560, y: 566 };
 const pumpArt = on => E(POT.x, 572, 92, 13, '#0002') + G(POT.x, 566, `<g transform="scale(1.45)">` + R(-46, -14, 92, 16, '#8e8a86', 5) + R(-46, -14, 92, 5, '#a5a19c', 3) + R(-15, -122, 30, 110, '#3f6d74', 5) + R(4, -122, 11, 110, '#325961') + R(-24, -134, 48, 18, '#4d828a', 5) + L('M-14-94q-32-2-34 26', '#3f6d74', 13) + R(-58, -72, 20, 7, '#325961', 3) + `<g id="lever" style="transform-origin:0 -138px">${L('M0-138q34-14 64 20', '#2f4f55', 9) + C(66, -114, 9, '#d9322e')}</g>` + C(0, -142, 10, '#4d828a') + '</g>');
@@ -1861,23 +1877,24 @@ const wideYard = S => {
   // the pump
   s += HS('pump', 'The water pump', pumpArt() + (n ? '' : G(426, 396, R(-78, -40, 156, 66, '#fff8ee', 4, 'stroke="#d9322e" stroke-width="4"') + T(0, -12, 21, 'Self-reliance', '#d9322e') + T(0, 11, 14, 'the water is up to you', '#3a2430'))));
   // the bench, or where it was
-  if (!wet) {
+  if (!wet && !S.later) {
     s += E(1010, 574, 190, 14, '#0002') + HS('bench', 'The bench', R(856, 512, 17, 62, '#6b4a34', 3) + R(1146, 512, 17, 62, '#6b4a34', 3) + R(836, 436, 350, 17, '#94673f', 6) + R(836, 466, 350, 14, '#94673f', 6) + R(828, 500, 366, 20, '#94673f', 7) + R(828, 500, 366, 7, '#b98a5e', 4));
     s += HS('radio', 'The radio', G(1116, 502, `<g transform="scale(1.3)">` + R(-40, -56, 80, 56, '#7a4a2c', 7) + R(-34, -50, 40, 44, '#c99b62', 4) + L('M-30-40h32M-30-31h32M-30-22h32M-30-13h32', '#7a4a2c', 3) + R(11, -49, 23, 15, n && !d ? '#ffd977' : '#fbf1d8', 2) + C(22, -18, 9, '#3b2a22') + (f.radio ? '' : R(9, -24, 28, 9, '#fffaf0', 1, 'transform="rotate(-14 22 -18)"')) + '</g>'));
     s += HS('pak', 'Uncle Pak', G(960, 584, `<g transform="scale(1.24)" class="gran pk">${Who.pak(!f.pumped && !n)}</g>`)) + (n ? '' : fog(1000, 400));
   }
   if (f.hunt === 2) s += HS('nabi', 'Nabi the cat', G(1494, 330, `<g transform="scale(1)">${Who.nabi()}</g>`));
   s += HS('tree', 'The persimmon tree', E(1560, 566, 74, 10, '#0002') + G(0, 0, `<g transform="translate(300 -20) scale(1.38 1.22)">${L('M916 480q-6-90 0-150M916 380q-36-30-46-70M916 350q30-26 40-66M914 330q-6-40 6-80', '#6f5240', 13) + L('M870 310q-22-10-30-34M956 284q18-10 22-30M920 250q-14-16-14-34', '#6f5240', 6) + [[842, 274], [978, 250], [905, 214], [884, 300]].map(a => E(a[0], a[1], 9, 5, '#b9713e')).join('') + (wet ? '' : L('M944 306v16', '#6f5240', 3) + C(944, 338, 17, '#f0862e') + C(939, 332, 5, '#ffb469') + P('M932 326q12-8 24 0-12 6-24 0z', '#5f8a56'))}</g>`) + R(1602, 500, 9, 62, '#6b4a34', 2) + R(1546, 448, 122, 60, '#fff8ee', 4) + T(1607, 472, 17, '원수님 것', '#d9322e') + T(1607, 494, 13.5, 'the Marshal’s', '#3a2430'));
-  if (f.hunt !== 1 && f.hunt !== 2 && f.hunt !== 3) s += HS('nabi', 'Nabi the cat', G(wet ? 1310 : 1400, 574, `<g transform="scale(1.2)">${Who.nabi()}</g>`));
+  if (S.later) s += S.later(); else if (f.hunt !== 1 && f.hunt !== 2 && f.hunt !== 3) s += HS('nabi', 'Nabi the cat', G(wet ? 1310 : 1400, 574, `<g transform="scale(1.2)">${Who.nabi()}</g>`));
   s += HS('poster', 'A poster', L('M1732 512V330M1868 512V330', '#6b4a34', 9) + R(1716, 298, 168, 178, '#0002', 3, 'transform="translate(4 5)"') + R(1716, 298, 168, 178, '#d9322e', 3) + R(1722, 304, 156, 166, 'none', 2, 'stroke="#fff8ee" stroke-width="3"') + P('M1800 316l64-6v50l-40 24h-34l-18-18z', '#2b4a86') + P('M1766 360q-6-22 14-28l40-6q18 4 12 20l-10 26-34 14q-20-6-22-26z', '#f0c4a4') + L('M1778 346l30-6M1776 360l30-4M1782 374l24-4', '#c98f6d', 4) + G(1762, 428, `<g transform="rotate(-14)">${R(-26, -26, 52, 26, '#3d5a9a', 3) + R(-26, -14, 52, 8, '#fff') + C(-10, -10, 0, '#fff') + E(0, 0, 40, 7, '#2f4576')}</g>`) + L('M1738 396l-10-10M1790 402l12-8M1762 388v-12', '#ffd34d', 5) + T(1800, 461, 17, 'Crush imperialism!', '#ffe08a'));
-  s += HS('shop', 'Mansu Hill and the shop', E(2010, 570, 36, 8, '#0002') + R(2003, 330, 15, 240, '#6b4a34', 3) + P('M1930 338h150l32 28-32 28h-150z', '#fff8ee', 'stroke="#b0564c" stroke-width="5"') + T(2004, 362, 20, '만수대', '#d9322e') + T(2004, 383, 17, 'Mansu Hill', '#3a2430') + P('M1930 404h150l32 28-32 28h-150z', '#fff8ee', 'stroke="#b0564c" stroke-width="5"') + T(2004, 428, 20, '상점', '#d9322e') + T(2004, 449, 17, 'the shop', '#3a2430'));
-  if (n) s += [[520, 572, 'baek', 1.08], [668, 586, 'cha', 1.1], [1290, 580, 'ri', 1.1], [1430, 590, 'ok', 1.08]].map(a => `<g class="crowd">${G(a[0], a[1], `<g transform="scale(${a[3]})">${Who[a[2]](d)}</g>`)}</g>`).join('');
+  s += S.later ? HS('gate', 'To the avenue', E(2010, 570, 36, 8, '#0002') + R(2003, 330, 15, 240, '#6b4a34', 3) + P('M1930 358h150l36 34-36 34h-150z', '#fff8ee', 'stroke="#b0564c" stroke-width="5"') + T(2004, 389, 24, '거리', '#d9322e') + T(2004, 412, 17, 'the avenue', '#3a2430')) : HS('shop', 'Mansu Hill and the shop', E(2010, 570, 36, 8, '#0002') + R(2003, 330, 15, 240, '#6b4a34', 3) + P('M1930 338h150l32 28-32 28h-150z', '#fff8ee', 'stroke="#b0564c" stroke-width="5"') + T(2004, 362, 20, '만수대', '#d9322e') + T(2004, 383, 17, 'Mansu Hill', '#3a2430') + P('M1930 404h150l32 28-32 28h-150z', '#fff8ee', 'stroke="#b0564c" stroke-width="5"') + T(2004, 428, 20, '상점', '#d9322e') + T(2004, 449, 17, 'the shop', '#3a2430'));
+  if (n && !S.later) s += [[520, 572, 'baek', 1.08], [668, 586, 'cha', 1.1], [1290, 580, 'ri', 1.1], [1430, 590, 'ok', 1.08]].map(a => `<g class="crowd">${G(a[0], a[1], `<g transform="scale(${a[3]})">${Who[a[2]](d)}</g>`)}</g>`).join('');
   if (wet && !f.umbrella || S.riYard) s += HS('ri', 'Leader Ri', G(700, 584, `<g transform="scale(1.1)">` + L('M56-160V-262', '#4a3a3a', 5) + P('M-46-236q12-66 102-68 90 2 102 68-16-12-34 0-17-12-34 0-17-12-34 0-17-12-34 0-17-12-34 0-17-12-34 0z', '#3c4c7c') + Who.ri(1, 1) + '</g>'));
   if (wet) s += stk('flower', 1050, 512, -2, 1.5, S.land === 'flower' ? 'land' : '') + stk('sun', 1390, 196, 8, 1.1, S.land === 'sun' ? 'land' : '') + `<g pointer-events="none" transform="scale(2.24 1.1)">${rain(1000, 600)}</g>`;
-  if (n) s += R(-60, -400, YW + 120, 1500, d ? '#0c0a1c' : '#2a2456', 0, `opacity="${d ? .8 : .3}" pointer-events="none"`) + (d ? '' : G(1116, 440, `<g pointer-events="none">${C(28, 0, 60, '#ffd977', 'opacity=".3"')}</g>`)) + G(2070, 236, `<g transform="scale(1.3)" pointer-events="none">${C(0, 0, 70, '#ffd977', 'opacity=".25"') + R(-34, -14, 68, 34, '#ffe9ae') + P('M-40-14L0-34 40-14z', '#f3c65c') + [-24, -8, 8, 24].map(x => R(x - 3, -10, 6, 28, '#ffc83d')).join('')}</g>`) + (d ? `<g pointer-events="none">${G(1420, 118, `<g transform="scale(2.5)">${hotelArt(1, 0)}</g>`)}</g>` : '');
+  if (n) s += R(-60, -400, YW + 120, 1500, d ? '#0c0a1c' : '#2a2456', 0, `opacity="${d ? .8 : .3}" pointer-events="none"`) + (d ? '' : S.later ? '' : G(1116, 440, `<g pointer-events="none">${C(28, 0, 60, '#ffd977', 'opacity=".3"')}</g>`)) + G(2070, 236, `<g transform="scale(1.3)" pointer-events="none">${C(0, 0, 70, '#ffd977', 'opacity=".25"') + R(-34, -14, 68, 34, '#ffe9ae') + P('M-40-14L0-34 40-14z', '#f3c65c') + [-24, -8, 8, 24].map(x => R(x - 3, -10, 6, 28, '#ffc83d')).join('')}</g>`) + (d ? `<g pointer-events="none">${G(1420, 118, `<g transform="scale(2.5)">${hotelArt(1, 0)}</g>`)}</g>` : '');
   if (f.pumped && !wet && !n) s += stk('water', 486, 552, -8, 1.1, S.land === 'water' ? 'land' : '');
   return s;
 };
+// shared]
 const yardStand = { home: 203, pump: 676, banner: 760, bench: 1230, pak: 830, radio: 1230, tree: 1500, poster: 1800, shop: 2010, sights: 1660, hill: 2060, ri: 850, get nabi() { return S.f.hunt === 2 ? 1540 : 1310; } };
 addRoom('yard', { w: YW, far: 2100, draw: wideYard, stand: yardStand, enter: { lobby: 203, shop: 1990, mansu: 1990 }, who: { get pak() { return 960; }, get ri() { return S.night ? 1290 : 700; }, ok: 1430, spk: 1116, baek: 520, cha: 668 },
   marks: { home: [203, 172], pump: [560, 352], pak: [960, 340], radio: [1116, 410], shop: [2010, 312], nabi: [1494, 240], ri: [700, 250] } });

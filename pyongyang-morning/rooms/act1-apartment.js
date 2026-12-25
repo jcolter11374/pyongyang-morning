@@ -1,12 +1,16 @@
 // Apartment 302 drawn for the whole window, and the two tasks of the opening. This is added to the end of act one by build.mjs,
 // so it can use and replace anything in that act. js/stage.js moves the camera.
+// What stands between [shared and shared] is also given to the acts after this one.
+// [shared
 const AW = 1800, FAR = 1296, inApt = () => S.scene === 'apt' && Game.lying();
 // Every wide room of this act: w how wide it is, far where walking ends, marks, stand where Bora stops for each thing, who where people are,
 // enter where she comes in from each other room, draw the picture.
 const WIDE = {}, wideRoom = () => Game.lying() && WIDE[S.scene], share = (x, name = S.scene) => x / WIDE[name].w * 1000;
+// shared]
 function addRoom(name, o) {
   const scene = SCENE[name], marks = MARKS[name]; WIDE[name] = o; SCENE[name] = S => wideRoom() ? o.draw(S) : scene(S); Object.defineProperty(MARKS, name, { get: () => wideRoom() ? o.marks : marks });
 }
+// [shared
 const go1 = go; go = (scene, bx) => { const w = Game.lying() && WIDE[scene], x = w && w.enter && w.enter[S.scene]; return go1(scene, x ? share(x, scene) : bx); };
 Game.redraw = () => { if (S && WIDE[S.scene] && $('#scroll').firstElementChild && !$('#full').firstChild) render(1); };
 // what render() asks for: the size of the drawing, Bora's place in it, and Bora
@@ -66,7 +70,7 @@ const wideApt = S => {
   if (day) s += `<g pointer-events="none">${P('M654 246h108L1090 900H740z', 'url(#sh)', 'opacity=".6"')}${[[770, 330], [810, 400], [860, 460], [740, 280], [900, 520], [820, 500]].map((a, i) => `<circle class="mote" cx="${a[0]}" cy="${a[1]}" r="2.2" fill="#fffbe6" style="animation-delay:-${i * 1.7}s"/>`).join('')}</g>`;
   s += HS('portraits', 'The portraits', Leaders.ids.map((id, i) => leader(id, 918 + i * 112, 248, 88, 114, f.portraits)).join(''));
   s += HS('speaker', 'Loudspeaker', G(1290, 276, L('M0-36V-236', '#6d6255', 3) + `<g transform="scale(1.3)" class="spk">${speaker(0, 0)}</g>`));
-  s += HS('calendar', 'Calendar', G(368, 26, L('M1004 214l14-12 14 12', '#8a5c3b', 3) + R(984, 212, 68, 84, '#0002', 4, 'transform="translate(4 5)"') + R(984, 212, 68, 84, '#fffaf0', 4) + R(984, 212, 68, 22, '#d9322e', 4) + T(1018, 229, 15, '10월', '#fff') + T(1018, 270, 38, S.day === 2 ? '5' : '4', S.day === 2 ? '#3a2430' : '#d9322e') + T(1018, 288, 14, S.day === 2 ? '월' : '일', '#8c7a70')));
+  s += HS('calendar', 'Calendar', G(368, 26, L('M1004 214l14-12 14 12', '#8a5c3b', 3) + R(984, 212, 68, 84, '#0002', 4, 'transform="translate(4 5)"') + R(984, 212, 68, 84, '#fffaf0', 4) + R(984, 212, 68, 22, '#d9322e', 4) + T(1018, 229, 15, '10월', '#fff') + T(1018, 270, 38, S.date || (S.day === 2 ? '5' : '4'), S.date || S.day === 2 ? '#3a2430' : '#d9322e') + T(1018, 288, 14, S.week || (S.day === 2 ? '월' : '일'), '#8c7a70')));
   // a shelf of bowls, all of them empty
   s += G(400, 14, R(1156, 306, 190, 11, '#8a5c3b', 3) + L('M1174 317v20M1328 317v20', '#6d4a2e', 6) + [1184, 1222].map(x => P(`M${x - 17} 284h34q-2 21-12 21h-10q-10 0-12-21z`, '#f4efe6') + L(`M${x - 15} 291h30`, '#6fa3b8', 2.5)).join('') + [0, 1, 2].map(i => E(1272, 302 - i * 6, 24, 5, i % 2 ? '#e4d9c9' : '#f4efe6')).join('') + R(1310, 272, 22, 33, '#cc8b82', 6) + R(1313, 266, 16, 8, '#a65f3c', 3));
   // the lamp, for show
@@ -92,8 +96,10 @@ const wideMarks = { speaker: [1290, 268], door: [107, 266], portraits: [1088, 26
 // where Bora stops for each thing: on open floor, beside people and furniture and never on top of them
 const STAND = { door: 214, thermo: 236, jar: 360, stove: 628, window: 762, sill: 704, portraits: 1088, speaker: 1180, calendar: FAR, gran: FAR, table: FAR };
 Game.standAt = id => wideRoom() ? share(WIDE[S.scene].stand[id]) : NaN;
+// shared]
 addRoom('apt', { w: AW, far: FAR, marks: wideMarks, stand: STAND, who: { gran: 1460, ri: 1140, spk: 1290 }, enter: { landing: 214 }, draw: wideApt });
 const seat = () => inApt() ? FAR / AW * 1000 : 440;
+// [shared
 // Walking somewhere takes as long as the way is far.
 async function stroll(b, from) {
   if (!wideRoom()) return wait(480); const far = Math.abs(S.bx - from) * WIDE[S.scene].w / 1000, ms = Math.min(1500, Math.max(120, far / .62));
@@ -113,6 +119,7 @@ const keyA = () => `<kbd>${Game.pad.keys ? 'Enter' : Game.pad.on ? Game.pad.A : 
 const BEAT = Music.themes.day.beat;
 const beatNow = () => { const c = Snd.ctx; if (!c || c.state !== 'running' || !Snd.band) return performance.now() / 1000 / BEAT; return (Snd.band.now().t - (c.outputLatency || c.baseLatency || 0)) / BEAT; };
 
+// shared]
 // The loudspeaker calls, and Bora does it, there in the room and in time with the music.
 exerciseTask = async function () {
   const calls = [['Reach for the future the Party has promised!', 'up', 'One!', 'Nobody has ever nearly reached it so well.'], ['Gather up the Marshal\'s record harvest!', 'down', 'Two!', 'There was nothing there. It was a record.'],
@@ -299,8 +306,10 @@ async function certificate() {
   playOv(`<div class="call in"><b>You got barley!</b></div><div class="paper"><svg viewBox="0 0 420 250">${R(0, 0, 420, 250, '#fff6df', 6) + R(10, 10, 400, 230, 'none', 3, 'stroke="#dba83c" stroke-width="5"') + R(19, 19, 382, 212, 'none', 2, 'stroke="#dba83c" stroke-width="1.5"') + T(210, 66, 38, '감사장', '#d9322e') + T(210, 92, 17, 'Certificate of thanks', '#7a6d60') + T(210, 136, 23, 'With gratitude for your barley,', '#3a2430') + T(210, 164, 23, 'which was enjoyed by', '#3a2430') + T(184, 194, 20, 'Respected Comrade Kim Jong Un.', '#d9322e') + C(372, 204, 19, 'none', 'stroke="#d9322e" stroke-width="3.5"') + C(372, 204, 12, '#d9322e')}</svg></div><p class="cap">The jar is now empty, to leave room for more.</p><div class="moves"><button class="full">How generous</button></div>`);
   ov.classList.add('cert'); Snd.fx('ok'); let out = 0, t = 0; ov.querySelector('button').onclick = () => out = 1; await frames(dt => (t += dt) > .4 && (out || Game.pad.aNew)); closeOv();
 }
+// [shared
 // Something picked up is held up for a moment, so that it can be seen.
 const give1 = give, ART = { candle: () => R(-9, -14, 18, 34, '#fbf4e2', 3) + P('M-9-14q9-8 18 0v9q-3 6-6 0-4 10-7 0z', '#e6d9bd') + L('M0-16v-9', '#4b3b3f', 3), match: () => R(-26, -16, 52, 34, '#d9322e', 4) + R(-26, -16, 52, 10, '#6b4a34', 3) + T(0, 12, 14, '성냥', '#fff8ee') + L('M-12-20l8-16M8-20l6-16', '#e3c48f', 4) + C(-3, -37, 4, '#c0392b') + C(15, -37, 4, '#c0392b'), kettle: () => kettle(0, 24, .9), cert: () => `<g transform="rotate(-8)">${R(-26, -20, 52, 38, '#fff6df', 2) + R(-22, -16, 44, 30, 'none', 1, 'stroke="#dba83c" stroke-width="3"') + T(0, 4, 13, '감사장', '#d9322e')}</g>`, btn: () => C(0, 0, 20, '#d9a21f') + C(0, 0, 14, '#eebb35') + [[-5, -5], [5, -5], [-5, 5], [5, 5]].map(a => C(...a, 2.6, '#7a5a12')).join('') };
 let shown = null, shownAt = 0;
-give = i => { const had = has(i); give1(i); if (!had && ART[i] && S.day === 1 && !S.dark) { shown = i; shownAt = performance.now(); } };
+give = i => { const had = has(i); give1(i); if (!had && ART[i] && (S.act || S.day === 1) && !S.dark) { shown = i; shownAt = performance.now(); } };
 const gotArt = () => shown && wideRoom() && performance.now() - shownAt < 1900 ? `<g class="got-it" style="animation-delay:-${(performance.now() - shownAt | 0)}ms">${G(0, -196, C(0, 0, 44, '#fff8f4', 'stroke="#ffd34d" stroke-width="6"') + ART[shown]())}</g>` : '';
+// shared]

@@ -20,6 +20,16 @@ const Game = { acts: {} };
   const midway = n => { const s = save.acts[n]; return s && s.next !== 'done' ? s : null; };
 
   // ---- one act at a time ----
+  // Sounds that only act one's own sound.js had, for people and set pieces who turn up in the others.
+  const VOICES = { okc: [262, 247, 277], cha: [196, 220, 185, 196], baek: [392, 370, 415], pak: [165, 147, 175], kang: [349, 392, 349, 440], gen: [131, 123, 131] };
+  function voices(Snd, n) {
+    Snd.clap ||= function (v) {
+      if (!this.ctx) return; const c = this.ctx, s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain(), t = c.currentTime;
+      s.buffer = this.buf; f.type = 'bandpass'; f.frequency.value = 900 + Math.random() * 900; g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.001, t + .09);
+      s.connect(f); f.connect(g); g.connect(this.out); s.start(t, Math.random()); s.stop(t + .1);
+    };
+    if (n < 2) return; const own = Snd.fx; Snd.fx = function (k) { if (!VOICES[k]) return own.call(this, k); if (this.ctx) VOICES[k].forEach((f, i) => this.note(f, this.now(i * .1), .12, .09)); };
+  }
   let now = null;
   const real = { setTimeout: window.setTimeout.bind(window), setInterval: window.setInterval.bind(window), clearInterval: window.clearInterval.bind(window) };
   function leave() {
@@ -43,7 +53,7 @@ const Game = { acts: {} };
       },
       title: () => title(), ended: s => a.live && ended(n, s)
     };
-    a.game = Game.acts[n](env); a.game.Snd.on = save.music; now = a;
+    a.game = Game.acts[n](env); voices(a.game.Snd, n); a.game.Snd.on = save.music; now = a;
     const b = root.querySelector('#snd'), show = () => { b.textContent = save.music ? 'Music on' : 'Music off'; b.setAttribute('aria-pressed', save.music); }; show();
     b.addEventListener('click', () => real.setTimeout(() => { if (a.live) { save.music = a.game.Snd.on; keep(); } }, 0));
     return a;
@@ -61,6 +71,7 @@ const Game = { acts: {} };
   function ended(n, s) {
     save.ends[n] = { warm: s.warm, hes: s.hes || 0 };
     if (n === 2) save.ends[2].told = s.f.told === 0;
+    if (n === 3) Object.assign(save.ends[3], { loose: s.f.loose, nest: s.f.nest, stone: s.inv.includes('stone') }); // the lamp left loose, and the chip of stone
     if (n === 5) save.ends[5].form = s.form.min;                 // what Bora wrote about Min-ho decides who is on the roof
     if (n === 6) return keep();
     delete save.acts[n]; save.act = n + 1; now.done = true; keep();
@@ -96,6 +107,9 @@ const Game = { acts: {} };
     $('#list').onclick = () => { const l = $('#acts'); l.hidden = !l.hidden; $('#list').setAttribute('aria-expanded', !l.hidden); if (!l.hidden) l.scrollIntoView({ block: 'nearest' }); };
     cover.querySelectorAll('[data-n]').forEach(b => b.onclick = () => card(+b.dataset.n)); cover.querySelectorAll('[data-again]').forEach(b => b.onclick = () => card(+b.dataset.again, true));
   }
+  // A set piece's own files, fetched the first time it is played. 'act2/crossing' is setpieces/act2/crossing.js and .css.
+  const got = {}, mark = document.documentElement.dataset.v, tail = mark ? `?v=${mark}` : '';
+  Game.load = path => got[path] ||= new Promise((yes, no) => { const css = document.createElement('link'); css.rel = 'stylesheet'; css.href = `setpieces/${path}.css${tail}`; const js = document.createElement('script'); js.src = `setpieces/${path}.js${tail}`; js.onload = yes; js.onerror = () => { js.remove(); css.remove(); delete got[path]; no(new Error(path)); }; document.head.append(css, js); });
   Game.title = title; Game.running = () => now; Game.state = () => ({ save, act: now && now.n });
   // index.html?set=name plays one set piece by itself, from setpieces/name.js. For building them; nothing in the game links here.
   function alone(name) {

@@ -1,5 +1,7 @@
 // The third floor, drawn for the whole window, and what its neighbors would rather you didn't notice.
+// [shared
 const landingDoor = (x, c, c2, num, o = {}) => R(x - 12, 196, 174, 312, '#fbf1e6', 5) + R(x, 208, 150, 300, o.open ? '#33262f' : c, 2)
+// shared]
   + (o.open ? R(x, 208, 150, 210, '#5b4552', 2) + R(x + 92, 246, 40, 52, '#8f7a86', 2) + P(`M${x} 208l-44 18v300l44-18z`, c2) + G(x + 80, 506, `<g transform="scale(1.12)">${o.open}</g>`)
     : R(x + 16, 224, 118, 116, c2, 4) + R(x + 16, 358, 118, 132, c2, 4) + L(`M${x + 20} 336V228h110`, '#fff', 3, 'opacity=".22"') + C(x + 134, 350, 8, '#e8c867') + C(x + 132, 348, 3, '#fff3c4')
     + R(x + 45, 256, 60, 34, '#fff8ee', 5) + T(x + 75, 281, 23, num, '#3a2430') + C(x + 75, 310, 6, '#2d2028') + C(x + 75, 310, 2.5, '#c9e4ea'))
@@ -31,7 +33,9 @@ Object.assign(D, {
 // ---- nothing to envy ----
 // Bora looks round a neighbor's doorway, and the neighbor gets in the way. o: head, back (the room), front(state) (who or what gets in
 // the way), look [[x, y, reach, what is said]], block(gaze, dt, found) moves it and says whether the view is covered.
+// [shared
 const EYES = `<g class="eyes"><circle class="ring" r="27" fill="none" stroke="#fff8f4" stroke-width="6" opacity=".6"/><circle class="arc" r="27" fill="none" stroke="#ffd34d" stroke-width="7" stroke-linecap="round" pathLength="100" stroke-dasharray="0 100" transform="rotate(-90)"/><g class="open">${E(-10, 0, 9.5, 12.5, '#fff', 'stroke="#3a2430" stroke-width="3"') + E(10, 0, 9.5, 12.5, '#fff', 'stroke="#3a2430" stroke-width="3"') + C(-9, 1, 5, '#3a2430') + C(9, 1, 5, '#3a2430')}</g><g class="shut">${L('M-18 0q8 7 16 0M2 0q8 7 16 0', '#3a2430', 4.5)}</g></g>`;
+// shared]
 // the frame around both doorways: the door, open, on the left, and the landing on the right
 const doorway = (who) => { const b = who === 'baek', c = b ? ['#9a5f52', '#b3776a', '301'] : ['#4d6d86', '#6385a0', '303']; return P('M84-900V1200L-150 1200V-900z', c[0]) + R(-120, -300, 170, 420, c[1], 6) + R(-120, 150, 170, 400, c[1], 6) + R(-85, 34, 100, 50, '#fff8ee', 6) + T(-35, 70, 32, c[2], '#3a2430') + C(56, 176, 12, '#e8c867') + [...Array(24)].map((_, i) => R(700 + i * 68, -900, 20, 1142, '#fff', 0, 'opacity=".12"')).join('') + R(760, 40, 168, 122, '#0002', 4) + R(756, 34, 168, 122, '#d9322e', 4) + R(764, 42, 152, 106, 'none', 2, 'stroke="#ffd34d" stroke-width="3"') + T(840, 82, 25, '세상에', '#ffe08a') + T(840, 111, 25, '부럼 없어라', '#ffe08a') + T(840, 137, 16, 'nothing to envy', '#fff'); };
 async function peek(o) {

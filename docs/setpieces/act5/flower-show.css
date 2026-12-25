@@ -1,0 +1,10 @@
+/* The begonia and its heater, and the exhibition hall (flower-show.js). */
+.fs .who,.fs .fs-hands{transition:none}
+.fs .fs-walk .ll{animation:fsleg .4s infinite alternate ease-in-out}.fs .fs-walk .lr{animation:fsleg .4s infinite alternate-reverse ease-in-out}@keyframes fsleg{from{transform:rotate(25deg)}to{transform:rotate(-25deg)}}
+.fs .fs-push .al{transform:rotate(-52deg)}.fs .fs-push .ar{transform:rotate(-62deg)}.fs .fs-walk .upper{animation:none;transform:rotate(3deg)}
+.fs .fs-hold .al{transform:rotate(60deg)}.fs .fs-hold .ar{transform:rotate(-80deg) scaleY(1.2)}
+.fs .fs-bar{animation:fsbar 1.9s infinite alternate ease-in-out}@keyframes fsbar{from{opacity:.72}to{opacity:1}}
+.fs .fs-tail{animation:fstail 2.3s infinite alternate ease-in-out;transform-box:fill-box;transform-origin:50% 0}@keyframes fstail{from{transform:rotate(-13deg)}to{transform:rotate(15deg)}}
+.fs .fs-stream{animation:fsstream .3s infinite linear;stroke-dasharray:7 5}@keyframes fsstream{to{stroke-dashoffset:-12}}
+.fs .fs-pot{cursor:pointer}
+@media(prefers-reduced-motion:reduce){.fs .fs-tail{animation:none!important}}

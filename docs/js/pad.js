@@ -46,7 +46,7 @@
     if (g.game.bridge.busy()) return { at: 'none', all: [] };
     if (root.classList.contains('jr')) return { at: 'list', box: panel, all: list(panel), journal: 1 };
     if (S.strike) return { at: 'pick', box: scene, all: hs.filter(e => e.dataset.h.startsWith('stk:')) };
-    const bora = q('#bora'); if (!bora || !seen(bora)) return { at: 'pick', box: scene, all: hs };
+    const bora = q('#bora'); if (!bora || !seen(bora)) { const aim = g.game.bridge.goal(), first = e => aim.includes(e.dataset.h) ? 0 : 1; return { at: 'pick', box: scene, all: [...hs].sort((a, b) => first(a) - first(b)) }; }
     return { at: 'walk', box: scene, all: hs, bora, S, g };
   }
 
@@ -68,7 +68,7 @@
     for (const e of w.all) {
       if (e === cur) continue; const r = e.getBoundingClientRect(), [ex, ey] = mid(r);
       const along = dx ? (ex - x) * dx : (ey - y) * dy, side = dx ? Math.max(0, Math.max(r.top - a.bottom, a.top - r.bottom)) + Math.abs(ey - y) * .3 : Math.max(0, Math.max(r.left - a.right, a.left - r.right)) + Math.abs(ex - x) * .3;
-      if (along < 5 || dx && side > along * 2.2) continue; const d = along + side * 2 + (dx && Math.abs(ey - y) > (a.height + r.height) * .35 ? 160 : 0); if (d < least) { least = d; best = e; }
+      if (along < 5 || dx && side > along * 2.2) continue; const d = along + side * 2 + (dx && Math.abs(ey - y) > (a.height + r.height) * .35 ? 700 : 0); if (d < least) { least = d; best = e; }
     }
     if (best) { light(best); best.scrollIntoView({ block: 'nearest', inline: 'nearest' }); }
     else if (dy && cur.matches('input[type=range]') && w.all[w.all.indexOf(cur) + dy]) light(w.all[w.all.indexOf(cur) + dy]); // sliders side by side: left and right are taken
@@ -134,7 +134,7 @@
   let near = null, chosen = '', walking = false, vx = 0, hinted = 0, goalX = null;
   const place = (w, e) => { const v = w.box.firstElementChild.getBoundingClientRect(), r = e.getBoundingClientRect(), k = 1000 / v.width; return { l: (r.left - v.left) * k, r: (r.right - v.left) * k, t: (r.top - v.top) * k, b: (r.bottom - v.top) * k }; };
   function reach(w) {
-    const x = w.S.bx, goals = w.g.game.bridge.goal();
+    const x = w.S.bx, goals = w.g.game.bridge.goal().flatMap(k => [k, 'stk:' + k]);
     return w.all.map(e => { const p = place(w, e), st = Game.standAt && Game.width() > 1000 ? Game.standAt(e.dataset.h) : NaN, c = isNaN(st) ? clamp((p.l + p.r) / 2, 30, 970) : st, in_ = isNaN(st) ? Math.min((p.r - p.l) * .3, 90) : 0, off = Math.max(0, Math.min(Math.abs(c - x), isNaN(st) ? 1e4 : Math.abs((p.l + p.r) / 2 - x)) - in_), id = e.dataset.h;
       return { e, id, p, off, far: Math.abs(c - x) * .6 + off + (560 - Math.min(560, p.b)) * .1 + (id.startsWith('stk:') ? 60 : 0) - (goals.includes(id) ? 70 : 0) }; }).filter(o => o.off < (Game.width() > 1000 ? goals.includes(o.id) ? 58 : 30 : 75)).sort((a, b) => a.far - b.far);
   }
@@ -218,6 +218,7 @@
   }
 
   // ---- reading the buttons ----
+  let freeIn = '', freeAt = 0, walkedAt = 0; // a press meant for the last words of a talk doesn't start the next thing
   Game.pad = { on: false, keys: false, A: 'A', x: 0, y: 0, a: false, aNew: false };
   let on = false, keys = false; const show = v => { if (on !== v) { on = v; root.classList.toggle('pad', v); } };
   addEventListener('pointerdown', e => { if (e.isTrusted) { show(false); if (near) near.classList.remove('near'); } }, true);
@@ -264,7 +265,7 @@
     const D = { l: [-1, 0], r: [1, 0], u: [0, -1], d: [0, 1] }[step], fresh = step && rep > .3;
     if (w.at === 'walk') {
       light(null); plate = null; ring.hidden = true; if (sx || hinted) hinted += dt; if (yNew) { stop(w); return journal(true); }
-      walk(w, Math.abs(sx) < .1 || Math.abs(sy) > Math.abs(sx) * 1.6 ? 0 : clamp(sx, -1, 1), dt, p.b || kd.has('b')); aim(w, D && D[1] && fresh ? D[1] : 0); if (aNew) act(w); return tell(w);
+      walk(w, Math.abs(sx) < .1 || Math.abs(sy) > Math.abs(sx) * 1.6 ? 0 : clamp(sx, -1, 1), dt, p.b || kd.has('b')); aim(w, D && D[1] && fresh ? D[1] : 0); const place = w.S.scene; if (place !== freeIn || walkedAt < performance.now() - 200) { freeIn = place; freeAt = performance.now(); } walkedAt = performance.now(); if (aNew && walkedAt - freeAt > 450) act(w); return tell(w);
     }
     if (w.journal && (yNew || p.b)) return journal(false); if (w.ctl && p.b) return controls(false);
     // tasks that already listen for the arrow keys

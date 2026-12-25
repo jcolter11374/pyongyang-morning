@@ -289,7 +289,7 @@ const save = () => { try { localStorage.setItem(KEY(S.act || 1), JSON.stringify(
 const saved = n => { try { return JSON.parse(localStorage.getItem(KEY(n))); } catch (e) { return null; } };
 const note = (t) => { const n = $('#note'); n.textContent = t; n.classList.remove('new'); void n.offsetWidth; if (t) n.classList.add('new'); };
 const warm = (n) => { S.warm += n; hud(); };
-const has = i => S.inv.includes(i), give = i => { if (!has(i)) S.inv.push(i); }, lose = i => S.inv = S.inv.filter(x => x !== i);
+const has = i => S.inv.includes(i); let give = i => { if (!has(i)) S.inv.push(i); }; const lose = i => S.inv = S.inv.filter(x => x !== i);
 const never = () => new Promise(() => {});
 
 const NAMES = { gran: ['Grandma Sun-hee', '선희 할머니'], pak: ['Uncle Pak', '박 아저씨'], ri: ['Leader Ri', '리 인민반장'], nabi: ['Nabi', '나비'], spk: ['The loudspeaker', '방송'], bora: ['Bora', '보라'] };
@@ -345,7 +345,7 @@ async function ask(who, text, opts, late) {
 function render(keepPanel) {
   document.body.classList.toggle('dark', S.dark); document.body.classList.toggle('quiet', !!S.f.quiet);
   const V = SCENES[S.scene], m = V.marks, sc = $('#scroll'), sl = sc.scrollLeft;
-  sc.innerHTML = `<svg viewBox="0 0 1000 600" role="group" aria-label="${V.name}">${V.draw(S)}<g id="bora" ${V.nobora ? 'visibility="hidden"' : ''} style="transform:translate(${S.bx}px,${V.foot}px)" pointer-events="none"><g class="bob">${S.scene === 'yard' && S.act !== 2 && S.f.umbrella ? brolly() : ''}${Who.bora()}${S.temp < 12 && !S.f.lit && S.scene !== 'bake' ? fog(24, -104) : ''}</g></g>${busy || S.f.quiet && !act().goal().length ? '' : act().goal().map(k => mark(...m[k])).join('')}</svg>`;
+  sc.innerHTML = `<svg ${canvasOf()} role="group" aria-label="${V.name}">${V.draw(S)}<g id="bora" ${V.nobora ? 'visibility="hidden"' : ''} style="transform:translate(${boraX()}px,${boraY()}px)" pointer-events="none">${gotArt()}<g class="bob">${S.scene === 'yard' && S.act !== 2 && S.f.umbrella ? brolly() : ''}${hero()}${S.temp < 12 && !S.f.lit && S.scene !== 'bake' ? fog(24, -104) : ''}</g></g>${busy || S.f.quiet && !act().goal().length ? '' : act().goal().map(k => mark(...m[k])).join('')}</svg>`;
   sc.scrollLeft = sl; S.land = ''; hud(); if (!keepPanel) idle();
 }
 function follow() { const sc = $('#scroll'), w = sc.scrollWidth; if (w > sc.clientWidth + 4) sc.scrollTo({ left: S.bx / 1000 * w - sc.clientWidth / 2, behavior: 'smooth' }); }
@@ -365,8 +365,8 @@ async function hit(id, el) {
   const D = act().D;
   if (id.startsWith('stk:') && !(D[id] && !busy && act().goal().includes(id))) return peel(el);
   if (busy || !D[id]) return; busy = true; const my = run; Snd.init();
-  const b = $('#bora'); S.bx = act().spot(id) ?? S.bx;
-  b.style.transform = `translate(${S.bx}px,${SCENES[S.scene].foot}px)`; b.classList.add('walk'); follow(); await wait(480); if (my !== run) return;
+  const b = $('#bora'), from = S.bx; S.bx = act().spot(id) ?? S.bx;
+  const at = Game.standAt(id); if (at) S.bx = at; b.style.transform = `translate(${boraX()}px,${boraY()}px)`; b.classList.add('walk'); follow(); await stroll(b, from); if (my === run) render(1); if (my !== run) return;
   await D[id]();
   if (my !== run || S.next === 'end') return; busy = false; if (S.act !== 2 && S.day === 1 && !S.night) S.next = ''; render(); save();
 }
@@ -835,7 +835,7 @@ const X = {
   async under() {
     S.next = 'under'; S.f.quiet = 1; S.scene = 'under'; S.f.sat = 0; S.f.torn = 0; mus(.03, 1.2); Snd.lev('windG', .07, 2); save(); render(1); $('#panel').innerHTML = '';
     note('Everyone has gone home hap'); await wait(3400); note('');
-    await say('min', 'See? It\'s only paper. It\'s held up with paste.', 'I came last night too. Nobody looks behind it. They all look at it.');
+    await say('min', 'See? It\'s only paper. It\'s held up with paste.', 'I come here most nights. Nobody looks behind it. They all look at it.');
     const Q = [['Who made the bench?', ['I don\'t know. It was here before the flowers.', 'There\'s a letter scratched on it, down that end. It\'s on your umbrella too.']],
       ['Were you scared today?', ['When the telephone rang. Everybody got taller.', 'My dad says you can tell how frightened a grown-up is by how good their posture is.']],
       ['Did you see him? The Guest?', ['No. Did you?', 'I thought maybe it was me. I thought everyone could see him and I was doing it wrong.', 'I\'ve thought that about a lot of things.']],
@@ -883,7 +883,7 @@ const T2 = {
   async gran() {
     await say('gran', 'My knees have been welcoming him since the first time. I was your age. We had real flowers. We had to give them back.');
     await ask('gran', 'He didn\'t come that day either. Afterwards they told us what he\'d said. Do you want to know what he said?', ['I\'d love to know!', 'I bet it was wonderful!', 'I already know it by heart!']);
-    await say('gran', '"What a nice courtyard."', 'Sixty years I\'ve wondered how he knew.', 'Lean on me if you\'re tired. No, properly. It only looks like affection.');
+    await say('gran', '"What a nice courtyard."', 'Forty years I\'ve wondered how he knew.', 'Lean on me if you\'re tired. No, properly. It only looks like affection.');
   },
   async jin() {
     await say('jin', 'Twenty-two years I\'ve baked for him. Six a day. Do you know what I\'ve had back?');
@@ -1042,22 +1042,687 @@ const D = {
   carve() { note('ㅂ'); }
 };
 const AGAIN = { gran: ['gran', 'Shift your weight. Left, then right. That\'s dancing, if anybody asks.'], jin: ['jin', 'One, two, three, four… all still here.'], oh: ['oh', 'Hm hm hm. Is that the tune? Did I hum that?'], mrs: ['mrs', 'Shh. She\'s asleep with her eyes open. She\'s so clever.'], min: ['min', 'I\'ve swapped sides.'], ri: ['ri', 'Any moment. That\'s the wonderful thing about moments.'] };
-async function wt(k) {
+var wt = async function (k) {
   if (S.p !== 14) return; if (S.f.talk['_' + k]) return AGAIN[k] ? say(...AGAIN[k]) : note(k === 'seat' ? 'The chair is still being very good.' : 'Nabi has been received.');
   await T2[k](); S.f.talk['_' + k] = 1; const n = talked().length; S.hr = [0, 1, 1, 2, 3, 3, 4, 5, 6][n]; S.temp = Math.max(1, 4 - (n / 3 | 0));
   const T3 = ['', 'It is five to three!', 'It is five to three!', 'It is still five to three!', 'It is nearly five to three!', 'The sun is sitting down, out of excitement.', 'It is five to three, and getting dark!', 'The lights are on in the house on the hill. All of them.', 'It is five to three.'];
   warm(15); note(T3[n]); if (n === TALKS.length) { render(1); await wait(2400); await X.news(); }
 }
 
-function end() {
+function end2() {
   Snd.lev('windG', 0, 2);
   const rows = [['Weather', 'Sunny'], ['The Special Guest', 'Came at three. Stayed an hour'], ['Abundance', S.warm + '%'], ['Buns baked', '112 of 100'], ['Buns sent up the hill', '6 of 6'], ['Buns unaccounted for', 'Nothing'], ['Building 14, neighbors lost', 'None, ever'], ['Time spent queuing', 'All of it'], ['Times you hesitated', S.hes ? `${S.hes}, noted` : '0, noted'], ['Stickers checked', S.peel ? `${S.peel}. Why?` : '0. Good!'], ['The chair', 'Promoted']];
   endPage('Act two is complete. Here is what happened.', rows, 'Act three will be sunny, and you will volunteer for it.', [['Have the same day again', () => title()]]);
 }
-ACTS[2] = { fresh, joys, goal, X, D, end, spot, yesterday: ['Found your umbrella', 'Met everyone there is', 'Sat indoors'],
+var end = end2; ACTS[2] = { fresh, joys, goal, X, D, end, spot, yesterday: ['Found your umbrella', 'Met everyone there is', 'Sat indoors'],
   hood: () => S.p < 2 ? ['gran', 'ri', 'nabi'] : ['gran', 'oh', 'mrs', ...(S.p >= 6 ? ['min'] : []), ...(S.p >= 9 ? ['jin'] : []), 'ri', 'nabi'] };
 }
 
+// ======== shared by the rooms ========
+const AW = 1800, FAR = 1296, inApt = () => S.scene === 'apt' && Game.lying();
+// Every wide room of this act: w how wide it is, far where walking ends, marks, stand where Bora stops for each thing, who where people are,
+// enter where she comes in from each other room, draw the picture.
+const WIDE = {}, wideRoom = () => Game.lying() && WIDE[S.scene], share = (x, name = S.scene) => x / WIDE[name].w * 1000;
+const go1 = go; go = (scene, bx) => { const w = Game.lying() && WIDE[scene], x = w && w.enter && w.enter[S.scene]; return go1(scene, x ? share(x, scene) : bx); };
+Game.redraw = () => { if (S && WIDE[S.scene] && $('#scroll').firstElementChild && !$('#full').firstChild) render(1); };
+// what render() asks for: the size of the drawing, Bora's place in it, and Bora
+Bust.gran = '-54 -196 108 108';
+const canvasOf = () => { const w = wideRoom(); Game.wide(!!w); return w ? `viewBox="0 0 ${w.w} 640" data-w="${w.w}" data-far="${w.far}"` : 'viewBox="0 0 1000 600"'; };
+const boraX = () => S.bx * (wideRoom() ? WIDE[S.scene].w / 1000 : 1), boraY = () => wideRoom() ? 594 : footY();
+
+// Bora in parts, so that arms, legs and head can move on their own.
+const hero = () => {
+  const arm = (s, c) => `<g class="arm ${s < 0 ? 'al' : 'ar'}" style="transform-origin:${25 * s}px -86px">${L(`M${25 * s}-87q${11 * s} 16 ${8 * s} 36`, c, 12) + C(33 * s, -48, 6.5, '#f0c4a4')}</g>`;
+  const leg = (s) => `<g class="leg ${s < 0 ? 'll' : 'lr'}" style="transform-origin:${11 * s}px -36px">${R(11 * s - 6, -40, 12, 36, '#4d4152', 4) + P(`M${11 * s - 8}-10h14q8 2 8 9h-22z`, '#2b2230')}</g>`;
+  return E(0, 0, 40, 7, '#0003', 'class="shade"') + leg(-1) + leg(1) + `<g class="upper" style="transform-origin:0 -40px">` + arm(-1, '#e6ded1')
+    + P('M-26-86h52l10 55q-36 11-72 0z', '#35507e') + P('M5-84h21l10 54q-15 5-29 5z', '#2a406a') + L('M-14-60l-4 30M14-60l4 30', '#2a406a', 2)
+    + P('M-26-92q26-14 52 0l3 34q-29 7-58 0z', '#f4efe6') + P('M8-97q12 1 18 5l3 34q-9 2-18 3z', '#e2dace') + C(0, -70, 1.8, '#b9ad9b') + arm(1, '#f4efe6')
+    + P('M-19-95q19 12 38 0l-3 13q-16 8-32 0z', '#d9322e') + P('M-3-84l-9 26 12-5 11 6-8-27z', '#c02624')
+    + `<g class="head" style="transform-origin:0 -96px">` + C(0, -122, 32, '#2d2028') + `<g class="tails">${L('M-27-114q-13 14-7 34M27-114q13 14 7 34', '#2d2028', 12) + C(-34, -82, 5, '#d9322e') + C(34, -82, 5, '#d9322e')}</g>`
+    + E(0, -116, 26, 25, '#f5cfb1') + `<g class="look">${face(-112, 26).replace(/<ellipse[^>]*fill="#33222b"[^>]*>/g, m => m.replace('<ellipse', '<ellipse class="eye"')) + L('M-13-122q4-3 7-1M13-122q-4-3-7-1', '#2d2028', 2)}</g>`
+    + P('M-28-119q2-27 28-28 26 1 28 28-14-3-18-15-14 13-38 15z', '#2d2028') + L('M-12-142q8-5 18-3', '#5d4654', 3) + '</g></g>';
+};
+
+// the window was drawn elsewhere: this puts it in the wall, a little lower than it is wide
+const inWall = s => `<g transform="translate(640 242) scale(1 .86) translate(-300 -196)">${s}</g>`;
+// a framed leader, with or without this morning's dust
+const leader = (id, x, y, w, h, clean) => R(x - 7, y - 5, w + 18, h + 18, '#0002', 4) + R(x - 8, y - 8, w + 16, h + 16, '#8a5a24', 4) + R(x - 4, y - 4, w + 8, h + 8, '#dba83c', 3) + Leaders.svg(id, w, h, x, y) + (clean ? L(`M${x + 12} ${y + h - 14}l22-${h - 30}`, '#fff', 7, 'opacity=".4"') : R(x, y, w, h, '#7c7368', 0, 'opacity=".6"'));
+// The skyline: the Ryugyong Hotel, which is not open, and the Juche Tower, whose torch is never out.
+const skyline = city;
+const hotelArt = (night, wet) => P('M100 26q7 74 40 136H60q33-62 40-136z', night ? '#2b2a52' : wet ? '#7f95a5' : '#8fb4c6') + P('M100 26q7 74 40 136h-32q-4-70-8-136z', night ? '#23214a' : wet ? '#6e8494' : '#76a0b5') + [56, 78, 100, 122, 144].map((y, i) => L(`M${93 - i * 5.4} ${y}H${107 + i * 5.4}`, night ? '#3a3868' : '#ffffff66', 1.4)).join('')
+    + (night ? `<g class="show">${['#ff5a4f', '#ffd34d', '#5fd0ff', '#ff8fc0', '#7ee08a'].map((c, i) => P(`M${98 - i * 6.4} ${50 + i * 22}h${5 + i * 6.2}l3 18h-${11 + i * 7.4}z`, c, `opacity=".85" style="animation-delay:-${i * .6}s"`)).join('')}</g>` : C(100, 27, 1.8, '#fff'));
+const towerArt = night => P('M29 34h12l5 90H24z', night ? '#4a466f' : '#efe6da') + P('M35 34h6l5 90H35z', night ? '#3d395f' : '#d8ccbc') + R(27, 30, 16, 5, night ? '#5a567f' : '#fbf6ec', 1) + R(31, 24, 8, 7, '#c9a24a', 1) + (night ? C(35, 14, 22, '#ff6a3d', 'opacity=".28"') : '') + P('M29 24q-5-9 5-18 0 5 3 6 2-3 1-6 10 9 3 18z', '#e23b2e', 'class="torch"');
+city = (night, wet) => {
+  return skyline(night, wet).replace('<rect x="6" y="78"', G(14, 0, hotelArt(night, wet)) + G(22, 0, towerArt(night)) + '<rect x="6" y="78"');
+};
+const wideApt = S => {
+  const n = S.night, d = S.dark, f = S.f, wet = S.day === 2, day = !n && !wet; let s = '';
+  s += `<defs>${radGrad}<clipPath id="wc"><rect x="0" y="0" width="250" height="230"/></clipPath>
+    <linearGradient id="wl" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#8fc4b6"/><stop offset=".55" stop-color="#b3ddd1"/><stop offset="1" stop-color="#a5d3c6"/></linearGradient>
+    <linearGradient id="fl" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#b9843a"/><stop offset=".25" stop-color="#d6a552"/><stop offset="1" stop-color="#c4913f"/></linearGradient>
+    <linearGradient id="sh" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fff6d8" stop-opacity=".55"/><stop offset="1" stop-color="#fff1c9" stop-opacity=".05"/></linearGradient>
+    <linearGradient id="st" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#b3a8a0"/><stop offset=".45" stop-color="#968b84"/><stop offset="1" stop-color="#6f6660"/></linearGradient>
+    <pattern id="wp" width="68" height="76" patternUnits="userSpaceOnUse">${R(0, 0, 22, 76, '#fff', 0, 'opacity=".10"')}<g opacity=".35" transform="translate(45 38)">${[0, 72, 144, 216, 288].map(a => `<ellipse cy="-6" rx="2.8" ry="4.6" fill="#fff" transform="rotate(${a})"/>`).join('') + C(0, 0, 2.6, '#f0c95a')}</g></pattern>
+    <radialGradient id="cn"><stop stop-color="#ffcf7a" stop-opacity=".5"/><stop offset="1" stop-color="#ffcf7a" stop-opacity="0"/></radialGradient></defs>`;
+  // walls and floor
+  s += R(-40, -40, AW + 80, 520, 'url(#wl)') + R(0, 0, AW, 400, 'url(#wp)') + R(0, 0, AW, 46, '#f3e8da') + R(0, 46, AW, 7, '#cdbcaa') + R(0, 400, AW, 76, '#e7a8a0') + [...Array(30)].map((_, i) => R(6 + i * 60, 414, 44, 48, '#f0bab2', 3)).join('') + R(0, 393, AW, 10, '#fbf1e6') + R(0, 403, AW, 3, '#c98d86')
+    + R(-40, 474, AW + 80, 420, 'url(#fl)') + R(0, 466, AW, 12, '#8a5c34') + [506, 548, 600, 668, 760].map(y => L(`M0 ${y}H${AW}`, '#b07f35', 2)).join('') + [...Array(34)].map((_, i) => { const r = i % 4, y = [478, 506, 548, 600][r], h = [28, 42, 52, 68][r], x = i * 53 + r * 37; return L(`M${x} ${y}v${h}`, '#b07f35', 2); }).join('');
+  s += E(1120, 594, 200, 25, '#a8453f') + E(1120, 594, 182, 20, '#c9605a') + E(1120, 594, 148, 15, 'none', 'stroke="#f0c9a0" stroke-width="3" stroke-dasharray="14 9"');
+  // from the left: the door, the kitchen, the window, the wall that matters, and Grandma at the far end, so that nobody has to be walked past
+  s += HS('door', S.day === 2 ? 'The landing' : 'Out to the landing', R(40, 232, 134, 244, '#6d452c', 5) + R(50, 242, 114, 234, '#a06c48', 3) + R(50, 242, 8, 234, '#8b5a3a') + [[64, 286, 86, 66], [64, 366, 86, 94]].map(a => R(...a, '#8e5d3c', 4) + R(a[0] + 6, a[1] + 6, a[2] - 12, a[3] - 12, '#97643f', 3)).join('') + C(152, 358, 7, '#e8c867') + C(150, 356, 2.4, '#fff6cf') + R(82, 252, 50, 24, '#fbf1e6', 4) + T(107, 271, 19, '302', '#3a2430') + P('M40 478h134l10 14H30z', '#8f7a5a'));
+  s += HS('thermo', 'Thermometer', G(222, 306, thermo(0, 0, S.temp)));
+  // the cupboard, the jar and the stove
+  s += E(360, 488, 78, 8, '#0002') + R(292, 372, 136, 114, '#7d5136', 5) + R(284, 366, 152, 12, '#a3704a', 4) + R(302, 386, 54, 90, '#94623f', 3) + R(364, 386, 54, 90, '#94623f', 3) + C(350, 432, 4, '#e8c867') + C(370, 432, 4, '#e8c867');
+  s += HS('jar', 'Barley jar', E(360, 366, 40, 5, '#0002') + R(326, 288, 68, 78, '#cfe0db', 12, 'opacity=".95"') + R(333, 298, 9, 56, '#fff', 4, 'opacity=".7"') + R(330, 274, 60, 18, '#a65f3c', 6) + R(334, 312, 52, 32, '#fffaf0', 3) + T(360, 335, 21, '보리', '#3a2430') + (f.cert ? '' : R(344, 348, 32, 13, '#f3dfa6', 2)));
+  s += HS('stove', 'Stove', R(520, 60, 24, 330, '#8b817a') + R(520, 60, 8, 330, '#a79c94') + L('M516 236h32', '#6f6660', 5) + G(520, 502, `<g transform="scale(1.12)">${stoveArt(0, 0).replace('#9a8f88', 'url(#st)')}</g>`) + (f.lit ? G(520, 484, `<g class="fl">${P('M-14 0q-6-16 8-26 0 9 7 8 0-10 8-14 10 18 1 32z', '#f0862e') + P('M-5 0q0-9 6-13 7 6 5 13z', '#ffe08a')}</g>`) : '') + (f.kettle && !f.lit ? '' : kettle(520, 380, 1.1)));
+  // the window, and under it the radiator, which is decorative
+  s += E(762, 484, 92, 6, '#0002') + [...Array(9)].map((_, i) => R(684 + i * 18, 432, 14, 48, '#ece4da', 6) + R(693 + i * 18, 436, 4, 40, '#cfc4b8', 2)).join('') + L('M676 470h12M844 470h16v12', '#cfc4b8', 6);
+  s += HS('window', 'Window', inWall(G(300, 196, `<g transform="scale(.98 .86)"><g clip-path="url(#wc)">${city(n, wet)}</g></g>`) + `<path d="M300 196h245v198H300z" fill="none" stroke="#fbf1e6" stroke-width="13"/><path d="M307 203h231v184H307z" fill="none" stroke="#d9c8b8" stroke-width="2"/>` + L('M422 196v198', '#fbf1e6', 9) + (S.temp < 12 ? P('M307 203h60q-46 8-60 46zM538 388h-58q46-8 58-44z', '#fff', 'opacity=".78"') : '')
+    + P('M282 184h40q-4 96-34 206h-8z', '#f2c14e') + P('M563 184h-40q4 96 34 206h8z', '#f2c14e') + L('M294 190q0 90-10 190M308 190q-2 90-20 190M551 190q0 90 10 190M537 190q2 90 20 190', '#d9a233', 3) + R(270, 176, 305, 10, '#8a5c3b', 5) + C(270, 181, 8, '#8a5c3b') + C(575, 181, 8, '#8a5c3b') + R(284, 392, 277, 15, '#fff8ee', 3) + R(284, 405, 277, 5, '#c9a89c')));
+  if (day) s += `<g pointer-events="none">${P('M654 246h108L1090 900H740z', 'url(#sh)', 'opacity=".6"')}${[[770, 330], [810, 400], [860, 460], [740, 280], [900, 520], [820, 500]].map((a, i) => `<circle class="mote" cx="${a[0]}" cy="${a[1]}" r="2.2" fill="#fffbe6" style="animation-delay:-${i * 1.7}s"/>`).join('')}</g>`;
+  s += HS('portraits', 'The portraits', Leaders.ids.map((id, i) => leader(id, 918 + i * 112, 248, 88, 114, f.portraits)).join(''));
+  s += HS('speaker', 'Loudspeaker', G(1290, 276, L('M0-36V-236', '#6d6255', 3) + `<g transform="scale(1.3)" class="spk">${speaker(0, 0)}</g>`));
+  s += HS('calendar', 'Calendar', G(368, 26, L('M1004 214l14-12 14 12', '#8a5c3b', 3) + R(984, 212, 68, 84, '#0002', 4, 'transform="translate(4 5)"') + R(984, 212, 68, 84, '#fffaf0', 4) + R(984, 212, 68, 22, '#d9322e', 4) + T(1018, 229, 15, '10월', '#fff') + T(1018, 270, 38, S.date || (S.day === 2 ? '5' : '4'), S.date || S.day === 2 ? '#3a2430' : '#d9322e') + T(1018, 288, 14, S.week || (S.day === 2 ? '월' : '일'), '#8c7a70')));
+  // a shelf of bowls, all of them empty
+  s += G(400, 14, R(1156, 306, 190, 11, '#8a5c3b', 3) + L('M1174 317v20M1328 317v20', '#6d4a2e', 6) + [1184, 1222].map(x => P(`M${x - 17} 284h34q-2 21-12 21h-10q-10 0-12-21z`, '#f4efe6') + L(`M${x - 15} 291h30`, '#6fa3b8', 2.5)).join('') + [0, 1, 2].map(i => E(1272, 302 - i * 6, 24, 5, i % 2 ? '#e4d9c9' : '#f4efe6')).join('') + R(1310, 272, 22, 33, '#cc8b82', 6) + R(1313, 266, 16, 8, '#a65f3c', 3));
+  // the lamp, for show
+  s += L('M1100-10V96', '#5b4a44', 3) + P('M1066 118q4-26 34-26t34 26z', '#d9695f') + C(1100, 121, 9, n && !d ? '#fff3c4' : '#d8d0c4') + (n && !d ? C(1100, 124, 90, 'url(#cn)') : '');
+  if (f.ri1 && S.day === 1 && !n) s += G(1140, 560, Who.ri(1));
+  // Grandma and the table
+  s += E(1562, 566, 200, 16, '#0002') + HS('gran', 'Grandma Sun-hee', E(1460, 548, 96, 14, '#8c4a5c') + G(1460, 546, `<g class="gran"><g transform="scale(1.06)">${Who.gran(d)}</g></g>`)) + (S.temp < 12 && !f.end ? fog(1488, 412) : '');
+  s += HS('table', 'Low table', R(1572, 534, 15, 40, '#6b3f28', 3) + R(1736, 534, 15, 40, '#6b3f28', 3) + R(1552, 518, 222, 19, '#8f5638', 7) + R(1552, 518, 222, 7, '#b0724f', 3));
+  if (S.day === 1 && !f.tea) s += cup(1612, 519) + cup(1664, 519) + E(1718, 517, 24, 5, '#f4efe6') + E(1718, 515, 17, 3, '#dfd5c6');
+  if (f.tea && S.day === 1) s += cup(1622, 519) + cup(1698, 519);
+  if (f.poured) s += [1602, 1658, 1714].map(x => cup(x, 519, 1) + steam(x, 494, .6)).join('');
+  if (f.sill) s += HS('sill', 'Kettle on the sill', kettle(704, 411, .8));
+  const over = (c, o) => `<rect x="-40" y="-40" width="${AW + 80}" height="940" fill="${c}" opacity="${o}" pointer-events="none"/>`;
+  if (d) s += over('#0c0a1c', .72) + inWall(G(300, 196, `<g transform="scale(.98 .86)" pointer-events="none"><g clip-path="url(#wc)" opacity=".95">${city(1, 0)}</g></g>`) + L('M422 196v198', '#5a5570', 9, 'pointer-events="none"')) + (f.sill ? kettle(704, 411, .8) : '') + G(1642, 517, `<g pointer-events="none">` + C(0, -20, 250, 'url(#cn)') + R(-5, -26, 10, 26, '#efe6d6', 2) + `<g class="fl">${P('M0-46q9 12 0 20-9-8 0-20z', '#ffc85a')}</g></g>`);
+  else if (n) s += over('#ffb347', .12); else if (wet) s += over(f.lit ? '#ffb347' : '#5a6d86', .14);
+  if (wet && !f.lit) s += stk('sun', 826, 290, 8, .85, S.land === 'sun' ? 'land' : '');
+  if (f.deg && !f.lit && !d) s += stk('deg', 224, 306, -8, .9, S.land === 'deg' ? 'land' : '');
+  if (f.deg && f.lit) s += `<g transform="translate(700 566) rotate(14) scale(.7)" opacity=".9">${StkArt.deg}</g>`;
+  if (f.tea && S.day === 1 && !d && !n) s += stk('steam', 1660, 470, 4, .75, S.land === 'steam' ? 'land' : '');
+  return s;
+};
+const wideMarks = { speaker: [1290, 268], door: [107, 266], portraits: [1088, 262], stove: [520, 306], jar: [360, 268], gran: [1496, 338], window: [762, 268], sill: [704, 344] };
+// where Bora stops for each thing: on open floor, beside people and furniture and never on top of them
+const STAND = { door: 214, thermo: 236, jar: 360, stove: 628, window: 762, sill: 704, portraits: 1088, speaker: 1180, calendar: FAR, gran: FAR, table: FAR };
+Game.standAt = id => wideRoom() ? share(WIDE[S.scene].stand[id]) : NaN;
+// Walking somewhere takes as long as the way is far.
+async function stroll(b, from) {
+  if (!wideRoom()) return wait(480); const far = Math.abs(S.bx - from) * WIDE[S.scene].w / 1000, ms = Math.min(1500, Math.max(120, far / .62));
+  b.style.transition = `transform ${ms}ms linear`; b.classList.toggle('left', S.bx < from); if (far > 6) b.classList.add('stroll'); await wait(ms + 30); b.classList.remove('stroll', 'walk');
+}
+const talkBox1 = talkBox;
+talkBox = (who, ...a) => { if (wideRoom()) { Game.lookAt = WIDE[S.scene].who[who] ?? null; $('#scroll').querySelectorAll('.says').forEach(e => e.classList.remove('says')); const e = $(`#scroll ${who === 'gran' ? '.gran' : who === 'spk' ? '.spk' : '.none'}`); if (e) e.classList.add('says'); } return talkBox1(who, ...a); };
+
+// ---- the opening's tasks ----
+// These read the stick, the keys and the mouse themselves (Game.pad, from js/pad.js), and take up the whole window.
+const playOv = html => { $('#panel').innerHTML = ''; openOv(html); ov.classList.add('own'); };
+const closeOv1 = closeOv; closeOv = () => { ov.classList.remove('own'); ov.className = ''; closeOv1(); };
+const frames = (f, my = run) => new Promise(done => { let last = performance.now(); const tick = t => { if (my !== run) return; const dt = Math.min(.04, (t - last) / 1000); last = t; if (f(dt)) return done(); requestAnimationFrame(tick); }; requestAnimationFrame(tick); });
+const keyA = () => `<kbd>${Game.pad.keys ? 'Enter' : Game.pad.on ? Game.pad.A : 'Click'}</kbd>`;
+
+// The beat of the music that is playing, as a running number: 12.0 is on the beat, 12.5 halfway to the next. Without music it is counted silently.
+const BEAT = Music.themes.day.beat;
+const beatNow = () => { const c = Snd.ctx; if (!c || c.state !== 'running' || !Snd.band) return performance.now() / 1000 / BEAT; return (Snd.band.now().t - (c.outputLatency || c.baseLatency || 0)) / BEAT; };
+
+// Something picked up is held up for a moment, so that it can be seen.
+const give1 = give, ART = { candle: () => R(-9, -14, 18, 34, '#fbf4e2', 3) + P('M-9-14q9-8 18 0v9q-3 6-6 0-4 10-7 0z', '#e6d9bd') + L('M0-16v-9', '#4b3b3f', 3), match: () => R(-26, -16, 52, 34, '#d9322e', 4) + R(-26, -16, 52, 10, '#6b4a34', 3) + T(0, 12, 14, '성냥', '#fff8ee') + L('M-12-20l8-16M8-20l6-16', '#e3c48f', 4) + C(-3, -37, 4, '#c0392b') + C(15, -37, 4, '#c0392b'), kettle: () => kettle(0, 24, .9), cert: () => `<g transform="rotate(-8)">${R(-26, -20, 52, 38, '#fff6df', 2) + R(-22, -16, 44, 30, 'none', 1, 'stroke="#dba83c" stroke-width="3"') + T(0, 4, 13, '감사장', '#d9322e')}</g>`, btn: () => C(0, 0, 20, '#d9a21f') + C(0, 0, 14, '#eebb35') + [[-5, -5], [5, -5], [-5, 5], [5, 5]].map(a => C(...a, 2.6, '#7a5a12')).join('') };
+let shown = null, shownAt = 0;
+give = i => { const had = has(i); give1(i); if (!had && ART[i] && (S.act || S.day === 1) && !S.dark) { shown = i; shownAt = performance.now(); } };
+const gotArt = () => shown && wideRoom() && performance.now() - shownAt < 1900 ? `<g class="got-it" style="animation-delay:-${(performance.now() - shownAt | 0)}ms">${G(0, -196, C(0, 0, 44, '#fff8f4', 'stroke="#ffd34d" stroke-width="6"') + ART[shown]())}</g>` : '';
+
+const landingDoor = (x, c, c2, num, o = {}) => R(x - 12, 196, 174, 312, '#fbf1e6', 5) + R(x, 208, 150, 300, o.open ? '#33262f' : c, 2)
+const EYES = `<g class="eyes"><circle class="ring" r="27" fill="none" stroke="#fff8f4" stroke-width="6" opacity=".6"/><circle class="arc" r="27" fill="none" stroke="#ffd34d" stroke-width="7" stroke-linecap="round" pathLength="100" stroke-dasharray="0 100" transform="rotate(-90)"/><g class="open">${E(-10, 0, 9.5, 12.5, '#fff', 'stroke="#3a2430" stroke-width="3"') + E(10, 0, 9.5, 12.5, '#fff', 'stroke="#3a2430" stroke-width="3"') + C(-9, 1, 5, '#3a2430') + C(9, 1, 5, '#3a2430')}</g><g class="shut">${L('M-18 0q8 7 16 0M2 0q8 7 16 0', '#3a2430', 4.5)}</g></g>`;
+
+const LW = 2040;
+const wideLobby = S => {
+  const f = S.f, wet = S.day === 2; let s = `<defs>${radGrad}</defs>` + R(-60, -500, LW + 120, 1020, wet ? '#bdbac2' : '#ecd6c2') + [...Array(32)].map((_, i) => R(i * 68 - 40, -500, 22, 880, '#fff', 0, 'opacity=".16"')).join('') + R(-60, 380, LW + 120, 130, wet ? '#8e6d70' : '#b87c70') + R(-60, 372, LW + 120, 9, '#fbf1e6');
+  s += R(-60, 506, LW + 120, 700, '#aca195') + [548, 604].map(y => L(`M-60 ${y}H${LW + 60}`, '#8f8478', 3)).join('') + [...Array(18)].map((_, i) => L(`M${i * 130} 510L${i * 150 - 180} 690`, '#8f8478', 3)).join('') + R(-60, 502, LW + 120, 9, '#7b7066');
+  s += HS('out', 'To the courtyard', R(40, 190, 200, 318, '#fbf1e6', 5) + R(54, 204, 172, 304, '#5a8f88', 3) + R(66, 220, 66, 150, wet ? '#8c9ba8' : '#bcd6da', 3) + R(148, 220, 66, 150, wet ? '#8c9ba8' : '#bcd6da', 3) + L('M140 204v304', '#40706a', 6) + C(126, 408, 6, '#e8c867') + C(154, 408, 6, '#e8c867') + R(86, 262, 108, 34, '#fff8ee', 4) + T(140, 285, 18, 'courtyard', '#3a2430'));
+  s += HS('post', 'The post boxes', R(310, 230, 170, 206, '#0002', 6, 'transform="translate(4 6)"') + R(310, 230, 170, 206, '#c9423d', 6) + T(395, 262, 24, '우편', '#fff') + [...Array(6)].map((_, i) => R(322 + i % 2 * 76, 276 + (i / 2 | 0) * 50, 70, 42, '#e9635c', 3) + R(334 + i % 2 * 76, 288 + (i / 2 | 0) * 50, 46, 6, '#7d1c1c', 3)).join('') + (f.back === 1 ? R(406, 366, 50, 30, '#fffaf0', 1, 'transform="rotate(-14 430 380)"') + T(430, 386, 10, 'returned', '#d9322e', 'transform="rotate(-14 430 380)"') : ''));
+  s += HS('photo', 'Photograph of the residents', R(540, 196, 250, 176, '#0002', 5, 'transform="translate(4 6)"') + R(540, 196, 250, 176, '#8a5a24', 5) + R(550, 206, 230, 156, '#dba83c', 2) + `<svg x="555" y="211" width="220" height="146" viewBox="0 0 480 324" preserveAspectRatio="xMidYMid slice">${groupPhoto(wet ? { pak: 0, step: 0, num: 0, cup: 0 } : {})}</svg>` + (wet && !f.photo ? R(590, 384, 150, 34, '#fffaf0', 2) + T(665, 407, 20, 'please check', '#d9322e') : ''));
+  s += S.later ? S.later(925) : HS('d101', wet ? 'Door 101' : 'Uncle Pak, 101', landingDoor(850, wet ? '#5fa79a' : '#75805e', wet ? '#74bcae' : '#8a956f', '101', { mat: '#7d7466' }) + (wet ? G(925, 420, R(-62, -20, 124, 40, '#fffaf0', 2, 'transform="rotate(-3)"') + T(0, 7, 20, 'wet paint', '#d9322e', 'transform="rotate(-3)"')) : R(900, 514, 20, 9, '#8a5c3b', 4) + R(930, 514, 20, 9, '#8a5c3b', 4)));
+  s += HS('frame', 'A picture frame', R(1072, 214, 128, 158, '#0002', 4, 'transform="translate(4 6)"') + R(1072, 214, 128, 158, '#8a5a24', 4) + R(1080, 222, 112, 142, '#dba83c', 3) + R(1086, 228, 100, 130, '#fff6cf') + T(1136, 280, 15, 'Reserved for', '#7a6d60') + T(1136, 300, 15, 'the Marshal', '#d9322e') + T(1136, 320, 15, 'visiting us', '#7a6d60') + L('M1136 196v-14h-22', '#8d8797', 5) + P('M1106 196h60l-9-16h-42z', '#e8c867'));
+  s += HS('lift', 'The elevator', R(1250, 176, 200, 334, '#6d6a78', 6) + R(1268, 212, 164, 298, '#a9a6b4', 3) + L('M1350 212v298', '#6d6a78', 6) + R(1284, 226, 50, 270, '#ffffff22', 2) + R(1300, 184, 100, 22, '#2f2b3a', 3) + T(1350, 201, 17, '3   ▲', '#ffb347') + C(1474, 350, 12, '#4b4653') + C(1474, 350, 7, '#ffb347'));
+  if (f.hunt === 1) s += HS('nabi', 'Nabi the cat', G(1350, 562, `<g transform="scale(1.25)">${Who.nabi()}</g>`));
+  // the stairs go up. The fourth step has gone.
+  s += HS('up', 'Up to the third floor', [...Array(13)].map((_, i) => { const x = 1560 + i * 48, y = 472 - i * 36; return R(x, y, 900, 1000, i % 2 ? '#9a8d82' : '#aca094') + R(x, y, 48, 8, i === 3 && !wet ? '#fffdf5' : '#c9bcae') + (i === 3 ? P(`M${x + 2} ${y - 1}l7 17 7-6 6 15 8-11 6 7 9-22z`, '#3f3640') : ''); }).join('') + L('M1552 470V356L2060-24', '#7d5136', 13) + L('M1552 356L2060-24', '#a06c48', 5) + [0, 1, 2, 3, 4].map(i => L(`M${1590 + i * 82} ${330 - i * 61}v108`, '#7d5136', 7)).join('') + C(1552, 350, 14, '#a06c48') + (wet ? '' : G(1790, 452, R(-96, -36, 192, 70, '#fffaf0', 4, 'transform="rotate(-2)"') + `<g transform="rotate(-2)">${T(0, -12, 17, 'Fourth step damaged', '#3a2430') + T(0, 11, 17, 'by the US imperialists', '#d9322e')}</g>`)));
+  s += stk('go', 1404, 160, -7, .85);
+  if (wet) s += R(-60, -500, LW + 120, 1600, '#5a6d86', 0, 'opacity=".12" pointer-events="none"');
+  return s;
+};
+
+
+
+const YW = 2240, yardAt = x => Game.lying() ? x / YW * 1000 : null;
+const POT = { x: 560, y: 566 };
+const pumpArt = on => E(POT.x, 572, 92, 13, '#0002') + G(POT.x, 566, `<g transform="scale(1.45)">` + R(-46, -14, 92, 16, '#8e8a86', 5) + R(-46, -14, 92, 5, '#a5a19c', 3) + R(-15, -122, 30, 110, '#3f6d74', 5) + R(4, -122, 11, 110, '#325961') + R(-24, -134, 48, 18, '#4d828a', 5) + L('M-14-94q-32-2-34 26', '#3f6d74', 13) + R(-58, -72, 20, 7, '#325961', 3) + `<g id="lever" style="transform-origin:0 -138px">${L('M0-138q34-14 64 20', '#2f4f55', 9) + C(66, -114, 9, '#d9322e')}</g>` + C(0, -142, 10, '#4d828a') + '</g>');
+const wideYard = S => {
+  const f = S.f, wet = S.day === 2, n = S.night, d = S.dark; let s = `<defs>${radGrad}<linearGradient id="ys" x1="0" y1="0" x2="0" y2="1"><stop stop-color="${n ? '#2b2b5e' : wet ? '#8c9ba8' : '#9fc4d6'}"/><stop offset="1" stop-color="${n ? '#7d5f8c' : wet ? '#c3c9ca' : '#fbe3cf'}"/></linearGradient><linearGradient id="yf" x1="0" y1="0" x2="0" y2="1"><stop stop-color="${wet ? '#85868a' : '#a99c8c'}"/><stop offset=".25" stop-color="${wet ? '#96979a' : '#c9bda9'}"/><stop offset="1" stop-color="${wet ? '#88898d' : '#b8ab97'}"/></linearGradient></defs>`;
+  s += R(-60, -400, YW + 120, 920, 'url(#ys)');
+  // the city behind the wall
+  s += HS('hill', 'The house on the hill', G(2010, 196, P('M-330 330Q-120 60 60 40 260 60 460 330z', n ? '#3a3a5e' : '#9db0a4') + `<g transform="translate(60 40) scale(1.3)">${R(-34, -14, 68, 34, n ? '#ffe9ae' : '#f7ecdc') + P('M-40-14L0-34 40-14z', n ? '#f3c65c' : '#c9574b') + [-24, -8, 8, 24].map(x => R(x - 3, -10, 6, 28, n ? '#ffc83d' : '#d9c8b1')).join('')}</g>`));
+  s += HS('sights', 'The Juche Tower and the Ryugyong Hotel', G(1420, 118, `<g transform="scale(2.5)">${hotelArt(n, wet)}</g>`) + G(1330, 92, `<g transform="scale(2.9)">${towerArt(n)}</g>`));
+  s += [[1330, 372, 92], [1410, 330, 70], [1580, 384, 110], [1700, 342, 84], [1770, 392, 120], [2120, 400, 150]].map(([x, y, w], i) => R(x, y, w, 140, n ? ['#2a2849', '#252343'][i % 2] : wet ? ['#a49fa8', '#939aa2'][i % 2] : ['#dba8a0', '#a9c2bb', '#cdbca4'][i % 3]) + [...Array(Math.floor(w / 24) * 3)].map((_, k) => R(x + 9 + k % Math.floor(w / 24) * 24, y + 12 + (k / Math.floor(w / 24) | 0) * 26, 11, 14, n ? '#1b1a33' : '#fff8ee', 1, 'opacity=".7"')).join('')).join('');
+  s += R(1320, 448, YW - 1240, 64, n ? '#4a4460' : '#e0d2bf') + R(1320, 440, YW - 1240, 12, n ? '#5b5474' : '#f3e7d6', 3) + [...Array(12)].map((_, i) => R(1344 + i * 80, 462, 56, 36, '#0000000d', 2)).join('');
+  // Building 14
+  s += R(-60, -400, 1390, 912, wet ? '#d3a09b' : '#eeb4aa') + R(1310, -400, 24, 912, wet ? '#a77771' : '#c98d84') + [...Array(5)].map((_, i) => R(-60, -262 + i * 150, 1390, 9, '#fbf1e6', 0, 'opacity=".75"')).join('') + R(-60, 452, 1390, 60, wet ? '#a8827c' : '#c58f86');
+  for (let i = 0; i < 28; i++) { const x = 368 + i % 7 * 134, y = -386 + (i / 7 | 0) * 150; if (y > 180 && x > 680 && x < 1100) continue; const lit = n && !d && i % 3 !== 1; s += R(x - 6, y - 6, 92, 112, '#fbf1e6', 4) + R(x, y, 80, 100, lit ? '#ffd977' : n ? '#3a3658' : wet ? '#6f7f8b' : '#8fabb5') + L(`M${x + 40} ${y}v100M${x} ${y + 34}h80`, '#fbf1e6', 5) + (i % 4 === 1 ? P(`M${x + 2} ${y + 2}h26q-3 44-26 58z`, '#e8dcc4') : '') + (i % 5 === 3 ? R(x + 48, y + 80, 18, 20, '#b9713e', 2) + C(x + 57, y + 70, 12, '#6f9a6a') : '') + R(x - 10, y + 104, 100, 8, '#fff8ee', 2); }
+  s += HS('home', 'Home, Building 14', R(108, 214, 190, 298, '#fbf1e6', 5) + R(122, 230, 162, 282, '#5a8f88', 3) + R(134, 246, 60, 130, wet ? '#8c9ba8' : n ? '#ffd977' : '#bcd6da', 3) + R(212, 246, 60, 130, wet ? '#8c9ba8' : n ? '#ffd977' : '#bcd6da', 3) + L('M203 230v282', '#40706a', 6) + C(190, 400, 6, '#e8c867') + C(216, 400, 6, '#e8c867') + P('M84 216h238l-22-36H106z', '#b0564c') + T(203, 206, 30, '14', '#fff8ee') + R(96, 508, 214, 12, '#a39889', 3));
+  s += HS('banner', 'The banner', R(734, 214, 330, 66, '#0002', 4, 'transform="translate(4 5)"') + R(734, 214, 330, 66, '#d9322e', 4) + T(899, 250, 31, '우리는 행복해요', '#fff') + T(899, 271, 15, 'We are happy', '#ffe08a'));
+  s += R(-60, 508, YW + 120, 700, 'url(#yf)') + R(-60, 508, YW + 120, 8, '#0002') + [548, 604].map(y => L(`M-60 ${y}H${YW + 60}`, '#0000000f', 3)).join('') + [...Array(19)].map((_, i) => L(`M${i * 130} 516L${i * 150 - 180} 690`, '#0000000d', 3)).join('');
+  if (wet) s += [[430, 612, 150], [1260, 606, 120], [1720, 616, 170]].map(a => E(a[0], a[1], a[2], 13, '#b9c6ce', 'opacity=".75"') + E(a[0] - 20, a[1] - 3, a[2] * .5, 4, '#fff', 'opacity=".4"')).join('');
+  // the pump
+  s += HS('pump', 'The water pump', pumpArt() + (n ? '' : G(426, 396, R(-78, -40, 156, 66, '#fff8ee', 4, 'stroke="#d9322e" stroke-width="4"') + T(0, -12, 21, 'Self-reliance', '#d9322e') + T(0, 11, 14, 'the water is up to you', '#3a2430'))));
+  // the bench, or where it was
+  if (!wet && !S.later) {
+    s += E(1010, 574, 190, 14, '#0002') + HS('bench', 'The bench', R(856, 512, 17, 62, '#6b4a34', 3) + R(1146, 512, 17, 62, '#6b4a34', 3) + R(836, 436, 350, 17, '#94673f', 6) + R(836, 466, 350, 14, '#94673f', 6) + R(828, 500, 366, 20, '#94673f', 7) + R(828, 500, 366, 7, '#b98a5e', 4));
+    s += HS('radio', 'The radio', G(1116, 502, `<g transform="scale(1.3)">` + R(-40, -56, 80, 56, '#7a4a2c', 7) + R(-34, -50, 40, 44, '#c99b62', 4) + L('M-30-40h32M-30-31h32M-30-22h32M-30-13h32', '#7a4a2c', 3) + R(11, -49, 23, 15, n && !d ? '#ffd977' : '#fbf1d8', 2) + C(22, -18, 9, '#3b2a22') + (f.radio ? '' : R(9, -24, 28, 9, '#fffaf0', 1, 'transform="rotate(-14 22 -18)"')) + '</g>'));
+    s += HS('pak', 'Uncle Pak', G(960, 584, `<g transform="scale(1.24)" class="gran pk">${Who.pak(!f.pumped && !n)}</g>`)) + (n ? '' : fog(1000, 400));
+  }
+  if (f.hunt === 2) s += HS('nabi', 'Nabi the cat', G(1494, 330, `<g transform="scale(1)">${Who.nabi()}</g>`));
+  s += HS('tree', 'The persimmon tree', E(1560, 566, 74, 10, '#0002') + G(0, 0, `<g transform="translate(300 -20) scale(1.38 1.22)">${L('M916 480q-6-90 0-150M916 380q-36-30-46-70M916 350q30-26 40-66M914 330q-6-40 6-80', '#6f5240', 13) + L('M870 310q-22-10-30-34M956 284q18-10 22-30M920 250q-14-16-14-34', '#6f5240', 6) + [[842, 274], [978, 250], [905, 214], [884, 300]].map(a => E(a[0], a[1], 9, 5, '#b9713e')).join('') + (wet ? '' : L('M944 306v16', '#6f5240', 3) + C(944, 338, 17, '#f0862e') + C(939, 332, 5, '#ffb469') + P('M932 326q12-8 24 0-12 6-24 0z', '#5f8a56'))}</g>`) + R(1602, 500, 9, 62, '#6b4a34', 2) + R(1546, 448, 122, 60, '#fff8ee', 4) + T(1607, 472, 17, '원수님 것', '#d9322e') + T(1607, 494, 13.5, 'the Marshal’s', '#3a2430'));
+  if (S.later) s += S.later(); else if (f.hunt !== 1 && f.hunt !== 2 && f.hunt !== 3) s += HS('nabi', 'Nabi the cat', G(wet ? 1310 : 1400, 574, `<g transform="scale(1.2)">${Who.nabi()}</g>`));
+  s += HS('poster', 'A poster', L('M1732 512V330M1868 512V330', '#6b4a34', 9) + R(1716, 298, 168, 178, '#0002', 3, 'transform="translate(4 5)"') + R(1716, 298, 168, 178, '#d9322e', 3) + R(1722, 304, 156, 166, 'none', 2, 'stroke="#fff8ee" stroke-width="3"') + P('M1800 316l64-6v50l-40 24h-34l-18-18z', '#2b4a86') + P('M1766 360q-6-22 14-28l40-6q18 4 12 20l-10 26-34 14q-20-6-22-26z', '#f0c4a4') + L('M1778 346l30-6M1776 360l30-4M1782 374l24-4', '#c98f6d', 4) + G(1762, 428, `<g transform="rotate(-14)">${R(-26, -26, 52, 26, '#3d5a9a', 3) + R(-26, -14, 52, 8, '#fff') + C(-10, -10, 0, '#fff') + E(0, 0, 40, 7, '#2f4576')}</g>`) + L('M1738 396l-10-10M1790 402l12-8M1762 388v-12', '#ffd34d', 5) + T(1800, 461, 17, 'Crush imperialism!', '#ffe08a'));
+  s += S.later ? HS('gate', 'To the avenue', E(2010, 570, 36, 8, '#0002') + R(2003, 330, 15, 240, '#6b4a34', 3) + P('M1930 358h150l36 34-36 34h-150z', '#fff8ee', 'stroke="#b0564c" stroke-width="5"') + T(2004, 389, 24, '거리', '#d9322e') + T(2004, 412, 17, 'the avenue', '#3a2430')) : HS('shop', 'Mansu Hill and the shop', E(2010, 570, 36, 8, '#0002') + R(2003, 330, 15, 240, '#6b4a34', 3) + P('M1930 338h150l32 28-32 28h-150z', '#fff8ee', 'stroke="#b0564c" stroke-width="5"') + T(2004, 362, 20, '만수대', '#d9322e') + T(2004, 383, 17, 'Mansu Hill', '#3a2430') + P('M1930 404h150l32 28-32 28h-150z', '#fff8ee', 'stroke="#b0564c" stroke-width="5"') + T(2004, 428, 20, '상점', '#d9322e') + T(2004, 449, 17, 'the shop', '#3a2430'));
+  if (n && !S.later) s += [[520, 572, 'baek', 1.08], [668, 586, 'cha', 1.1], [1290, 580, 'ri', 1.1], [1430, 590, 'ok', 1.08]].map(a => `<g class="crowd">${G(a[0], a[1], `<g transform="scale(${a[3]})">${Who[a[2]](d)}</g>`)}</g>`).join('');
+  if (wet && !f.umbrella || S.riYard) s += HS('ri', 'Leader Ri', G(700, 584, `<g transform="scale(1.1)">` + L('M56-160V-262', '#4a3a3a', 5) + P('M-46-236q12-66 102-68 90 2 102 68-16-12-34 0-17-12-34 0-17-12-34 0-17-12-34 0-17-12-34 0-17-12-34 0z', '#3c4c7c') + Who.ri(1, 1) + '</g>'));
+  if (wet) s += stk('flower', 1050, 512, -2, 1.5, S.land === 'flower' ? 'land' : '') + stk('sun', 1390, 196, 8, 1.1, S.land === 'sun' ? 'land' : '') + `<g pointer-events="none" transform="scale(2.24 1.1)">${rain(1000, 600)}</g>`;
+  if (n) s += R(-60, -400, YW + 120, 1500, d ? '#0c0a1c' : '#2a2456', 0, `opacity="${d ? .8 : .3}" pointer-events="none"`) + (d ? '' : S.later ? '' : G(1116, 440, `<g pointer-events="none">${C(28, 0, 60, '#ffd977', 'opacity=".3"')}</g>`)) + G(2070, 236, `<g transform="scale(1.3)" pointer-events="none">${C(0, 0, 70, '#ffd977', 'opacity=".25"') + R(-34, -14, 68, 34, '#ffe9ae') + P('M-40-14L0-34 40-14z', '#f3c65c') + [-24, -8, 8, 24].map(x => R(x - 3, -10, 6, 28, '#ffc83d')).join('')}</g>`) + (d ? `<g pointer-events="none">${G(1420, 118, `<g transform="scale(2.5)">${hotelArt(1, 0)}</g>`)}</g>` : '');
+  if (f.pumped && !wet && !n) s += stk('water', 486, 552, -8, 1.1, S.land === 'water' ? 'land' : '');
+  return s;
+};
+function groupPhoto(o = {}) {
+  const who = (x, y, s, w) => `<g transform="translate(${x} ${y}) scale(${s})">${Who[w]()}</g>`, v = Object.assign({ pak: 1, step: 1, num: 1, cup: 1 }, o);
+  return R(0, 0, 480, 324, '#cfe0dc') + R(20, 10, 440, 236, '#e7bdb2') + [...Array(10)].map((_, i) => R(40 + i % 5 * 86, 26 + (i / 5 | 0) * 66, 52, 46, '#93a9ae', 2)).join('') + R(0, 246, 480, 78, '#c3b8a6')
+    + `<g data-d="num">${R(180, 2, 120, 32, '#d9322e', 3) + T(240, 25, 20, v.num ? '24 residents' : '23 residents', '#fff')}</g>`
+    + `<g data-d="step">${R(8, 252, 78, 18, '#8f8379') + R(8, 252, 78, 6, v.step ? '#fffdf5' : '#a3978c')}</g>`
+    + who(92, 270, .82, 'cha') + who(158, 272, .82, 'baek') + who(330, 272, .82, 'ok') + who(398, 270, .84, 'ri')
+    + `<g data-d="pak">${v.pak ? who(244, 276, .92, 'pak') : G(244, 280, R(-26, -46, 52, 46, '#b9713e', 5) + L('M0-46v-44M-4-50q-26-14-30-40M4-50q26-14 30-40', '#43a35b', 6) + C(0, -98, 17, '#ff6f91') + C(-32, -88, 14, '#ff5a4f') + C(32, -88, 14, '#c86bff') + C(0, -98, 6, '#ffd34d') + C(-32, -88, 5, '#ffd34d') + C(32, -88, 5, '#ffd34d'))}</g>`
+    + who(196, 312, .84, 'bora') + who(290, 312, .62, 'gran') + who(420, 312, .7, 'nabi')
+    + `<g data-d="cup">${R(112, 296, 46, 7, '#8f5638', 2) + (v.cup ? [122, 148] : [135]).map(x => R(x - 6, 284, 12, 12, '#f4efe6', 2)).join('')}</g>`;
+}
+// Helpers for tasks that fill the window. build.mjs gives them to every act from two on that has its own rooms.
+const page2 = (head, svg, c, moves = '', box = '0 0 760 330') => { ov.className = ''; playOv(`<div class="call in"><b>${head}</b></div><div class="scene"><svg viewBox="${box}">${svg}</svg></div><p class="cap">${c}</p><div class="moves">${moves}</div>`); ov.classList.add('tea'); };
+const q2 = s => ov.querySelector(s), put2 = (id, s) => q2(id).innerHTML = s, head2 = t => { const b = q2('.call b'); if (b.textContent !== t) b.textContent = t; };
+// The pad, the keys and the buttons on the screen as one: dir is a direction just pressed, x and y what is held, a a fresh press.
+function hands() {
+  const h = { dir: '', x: 0, y: 0, a: 0, hold: 0 }; let was = '', tap = '', held = '';
+  h.on = () => q2('.moves').querySelectorAll('[data-m]').forEach(b => { b.onpointerdown = () => tap = held = b.dataset.m; b.onclick = e => { if (!e.detail) tap = b.dataset.m; }; });
+  const up = () => held = ''; addEventListener('pointerup', up); h.off = () => removeEventListener('pointerup', up);
+  h.read = () => { const p = Game.pad, d = Math.abs(p.x) > .5 && Math.abs(p.x) >= Math.abs(p.y) ? (p.x < 0 ? 'left' : 'right') : Math.abs(p.y) > .5 ? (p.y < 0 ? 'up' : 'down') : ''; h.dir = tap && tap !== 'a' ? tap : d !== was ? d : ''; h.a = p.aNew || tap === 'a'; h.hold = p.a || held === 'a'; h.x = held === 'left' ? -1 : held === 'right' ? 1 : p.x; h.y = held === 'up' ? -1 : held === 'down' ? 1 : p.y; was = d; tap = ''; };
+  h.on(); return h;
+}
+const pause2 = s => { let t = 0; return frames(dt => (t += dt) >= s); };
+async function done2(words) { const m = q2('.moves'); m.innerHTML = `<button class="full">${words}</button>`; let out = 0, t = 0; m.firstElementChild.onclick = () => out = 1; await frames(dt => (t += dt) > .7 && (out || Game.pad.aNew)); Snd.fx('pop'); }
+const BTN = (m, i, t) => `<button data-m="${m}">${i ? `<i>${i}</i>` : ''}${t}</button>`;
+// where the mouse is, in the units of the picture
+const mouse2 = f => { const sv = q2('.scene svg'); ov.onpointermove = ov.onpointerdown = e => { if (e.target.closest('.moves')) return; const m = sv.getScreenCTM(); f((e.clientX - m.e) / m.a, (e.clientY - m.f) / m.d, e.type === 'pointerdown'); }; };
+
+// ======== act 2: rooms/act2-a-rooms.js ========
+// Act two in rooms that fill the window. The apartment, the lobby and the courtyard are act one's (see [shared in rooms/act1-*.js),
+for (const k in Kit.Who) Who[k] ||= Kit.Who[k];                                    // people from act one who are still in the photograph
+// with Tuesday's changes; the avenue, the bakery and the back of the flowerbed are drawn here.
+function footY() { return SCENES[S.scene].foot; }
+function addRoom(name, o) {
+  const v = SCENES[name], draw = v.draw, marks = Object.getOwnPropertyDescriptor(v, 'marks'); WIDE[name] = o;
+  v.draw = S => wideRoom() ? o.draw(S) : draw(S); Object.defineProperty(v, 'marks', { configurable: true, get: () => wideRoom() ? o.marks : marks.get ? marks.get.call(v) : marks.value });
+}
+const tone = (c, o) => `<rect x="-60" y="-400" width="3000" height="1500" fill="${c}" opacity="${o}" pointer-events="none"/>`;
+const man = (x, y, w, k = 1.1, m) => G(x, y, `<g transform="scale(${k})">${Who[w](m)}</g>`);
+// a glass case: what the Marshal has looked at
+const relic = (x, y, w, h, words) => `<g pointer-events="none">${R(x - w / 2, y - h, w, h, '#dff1f5', 3, 'opacity=".45"') + R(x - w / 2, y - h, w, h, 'none', 3, 'stroke="#dba83c" stroke-width="5"') + P(`M${x - w / 2 + 8} ${y - 8}l${w * .3} ${-h + 16}h12l${-w * .3} ${h - 16}z`, '#fff', 'opacity=".5"') + R(x - 62, y + 2, 124, 24, '#dba83c', 3) + T(x, y + 19, 14, words, '#3a2430')}</g>`;
+
+const DAY3 = { act: 2, date: '6', week: '화', day: 1 };
+addRoom('apt', { w: AW, far: FAR, marks: wideMarks, stand: STAND, who: { gran: 1460, ri: 1140, spk: 1290 }, enter: { lobby: 214 }, draw: S => {
+  let s = wideApt({ ...S, ...DAY3, f: { portraits: 1, cert: 1, tea: 1, deg: 1, kettle: 1, ri1: S.f.ri1 } });
+  if (!S.f.packed) s += G(980, 566, R(-34, -34, 68, 34, '#6d8f97', 5) + E(0, -34, 34, 7, '#a9c9d6')) + `<g pointer-events="none">${R(1010, 548, 78, 22, '#a2566a', 5) + R(1026, 552, 18, 14, '#e9b949') + R(1054, 552, 18, 14, '#6fb0a0')}</g>` + L('M688 300l22-14', '#c9605a', 9);
+  else s += G(1664, 519, R(-30, -20, 60, 20, '#fffaf0', 3) + R(-30, -20, 60, 7, '#d8738a', 2) + T(0, -1, 11, '비누', '#d9322e'));
+  return s;
+} });
+
+// ---- the lobby ----
+addRoom('lobby', { w: LW, far: 1500, enter: { apt: 1480, yard: 160 }, who: { oh: 890, mrs: 985, ri: 700 }, stand: { out: 140, post: 395, photo: 665, d101: 790, oh: 790, frame: 1136, lift: 1350, up: 1500 }, marks: { out: [140, 176], d101: [925, 182], up: [1700, 300] },
+  draw: S => wideLobby({ ...S, day: 1, f: {}, later: x => (S.f.oh ? HS('oh', 'Mr. and Mrs. Oh', landingDoor(850, '#e98d8b', '#ff9d8f', '101', { open: 1 }) + R(862, 220, 126, 288, '#f3dcae') + R(862, 420, 126, 88, '#c08f3f') + R(900, 250, 44, 36, '#dba83c', 2) + R(905, 255, 34, 26, '#fffbe0') + man(890, 566, 'oh', 1.12) + man(996, 572, 'mrs', 1.12)) : HS('d101', 'Say hello at 101', landingDoor(850, '#e98d8b', '#ff9d8f', '101', { mat: '#d8738a' }) + G(925, 420, R(-52, -20, 104, 40, '#fffaf0', 2, 'transform="rotate(-3)"') + T(0, 7, 20, '오 씨네', '#1f6f6b', 'transform="rotate(-3)"')))) }).replace('Fourth step damaged', 'Fourth step painted').replace('by the US imperialists', 'by his loving attention') });
+
+// ---- the courtyard ----
+const waits = () => S.p === 9;
+const crowdAt = { gran: 480, oh: 640, mrs: 742, seat: 1010, ri: 1180, jin: 1300, min: 1420 };
+const chairArt = (x, y, k) => seat2(x, y, k);
+function seat2(x, y, k = 1) { return `<g transform="translate(${x} ${y}) scale(${k})">` + E(0, 0, 48, 8, '#0002') + L('M-32-58L-38 0M32-58L38 0M-26-60v52M26-60v52', '#8a5a24', 7) + R(-40, -72, 80, 16, '#c02624', 7) + R(-38, -150, 76, 74, '#dba83c', 12) + R(-29, -141, 58, 58, '#c02624', 8) + P('M0-112l-26-14v28zM0-112l26-14v28z', '#ffd34d') + C(0, -112, 7, '#f2b53a') + '</g>'; }
+addRoom('yard', { w: YW, far: 2010, enter: { lobby: 203, ave: 1960 }, who: { gran: 420, oh: 560, mrs: 664, jin: 1530, min: 1650, get ri() { return S.p === 8 ? 1800 : 1400; } }, stand: { home: 203, pump: 676, banner: 860, tree: 1500, poster: 1790, sights: 1660, hill: 1940, gate: 1960, nabi: 1310, get ri() { return S.p < 4 ? 1310 : S.p === 8 ? 1890 : 1320; }, get min() { return S.p >= 12 ? 760 : 1730; }, gran: 500, oh: 500, mrs: 742, seat: 890, jin: 1465, relics: 420, case1: 700 },
+  marks: { home: [203, 172], gate: [2010, 312], get ri() { return [S.p < 4 ? 1400 : S.p === 8 ? 1800 : 1180, 290]; }, get min() { return S.p >= 12 ? [900, 330] : [1420, 330]; }, gran: [480, 340], oh: [640, 320], mrs: [742, 320], jin: [1300, 250], seat: [1010, 380], relics: [560, 300] },
+  draw: S => {
+    const p = S.p, f = S.f, n = S.night; let s = wideYard({ ...S, day: 1, f: { pumped: 1 }, later: () => {
+      let q = f.leaves ? [[430, 604, 20], [838, 604, -30], [1246, 604, 60], [1654, 604, 10]].map(a => `<g transform="translate(${a[0]} ${a[1]}) rotate(${a[2]}) scale(1.4)">${P('M-13 0q13-14 26 0-13 14-26 0z', '#d98a3a') + L('M-13 0h26', '#a5602a', 1.5)}</g>`).join('') : '';
+      if (p >= 9 && p < 12) q += P('M380 566h1360l70 34H310z', '#c02624') + P('M390 571h1340l12 6H378z', '#dba83c');
+      q += n ? '' : HS('nabi', 'Nabi the cat', G(p === 9 ? 860 : 1310, p === 9 ? 590 : 574, `<g transform="scale(1.1)">${Who.nabi()}</g>`));
+      if (p < 4 && p >= 2 || p === 8) q += HS('ri', 'Leader Ri', man(p === 8 ? 1800 : 1400, 582, 'ri', 1.12, 1));
+      if (p >= 9 && p < 12) q += HS('gran', 'Grandma Sun-hee', man(420, 582, 'gran', 1)) + HS('oh', 'Mr. Oh', man(560, 576, 'oh', 1.1)) + HS('mrs', 'Mrs. Oh', man(664, 580, 'mrs', 1.1)) + HS('seat', 'The chair', seat2(812, 586, 1.05)) + HS('ri', 'Leader Ri', man(1400, 578, 'ri', 1.12, 1)) + HS('jin', 'Comrade Jin', man(1530, 580, 'jin', 1.08)) + HS('min', 'Min-ho', man(1650, 586, 'min', 1.1));
+      if (p === 13 && n) q += HS('min', 'Min-ho, beside the flowerbed', man(900, 584, 'min', 1.12));
+      return q;
+    } });
+    s += n ? `<g opacity=".75">${stk('flower', 1050, 512, -2, 1.5)}</g>` : stk('flower', 1050, 512, -2, 1.5, S.land === 'flower' ? 'land' : '');
+    if (p >= 11) s += relic(560, 588, 110, 104, 'historic bucket').replace('<g ', '<g ') + (n ? tone('#2a2456', .12) : '');
+    return s;
+  } });
+
+// ---- Abundance Avenue ----
+const VW = 2560;
+const aveFar = () => S.p < 4 ? 900 : S.p === 4 ? 1010 : 2440;
+const stripes = (x, y, w, h, n, c) => [...Array(n)].map((_, i) => R(x + i * w / n, y, w / n * .55, h, c)).join('');
+const block = (x, y, w, h, c, k = 0) => R(x, y, w, h, c) + [...Array(Math.floor(w / 44) * Math.floor(h / 58))].map((_, i) => { const n = Math.floor(w / 44), a = x + 14 + i % n * 44, b = y + 16 + (i / n | 0) * 58; return R(a, b, 26, 34, (i * 7 + k) % 5 ? '#fff8ee' : '#bcd6da', 2, 'opacity=".85"'); }).join('') + R(x, y, w, 9, '#fff', 0, 'opacity=".5"');
+const wideAve = S => {
+  const p = S.p; let s = `<defs>${radGrad}<linearGradient id="as" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#9fc4d6"/><stop offset="1" stop-color="#fbe3cf"/></linearGradient></defs>` + R(-60, -400, VW + 120, 930, 'url(#as)');
+  s += HS('sights', 'The Juche Tower and the Ryugyong Hotel', G(1290, 60, `<g transform="scale(2.7)">${hotelArt(0, 0)}</g>`) + G(1180, 70, `<g transform="scale(3)">${towerArt(0)}</g>`));
+  s += HS('hill', 'The house on the hill', P('M880 440Q1040 170 1250 440z', '#9db0a4') + G(1050, 268, `<g transform="scale(1.2)">${R(-34, -14, 68, 34, '#f7ecdc') + P('M-40-14L0-34 40-14z', '#c9574b') + [-24, -8, 8, 24].map(x => R(x - 3, -10, 6, 28, '#d9c8b1')).join('')}</g>`));
+  s += [[300, -190, 190, 620, '#a9c2bb'], [500, -60, 170, 500, '#eeb4aa'], [1530, -120, 160, 560, '#a8c8d2'], [2420, -160, 200, 600, '#cdbca4']].map((a, i) => block(...a, i)).join('');
+  // the unfinished block, seen when its sticker is off
+  s += HS('block', 'New homes', R(690, 96, 200, 350, '#a39c94') + [0, 1, 2, 3].map(j => [0, 1, 2].map(i => R(704 + i * 62, 112 + j * 82, 48, 62, '#5a5a66') + L(`M${708 + i * 62} ${174 + j * 82}l18-58`, '#7a7a84', 2)).join('')).join('') + L('M710 96V52M760 96V64M820 96V44M870 96V66', '#8a5a44', 5)) + stk('shop', 790, 280, -2, 1.12);
+  s += HS('home', 'Back to Building 14', R(-60, -400, 310, 912, '#eeb4aa') + [-250, -100, 50].map(y => R(120, y, 80, 100, '#8fabb5') + R(20, y, 80, 100, '#8fabb5')).join('') + P('M70 512V300q56-60 112 0v212z', '#a9c3cf') + P('M70 512v-70h112v70z', '#c3b8a6') + R(84, 224, 86, 44, '#fff8ee', 4) + T(127, 257, 30, '14', '#d9322e'));
+  // the road goes straight at you, all six lanes of it, and it is empty because it has been cleared
+  s += R(-60, 440, VW + 120, 90, '#dccdb8') + R(-60, 436, VW + 120, 10, '#fff8ee') + R(-60, 508, VW + 120, 800, '#cfc0aa') + R(-60, 502, VW + 120, 9, '#a3988a') + [...Array(22)].map((_, i) => L(`M${i * 130} 512L${i * 150 - 200} 720`, '#0000000d', 3)).join('');
+  s += HS('lane', 'The avenue', P('M1190 440h170L1720 1200H830z', '#8b8a90') + P('M1255 440h40l110 760h-260z', '#e8b83c') + L('M1255 440L1145 1200M1295 440L1405 1200', '#fff3cd', 5)) + [560, 596, 636].map((y, i) => stripes(1130 - i * 28, y, 310 + i * 56, 15, 9, '#f4efe6')).join('');
+  // Lieutenant Kang's place
+  if (p <= 4) s += HS('kang', 'Lieutenant Kang', E(1270, 592, 92, 14, '#0003') + R(1186, 560, 168, 30, '#fff8ee', 6) + stripes(1190, 566, 160, 18, 8, '#d9322e') + G(1270, 562, `<g transform="scale(1.12)">${E(0, 0, 30, 6, '#0002') + R(-14, -44, 11, 40, '#e9c9a8', 4) + R(3, -44, 11, 40, '#e0bd9a', 4) + R(-18, -9, 16, 9, '#2b2a2e', 4) + R(2, -9, 16, 9, '#2b2a2e', 4) + P('M-24-74h48l6 34q-30 9-60 0z', '#2f4b7a') + P('M-26-126q26-12 52 0l3 56q-29 9-58 0z', '#fffdf6') + L('M0-126v52', '#d8d0c0', 2) + L('M-28-88q28 8 56 0', '#8a5a24', 6) + L('M-26-118L-56-140-60-172', '#fffdf6', 12) + C(-60, -178, 8, '#fff') + L('M26-118q18 20 8 44', '#efe9dc', 12) + C(33, -70, 8, '#fff') + E(0, -146, 25, 26, '#2d2028') + E(0, -144, 22, 23, '#f5cfb1') + face(-140, 22) + P('M-28-156q28-16 56 0v-9q2-24-28-24t-28 24z', '#fffdf6') + R(-28, -162, 56, 9, '#2f4b7a', 2) + P('M-24-153h48q-4 8-24 8t-24-8z', '#23262e') + C(0, -171, 5, '#d9322e')}</g>`));
+  else s += R(1200, 566, 140, 24, '#fff8ee', 6) + stripes(1204, 571, 132, 13, 8, '#d9322e');
+  s += L('M1062 530V330M1478 530V330', '#4c4c54', 9) + [1062, 1478].map(x => R(x - 22, 258, 44, 82, '#3a3a40', 8) + C(x, 280, 14, p > 4 ? '#5a2a2a' : '#ff5a4f') + C(x, 316, 14, p > 4 ? '#5fd08a' : '#234a35')).join('');
+  // the bakery
+  s += R(1740, 20, 660, 490, '#eeb4aa') + R(1740, 20, 660, 14, '#fbf1e6') + R(1740, 452, 660, 58, '#c58f86') + HS('sign', 'The Happiness Bakery', R(1790, 214, 420, 62, '#fff8ee', 6) + T(2000, 256, 38, '행복 빵집', '#d9322e'));
+  s += HS('display', 'Buns in the window', R(1790, 306, 380, 150, '#fbf1e6', 4) + R(1800, 316, 360, 132, '#5f7a80', 2) + R(1800, 416, 360, 32, '#94673f') + [0, 1, 2, 3, 4, 5].map(i => bunArt(1838 + i * 57, 418, .82)).join('') + [0, 1, 2, 3, 4].map(i => bunArt(1866 + i * 57, 384, .82)).join('') + P('M1816 316h60l-70 90z', '#fff', 'opacity=".2"')) + P('M1780 278h400v30q-20 18-40 0-20 18-40 0-20 18-40 0-20 18-40 0-20 18-40 0-20 18-40 0-20 18-40 0-20 18-40 0-20 18-40 0-20 18-40 0z', '#d9322e');
+  s += HS('shopdoor', 'The bakery door', R(2214, 236, 150, 274, '#fbf1e6', 5) + R(2226, 248, 126, 262, '#1f6f6b', 3) + R(2242, 266, 94, 120, '#cfe1e6', 3) + C(2338, 400, 6, '#e8c867') + `<g transform="rotate(-4 2289 326)">${R(2244, 306, 90, 40, '#fffaf0', 3) + T(2289, 333, 22, p >= 6 ? 'OPEN' : 'soon', p >= 6 ? '#1f6f6b' : '#d9322e')}</g>`);
+  if (p < 6) s += HS('queue', 'The queue', [0, 1, 2, 3, 4, 5].map(i => G(1700 + i * 84, 580 + i % 2 * 8, `<g transform="scale(1.14)">${folk(...FOLK[i])}</g>`)).join(''));
+  const mx = p <= 3 ? 700 : p === 4 ? 850 : p === 5 ? 1560 : 2080; s += HS('min', 'Min-ho', man(mx, 586, 'min', 1.12, p === 6 ? 1 : 0));
+  if (p >= 7) s += tone('#ffb27a', .1);
+  return s;
+};
+addRoom('ave', { w: VW, get far() { return aveFar(); }, draw: wideAve, enter: { yard: 330, bake: 2230 }, who: { get min() { return S.p <= 3 ? 700 : S.p === 4 ? 850 : S.p === 5 ? 1560 : 2080; }, jin: 2290 },
+  stand: { get min() { return S.p <= 3 ? 600 : S.p === 4 ? 940 : S.p === 5 ? 1650 : 2170; }, home: 270, block: 790, lane: 1000, hill: 1005, sights: 1010, kang: 1005, queue: 1650, shopdoor: 2289, display: 1980, sign: 1900 },
+  marks: { get min() { return [S.p <= 3 ? 700 : 2080, 350]; }, kang: [1270, 290], queue: [1950, 330], shopdoor: [2289, 186], home: [127, 190] } });
+
+// ---- the bakery ----
+const BW2 = 1700;
+addRoom('bake', { w: BW2, far: 1390, enter: { ave: 230 }, who: { jin: 1120 }, stand: { leave: 180, bwin: 420, clock: 600, spk: 740, gchair: 520, sack: 760, counter: 900, jin: 900, shelf: 1130, gbox: 900, steamer: 1390 }, marks: { jin: [1120, 170], leave: [170, 190] },
+  draw: S => {
+    const f = S.f, p = S.p; let s = R(-60, -400, BW2 + 120, 920, '#f2dfc4') + [...Array(27)].map((_, i) => R(i * 68 - 40, -400, 22, 800, '#fff', 0, 'opacity=".25"')).join('') + R(-60, 384, BW2 + 120, 128, '#8fc0b3') + [...Array(35)].map((_, i) => L(`M${i * 52 - 40} 390v118`, '#7bab9e', 2)).join('') + R(-60, 376, BW2 + 120, 10, '#fff8ee') + R(-60, 508, BW2 + 120, 700, '#b98a5c') + R(-60, 504, BW2 + 120, 8, '#7d5533') + [548, 604].map(y => L(`M-60 ${y}H${BW2 + 60}`, '#a27547', 3)).join('') + [...Array(14)].map((_, i) => L(`M${i * 130} 512L${i * 150 - 140} 720`, '#a27547', 3)).join('');
+    s += HS('leave', 'Back to the avenue', R(88, 206, 164, 304, '#fbf1e6', 5) + R(100, 218, 140, 292, '#1f6f6b', 3) + R(116, 236, 108, 140, '#cfe1e6', 3) + C(226, 400, 6, '#e8c867'));
+    s += HS('bwin', 'The window', R(320, 200, 240, 170, '#fff8ee', 4) + R(332, 212, 216, 146, '#b9d3dc') + P('M332 316q90-54 216-20v62H332z', '#9db0a4') + G(476, 286, R(-22, -9, 44, 22, '#f7ecdc') + P('M-26-9L0-22 26-9z', '#c9574b')) + L('M440 212v146', '#fff8ee', 7));
+    s += HS('clock', 'The clock', C(630, 260, 44, '#8a5a24') + C(630, 260, 36, '#fffaf0') + L('M630 260v-25M630 260l12 16', '#3a2430', 5));
+    s += HS('spk', 'The loudspeaker', G(740, 240, `<g transform="scale(1.1)" class="spk">${speaker(0, 0)}</g>`)) + HS('gchair', 'A reserved chair', seat2(440, 566, 1.05) + G(440, 500, R(-40, -14, 80, 28, '#fffaf0', 2) + T(0, 6, 15, 'reserved', '#d9322e')));
+    s += HS('shelf', 'The shelves', R(960, 214, 340, 12, '#8a5c3b', 3) + R(960, 300, 340, 12, '#8a5c3b', 3) + (f.stuck ? '' : [0, 1, 2].map(i => R(1000 + i * 100, 202, 60, 12, '#c99b62', 3) + R(1000 + i * 100, 288, 60, 12, '#c99b62', 3)).join(''))) + (f.stuck ? [0, 1, 2, 3, 4, 5].map(i => stk('bun', 1020 + i % 3 * 108, 272 - (i / 3 | 0) * 86, i % 2 ? 5 : -5, .58)).join('') : '');
+    s += HS('jin', 'Comrade Jin', G(1120, 588, `<g transform="scale(1.24)" class="gran">${Who.jin()}</g>`));
+    s += HS('sack', 'A flour sack', G(690, 578, `<g transform="scale(1.2)">` + E(0, 0, 46, 8, '#0002') + P('M-40 0q-10-60 4-78h72q14 18 4 78-40 10-80 0z', '#e9ddc6') + P('M-30-78q-10-16 4-20h52q14 4 4 20z', '#d9c9ab') + T(0, -36, 18, '밀가루', '#a2566a') + '</g>'));
+    s += HS('counter', 'The counter', R(970, 486, 420, 130, '#94673f', 6) + R(956, 472, 448, 22, '#c99b62', 6) + L('M1075 494v118M1180 494v118M1285 494v118', '#7d5533', 4)) + (f.box ? HS('gbox', 'The box for the Marshal', G(1010, 473, R(-46, -34, 92, 34, '#c02624', 4) + R(-50, -42, 100, 12, '#dba83c', 3) + P('M0-42l-18-12v14zM0-42l18-12v14z', '#ffd34d'))) : '');
+    s += HS('steamer', 'The steamer', G(1500, 590, `<g transform="scale(1.3)">${stoveArt(0, 0)}</g>`) + R(1438, 380, 126, 34, '#c99b62', 6) + R(1438, 346, 126, 34, '#d9b27c', 6) + E(1501, 346, 63, 12, '#a87a42') + (p === 6 && f.shaped ? steam(1500, 326, 1.4) : ''));
+    return s;
+  } });
+
+// ---- behind the flowerbed ----
+addRoom('under', { w: 1500, far: 1400, stand: {}, who: { min: 850, bora: 650 }, marks: { min: [842, 316] }, draw: S => R(-60, -600, 1620, 1100, '#25233f') + [...Array(90)].map((_, i) => C((i * 137) % 1500, (i * 59) % 330 - 160, i % 3 ? 1.4 : 2.2, '#fff', `opacity="${.4 + i % 4 * .15}"`)).join('') + R(-60, 500, 1620, 700, '#4d4a58') + G(250, 40, underScene(S).replace(/<rect x="0" y="0" width="1000"[^>]*>/g, '').replace('<rect x="0" y="500" width="1000" height="100" fill="#4d4a58"/>', '').replace(/<circle [^>]*r="(1\.4|2\.2)"[^>]*>/g, '')) + `<rect x="-60" y="-600" width="1620" height="1900" fill="#1a1838" opacity=".2" pointer-events="none"/>` });
+
+// ======== act 2: rooms/act2-b-tasks.js ========
+// Act two's tasks, played with the stick, the keys or the mouse, over the whole window.
+const wall2 = (a, b, y = 252) => R(-1800, -900, 4400, 2400, a) + R(-1800, y, 4400, 1400, b) + R(-1800, y, 4400, 8, '#0002');
+// ---- put away everything you use ----
+const PACK = [
+  ['The bucket', 2, 2, 'The bucket under the leak. There is no leak. There is a bucket.', () => P('M8 18h72l-9 62H17z', '#6d8f97') + E(44, 18, 36, 8, '#a9c9d6') + L('M10 18q34-30 68 0', '#46626a', 4)],
+  ['The quilt', 3, 1, 'The quilt with the patches. A patch suggests that there was once a hole.', () => R(4, 6, 124, 34, '#a2566a', 8) + ['#e9b949', '#6fb0a0', '#c98a52', '#6b8cc0'].map((c, i) => R(12 + i * 29, 11, 22, 24, c, 2)).join('')],
+  ['The chair', 1, 3, 'What is left of the chair. The rest of it was a warm evening.', () => R(8, 6, 8, 120, '#8a5a24', 2) + R(28, 60, 8, 66, '#8a5a24', 2) + R(8, 54, 30, 10, '#a9764c', 2) + R(8, 14, 26, 9, '#a9764c', 2)],
+  ['The jar', 1, 2, 'The jar of peelings. It is soup, but it has not been told.', () => R(6, 18, 32, 64, '#cfe0db', 7) + R(8, 46, 28, 34, '#b99a5a', 5) + R(5, 8, 34, 13, '#a65f3c', 4)],
+  ['The coat', 2, 2, 'Grandma’s indoor coat. It is not cold indoors, so nobody has one.', () => P('M22 10h44l16 26-14 10v34H20V46L6 36z', '#5b5564') + L('M44 12v66', '#3d3846', 3) + C(50, 34, 3, '#e8c867') + C(50, 50, 3, '#e8c867')],
+  ['The rag', 2, 1, 'The rag from the gap in the window. The gap can stay, if it stands behind the curtain.', () => P('M6 26q12-20 30-10t28-4 20 14-18 12-28 2-24 2z', '#d8cfc0') + L('M22 22l8 8M46 18l8 10', '#b7ada0', 2)],
+  ['The candle', 1, 1, 'The candle. The electricity might be hurt by it.', () => R(15, 12, 14, 26, '#fbf4e2', 3) + L('M22 12V5', '#4b3b3f', 3)],
+  ['The pot', 2, 1, 'The other pot, for when the first pot is empty and you would like a change.', () => R(12, 12, 64, 28, '#7a7584', 7) + R(6, 16, 76, 7, '#9a94a4', 3)],
+  ['The stone', 1, 1, 'The warm stone. It is the heating.', () => E(22, 28, 18, 13, '#8f8a84') + E(17, 23, 7, 4, '#b5afa8')],
+  ['The bundle', 3, 1, 'Grandfather’s letters. She used to read them. Now she keeps them flat.', () => R(8, 12, 116, 26, '#f3e6cd', 2) + R(8, 20, 116, 3, '#d8c9a8') + R(8, 28, 116, 3, '#d8c9a8') + L('M66 12v26', '#d9322e', 4)]
+];
+async function packTask() {
+  const W = 6, H = 5, U = 44, X0 = 248, Y0 = 34, grid = [...Array(H)].map(() => Array(W).fill(0)), placed = [], top = Y0; let i = 0, x = 2, drop = -1, over = 0;
+  page2('Put away what you use', wall2('#a5d3c6', '#c4913f', 268) + R(X0 - 16, Y0 - 14, W * U + 32, H * U + 32, '#7d5136', 6) + R(X0, Y0, W * U, H * U, '#3f2a22') + R(X0 - 22, Y0 - 24, W * U + 44, 14, '#a3704a', 4) + G(130, 288, R(-50, -14, 100, 14, '#8f5638', 4) + R(-24, -34, 48, 20, '#fffaf0', 3) + R(-24, -34, 48, 7, '#d8738a', 2) + T(0, -17, 11, '비누', '#d9322e')) + '<g id="pk"></g><g id="nx"></g><g id="dr"></g>', 'He must see a home where nobody has ever needed anything. Drop it all in the cupboard.', BTN('left', '◀', 'Left') + BTN('down', '▼', 'Drop') + BTN('right', '▶', 'Right'), '0 -56 760 376');
+  ov.classList.add('pack'); const h = hands();
+  const low = (w, hh, c) => { let y = -9; for (let r = -hh; r <= H - hh; r++) { let ok = 1; for (let a = 0; a < hh; a++) for (let b = 0; b < w; b++) if (r + a >= 0 && grid[r + a][c + b]) ok = 0; if (!ok) break; y = r; } return y; };
+  const draw = (sy) => { put2('#pk', placed.map(p => G(X0 + p[1] * U, Y0 + p[2] * U, p[0][4]())).join('')); if (i >= PACK.length) return put2('#nx', ''); const p = PACK[i], y = low(p[1], p[2], x), gy = Y0 + y * U; put2('#nx', (y > -9 ? R(X0 + x * U + 2, gy + 2, p[1] * U - 4, p[2] * U - 4, '#fff6cf', 5, 'opacity=".28"') : '') + G(X0 + x * U, sy ?? Y0 - 40 - p[2] * U * .55, p[4]())); };
+  head2(PACK[0][0]); draw(); let t = 0;
+  await frames(dt => {
+    h.read(); t += dt; const p = PACK[i];
+    if (drop < 0) { if (h.dir === 'left') { x = Math.max(0, x - 1); Snd.fx('click'); } if (h.dir === 'right') { x = Math.min(W - p[1], x + 1); Snd.fx('click'); } if ((h.dir === 'down' || h.a) && t > .25) { drop = 0; Snd.fx('pop'); } draw(); return false; }
+    const y = low(p[1], p[2], x), from = Y0 - 40 - p[2] * U * .55, to = Y0 + y * U; drop = Math.min(1, drop + dt * 4.2); draw(from + (to - from) * drop * drop); if (drop < 1) return false;
+    if (y < 0) over++; for (let a = 0; a < p[2]; a++) for (let b = 0; b < p[1]; b++) if (y + a >= 0) grid[y + a][x + b] = 1; placed.push([p, x, y]); Snd.fx('creak'); cap(p[3]); drop = -1; t = 0; if (++i >= PACK.length) return true; x = Math.min(x, W - PACK[i][1]); head2(PACK[i][0]); draw(); return false;
+  });
+  draw(); await pause2(2.2); const need = 1 + over * .9; let k = 0, slam = 0; head2('Now the door'); cap(over ? 'It doesn’t quite shut. Lean on it, with gratitude.' : 'Everything you own, in one cupboard. Push it shut.'); q2('.moves').innerHTML = `<button class="full" data-m="a"><i>▶</i>Lean on the door</button>`; h.on();
+  await frames(dt => { h.read(); const on = h.hold || h.x > .4; if (on) { k = Math.min(1, k + dt / need / 1.3); if ((slam += dt) > .35) { slam = 0; Snd.fx('creak'); } } else k = Math.max(0, k - dt * .35); const w = (W * U + 8) * k; put2('#dr', R(X0 - 6, Y0 - 6, w, H * U + 12, '#94623f', 3) + (w > 40 ? R(X0 + 6, Y0 + 8, w - 26, H * U - 16, '#a3704a', 3) + C(X0 + w - 22, Y0 + 110, 6, '#e8c867') : '') + G(X0 + w - 40, Y0 + H * U + 30, `<g transform="scale(.9) rotate(${on ? 8 : 0})">${hero()}</g>`)); return k >= 1; });
+  h.off(); Snd.fx('ok'); head2('Nothing is needed here'); cap('Only the good soap is left out, in its paper. Everybody owns a soap they don’t use.'); await done2('It looks so comfortable'); closeOv();
+}
+
+// ---- the album ----
+async function albumTask() {
+  const own = playOv, NAMES3 = { oh: 'Mr. Oh', mrs: 'Mrs. Oh, and the baby', plant: 'a plant', balloon: 'a balloon' };
+  for (const ph of PHOTOS) {
+    own(`<div class="call in"><b>${ph.h}</b></div><div class="scene"><svg viewBox="0 -22 600 372">${R(-1800, -900, 4200, 2400, '#8f5638') + [...Array(20)].map((_, i) => L(`M-1800 ${-640 + i * 84}H2400`, '#7d4a30', 3)).join('') + R(-24, -16, 648, 336, '#4b3b44', 6) + R(-14, -8, 628, 320, '#fffaf0', 3)}<svg x="0" y="4" width="600" height="300" viewBox="0 0 600 300"><g id="ph"></g></svg><g id="st"></g></svg></div><p class="cap">${ph.say}</p><div class="moves"><button class="full" data-m="a">Stick it down</button></div>`);
+    ov.classList.add('tea', 'album'); let left = ph.tray.slice(), placed = [], c = { x: 420, y: 80 }, to = null, tapped = 0, t = 0; const h = hands(); mouse2((x, y, dn) => { to = [x, y]; if (dn) tapped = 1; });
+    const bare = () => ph.need.filter(n => !placed.some(s => Math.hypot(s.x - n[0], s.y - n[1]) < 54)), st = (s, i, sc = 1) => `<g transform="translate(${s.x} ${s.y + 4}) rotate(${i % 2 ? 6 : -5}) scale(${sc})">${face2(s.k)}</g>`;
+    const pic = () => put2('#ph', ph.art()); pic(); let paint = '';
+    await frames(dt => {
+      h.read(); t += dt; if (Game.pad.x || Game.pad.y) { to = null; c.x += Game.pad.x * 330 * dt; c.y += Game.pad.y * 330 * dt; } else if (to) { c.x += (to[0] - c.x) * Math.min(1, dt * 18); c.y += (to[1] - c.y) * Math.min(1, dt * 18); } c.x = Math.max(20, Math.min(580, c.x)); c.y = Math.max(20, Math.min(290, c.y));
+      if ((h.a || tapped) && t > .3 && left.length) { placed.push({ k: left.shift(), x: c.x, y: c.y }); Snd.fx('pop'); t = 0; const n = bare().length; if (!n) { tapped = 0; put2('#st', placed.map(st).join('')); return true; }
+        if (left.length) cap(['A lovely likeness! There is still a little of nobody showing.', 'Closer! You can hardly see who isn’t there.', 'Nearly a family.'][Math.min(2, placed.length - 1)] + ` Next: ${NAMES3[left[0]]}.`); else { cap('Somebody is still showing. Nobody is still showing. Peel them off, and cover him.'); Snd.fx('peel'); left = ph.tray.slice(); placed = []; } }
+      tapped = 0; put2('#st', placed.map(st).join('') + (left.length ? st({ k: left[0], x: c.x, y: c.y - 6 }, 1, 1.06) : '')); return false;
+    });
+    if (ph.hand) {
+      const s = placed.reduce((a, b) => Math.hypot(a.x - 296, a.y - 214) < Math.hypot(b.x - 296, b.y - 214) ? a : b), ox = s.x, oy = s.y; let k = 0, on = 0, slips = 0; await pause2(.5); Snd.fx('peel'); cap('That one won’t stay on the hand. Hold it down.'); q2('.moves').innerHTML = '<button class="full" data-m="a">Hold it down<s></s></button>'; h.on(); const bar = q2('.moves s'); bar.style.transformOrigin = '0 0';
+      await frames(dt => { h.read(); if (h.hold) { on = 1; k += dt / 4.2; s.x = ox; s.y = oy; } else { if (on) { on = 0; Snd.fx('peel'); cap(['It came off again. Longer.', 'Longer than that. You held on for years.', 'It only needs you to let go last.'][slips++ % 3]); k = slips > 2 ? k * .7 : 0; } s.x += (452 - s.x) * Math.min(1, dt * 8); s.y += (262 - s.y) * Math.min(1, dt * 8); } bar.style.transform = `scaleX(${k})`; put2('#st', placed.map(st).join('')); return k >= 1; });
+    }
+    h.off(); ov.onpointermove = ov.onpointerdown = null; Snd.fx('ok'); cap(ph.done); await done2('How we laughed');
+  }
+  closeOv();
+}
+
+// ---- the leaves fall naturally ----
+async function scrubTask() {
+  const marks = [150, 500, 610, 300, 420, 240], done = [], lines = ['A natural leaf! It landed exactly where Leader Ri had drawn it.', 'Natural. Leaves fall 1.4 meters apart, out of respect.', 'Natural! And not too proud.', 'Natural. You would never know there was a list.', 'Natural. The others are looking up to it.', 'Nature is complete. It is being guarded until three.'];
+  const leaf = (x, y, r, k = 1.35) => `<g transform="translate(${x} ${y}) rotate(${r}) scale(${k})">${P('M-26 0q26-28 52 0-26 28-52 0z', '#d98a3a') + L('M-26 0h52', '#a5602a', 3)}</g>`, cross = (x, on) => `<g opacity="${on ? 1 : .35}">${E(x, 292, 40, 10, 'none', `stroke="${on ? '#d9322e' : '#fff'}" stroke-width="4" stroke-dasharray="9 6"`)}</g>`;
+  page2('Make it look natural', R(-1800, -900, 4400, 2400, '#eeb4aa') + [0, 1, 2, 3, 4, 5, 6, 7, 8].map(i => R(-300 + i * 160, 40, 80, 100, '#8fabb5', 0, 'stroke="#fbf1e6" stroke-width="8"')).join('') + R(-1800, 206, 4400, 54, '#c58f86') + R(-1800, 256, 4400, 1200, '#c9bda9') + R(-1800, 256, 4400, 8, '#0002') + G(700, 296, `<g transform="scale(1.05)">${Who.ri(1)}</g>`) + '<g id="lf"></g>', 'Leader Ri has decided where the leaves will fall. Blow on each one, left or right, until it lands on its mark.', BTN('left', '◀', 'Blow left') + BTN('right', '▶', 'Blow right'));
+  ov.classList.add('leaves'); const h = hands(); let i = 0, x = 380, y = -30, vx = 0, t = 0, misses = 0, tgt = marks[0], bx = 380, rest = 1.6;
+  await frames(dt => {
+    h.read(); t += dt; const b = h.x > .3 ? 1 : h.x < -.3 ? -1 : 0; bx += ((x - b * 78) - bx) * Math.min(1, dt * 6); if (rest > 0) rest -= dt;
+    else { const wind = Math.sin(t * 1.7 + i) * (40 + i * 16); vx += (b * 330 + wind - vx * 1.5) * dt; x = Math.max(60, Math.min(660, x + vx * dt)); y += (46 + i * 5 + Math.abs(Math.sin(t * 2.4)) * 46) * dt; }
+    const air = i < 6; put2('#lf', marks.slice(0, Math.min(6, i + 1)).map((m, k) => k < i ? leaf(done[k], 292, k * 47, 1.1) : '').join('') + G(Math.max(40, Math.min(640, bx)), 306, `<g class="${bx > x ? 'left' : ''}"><g transform="scale(${bx > x ? -1 : 1} 1)">${hero()}</g></g>`) + (b && rest <= 0 ? L(`M${bx + b * 34} ${184}q${b * 24}-14 ${b * 40}-34M${bx + b * 40} ${196}q${b * 30}-8 ${b * 48}-26`, '#fff', 4, 'opacity=".8"') : '') + (air ? cross(tgt, 1) + leaf(x, y, Math.sin(t * 2.4) * 34 + vx * .1) : ''));
+    if (y < 286) return false;
+    if (Math.abs(x - tgt) < 46 || misses > 1) { const moved = Math.abs(x - tgt) >= 46; done.push(moved ? x : tgt); if (moved) { cap('Leader Ri has moved the mark. It had fallen in the wrong place.'); } else cap(lines[i]); Snd.fx('ok'); i++; misses = 0; head2(i < 6 ? `Natural leaves: ${i} of 6` : 'It looks as if nothing happened'); if (i === 6) return true; tgt = marks[i]; }
+    else { misses++; Snd.fx('ri'); cap(['That is where a leaf would fall if nobody cared. Again, please.', 'Too free. Leader Ri has picked it up. Once more.'][misses - 1]); }
+    x = [380, 200, 300, 520, 180, 560][i]; y = -30; vx = 0; rest = 1; return false;
+  });
+  h.off(); put2('#lf', done.map((m, k) => leaf(m, 292, k * 47, 1.1)).join('') + G(380, 306, hero())); await done2('Nobody has ever been here'); closeOv();
+}
+
+// ---- the queue ----
+// Keep close to the heels in front without touching them. Leave a gap, and somebody has always been standing in it.
+async function queueTask() {
+  const people = [...Array(6)].map((_, i) => ({ x: 330 + i * 104, f: FOLK[i % 7], k: i })); let me = 210, no = 23, t = 0, go = 0, rest = 1.4, v = 0, bump = 0, gap = 0, turned = 0, dist = 0, step = 0, said = '';
+  page2('Number 23 in the queue', R(-1800, -900, 4400, 2400, '#eeb4aa') + '<g id="bg"></g>' + R(-1800, 226, 4400, 30, '#c58f86') + R(-1800, 252, 4400, 1200, '#c9bda9') + R(-1800, 252, 4400, 8, '#0002') + '<g id="qq"></g>', 'Shuffle when they shuffle. Keep close, but don’t tread on a heel. People have waited years for that heel.', '<button class="full" data-m="right"><i>▶</i>Shuffle</button>');
+  ov.classList.add('queue'); const h = hands(); const words = { 20: 'Min-ho: “The lady at the front has been here since the last visit.”', 15: 'Min-ho: “She wasn’t in it when it started. Her mother was.”', 11: 'The man in front says he isn’t hungry. He came for the queue.', 7: 'Min-ho: “What are they queuing for?” Nobody turns round. “For buns,” somebody says, after a while.', 4: 'You can smell the bakery! It smells of door.' };
+  await frames(dt => {
+    h.read(); t += dt; const on = h.x > .3 || h.hold; if (rest > 0) { rest -= dt; if (rest <= 0) go = .5 + Math.random() * 1.1; } else if (go > 0) { go -= dt; if (go <= 0) rest = .45 + Math.random() * 1.3; } bump = Math.max(0, bump - dt);
+    const fv = go > 0 ? 96 : 0; for (const p of people) p.x += fv * dt; v += ((on && !bump ? 128 : 0) - v) * Math.min(1, dt * 9); me += v * dt; const front = people.reduce((a, b) => a.x < b.x ? a : b), d = front.x - me; dist += v * dt;
+    if (d < 74) { me = front.x - 92; v = 0; bump = .8; Snd.fx('click'); cap(['That was somebody’s heel. It has forgiven you.', 'Heels are state property. A little less eager.', 'Again! She has turned round, to forgive you in person.'][step++ % 3]); }
+    if (d > 190) { gap += dt; if (gap > .35) { gap = 0; people.push({ x: me + 96, f: FOLK[(no * 3) % 7], k: no }); no++; Snd.fx('pop'); cap('There was a gap, so somebody has always been standing in it.'); head2(`Number ${no} in the queue`); } } else gap = 0;
+    if (dist > 62) { dist = 0; no--; head2(`Number ${no} in the queue`); if (words[no] && said !== words[no]) cap(said = words[no]); if (no === 12 && !turned) { turned = 1; Snd.fx('spk'); no = 14; head2('An announcement!'); cap('“In the interest of fairness, the front of the queue is now at the back.” Everybody is delighted. You are number 14.'); rest = 3; go = 0; } }
+    const cam = me - 210; put2('#bg', [...Array(11)].map((_, i) => { const k = Math.floor(cam / 200) + i - 3, x = k * 200 - cam; return R(x, 30, 96, 110, '#8fabb5', 0, 'stroke="#fbf1e6" stroke-width="8"') + R(x - 10, 142, 116, 9, '#fff8ee'); }).join('') + (no < 7 ? R(560 + no * 62 - 62 - 0 * cam, 40, 130, 214, '#1f6f6b', 4, 'stroke="#fbf1e6" stroke-width="10"') + T(625 + no * 62 - 62, 96, 24, '빵집', '#fff8ee') : ''));
+    for (const p of people) if (p.x - cam > 1100) { p.x -= people.length * 104; if (p.x < me + 90) p.x = Math.max(...people.map(a => a.x)) + 104; }
+    put2('#qq', people.filter(p => p.x - cam < (no < 7 ? 600 + no * 62 - 62 : 1200)).map(p => G(p.x - cam, 306 + (go > 0 ? -Math.abs(Math.sin(t * 9 + p.k)) * 4 : 0), `<g transform="scale(1.06)">${folk(...p.f)}</g>`)).join('') + G(118, 308, `<g transform="scale(1.02)">${Who.min(1)}</g>`) + G(210, 308 - Math.abs(Math.sin(t * 9)) * (v > 20 ? 4 : 0), hero())); return no <= 1;
+  });
+  h.off(); Snd.fx('spk'); head2('The queue is complete!'); cap('“Thank you for queuing. There is no more queue today. Tomorrow’s will be longer.” Everybody goes home, with their bags folded.'); await done2('It was a wonderful queue'); closeOv();
+}
+
+// ---- a hundred buns ----
+async function bunTask() {
+  const table = wall2('#f2dfc4', '#b98a5c', 60) + R(40, 84, 680, 226, '#d9b27c', 12);
+  page2('Knead the dough', table + '<g id="dg"></g><g id="hd"></g>', 'Jin: “The order is for a hundred. The flour is for six. Round and round. Lean on it.”', BTN('left', '◀', '') + BTN('up', '▲', '') + BTN('down', '▼', '') + BTN('right', '▶', '')); ov.classList.add('knead'); let turn = 0, last = null, to = null, bob = 0, lazy = 0, stage = 0; const h = hands(), says = ['Jin: “That’s a pat. It isn’t a dog. All the way round.”', 'Jin: “Better. My boy used to do it like that.”', 'Jin: “Six. It’s going to be six. Say a hundred, if anybody asks.”']; mouse2((x, y) => to = [x - 380, y - 200]); const ORDER = ['right', 'down', 'left', 'up']; let ang = 0;
+  await frames(dt => {
+    h.read(); let a = null; if (Math.hypot(Game.pad.x, Game.pad.y) > .5) a = Math.atan2(Game.pad.y, Game.pad.x); else if (to && Math.hypot(...to) > 24) a = Math.atan2(to[1], to[0]); else if (h.dir) a = ORDER.indexOf(h.dir) * Math.PI / 2; to = null;
+    if (a !== null) { if (last !== null) { let d = a - last; d = Math.atan2(Math.sin(d), Math.cos(d)); if (Math.abs(d) < 2.6) { turn += Math.abs(d); bob += Math.abs(d); if (bob > 1.6) { bob = 0; Snd.note(120 + Math.random() * 30, Snd.now(), .12, .16, 'sine'); } } } last = a; ang = a; lazy = 0; } else if ((lazy += dt) > 5) { lazy = -3; cap('Jin: “Round. With the stick, or with your hand. The dough doesn’t mind which.”'); }
+    const k = Math.min(1, turn / 62), n = Math.floor(k * 3); if (n > stage && n < 3) cap(says[stage = n]); const w = 118 + Math.cos(ang) * 14, hh = 62 + Math.sin(ang * 2) * 9; put2('#dg', E(384, 214, w + 6, hh + 6, '#0002') + E(380, 200, w, hh, '#f3e6cd') + E(380 - Math.cos(ang) * 34, 188 - Math.sin(ang) * 16, 54, 22, '#fff8ea') + L(`M${330 + Math.cos(ang) * 12} 210q40 ${18 + k * 14} 96-4`, '#d9c6a0', 5));
+    const x = 380 + Math.cos(ang) * 62, y = 194 + Math.sin(ang) * 30; put2('#hd', L(`M${x - 26} ${y + 4}Q${x - 90} 320 ${x - 120} 470`, '#f4efe6', 34) + L(`M${x + 26} ${y + 4}Q${x + 90} 320 ${x + 120} 470`, '#f4efe6', 34) + E(x - 24, y, 22, 17, '#f0c4a4') + E(x + 24, y, 22, 17, '#f0c4a4')); q2('.call b').textContent = `Kneaded: ${Math.round(k * 100)}%`; return k >= 1;
+  });
+  h.off(); ov.onpointermove = ov.onpointerdown = null; Snd.fx('ok');
+  // six real ones, and the rest
+  const real = [...Array(6)].map((_, i) => [120 + i * 104, 164]), st = [], line = ['7 of 100. See how even it is!', '8 of 100. No steaming needed!', '10 of 100. Jin looks at the wall.', '14 of 100. That one brought friends.', '23 of 100. They are helping!', '39 of 100. Production is rising by itself!', '60 of 100. Norms are being exceeded in rooms you aren’t in!', '88 of 100!', '112 of 100! The plan has been overfulfilled by 12 percent, and six.'], add = [1, 1, 2, 4, 9, 16, 21, 28, 24];
+  page2('6 of 100', table + real.map(b => bunArt(b[0], b[1], 1.25)).join('') + '<g id="sb"></g><g id="cu"></g>', 'Six buns, and that is the flour. Here is a sheet of the other ninety-four. Bake one, wherever you like!', '<button class="full" data-m="a">Bake a bun</button>'); ov.classList.add('stamp'); const h3 = hands(), c = { x: 380, y: 250 }; let n = 0, tot = 6, t2 = null, tapped = 0, t = 0; mouse2((x, y, dn) => { t2 = [x, y]; if (dn) tapped = 1; });
+  const sb = (b, s = .62) => `<g transform="translate(${b[0]} ${b[1]}) rotate(${b[2]}) scale(${s})"><g class="ol">${StkArt.bun}</g>${StkArt.bun}</g>`;
+  await frames(dt => { h3.read(); t += dt; if (Game.pad.x || Game.pad.y) { t2 = null; c.x += Game.pad.x * 420 * dt; c.y += Game.pad.y * 420 * dt; } else if (t2) { c.x = t2[0]; c.y = t2[1]; } c.x = Math.max(60, Math.min(700, c.x)); c.y = Math.max(110, Math.min(296, c.y));
+    if ((h3.a || tapped) && t > .3) { t = 0; if (st.some(b => b[3] && Math.hypot(b[0] - c.x, b[1] - c.y) < 34)) cap('There is a bun there already. Spread the abundance!'); else { st.push([c.x, c.y, Math.random() * 30 - 15, 1]); for (let j = 1; j < add[n]; j++) st.push([60 + Math.random() * 640, 110 + Math.random() * 186, Math.random() * 50 - 25]); tot += add[n]; head2(`${tot} of 100`); cap(line[n]); n++; Snd.fx(n > 6 ? 'ok' : 'pop'); put2('#sb', st.map(b => sb(b)).join('')); } } tapped = 0; put2('#cu', n < 9 ? sb([c.x, c.y - 8, 4], .7) : ''); return n >= 9; });
+  h3.off(); ov.onpointermove = ov.onpointerdown = null; await pause2(1); await done2('What a harvest'); closeOv();
+}
+
+// ---- lift the lid at twenty ----
+async function steamTask() {
+  const shout = { 9: ['Steel is up nine hundred percent!', 'spk'], 11: ['Eighteen! Eighteen new songs about the harvest!', 'spk'], 13: ['Jin’s lips are moving.', ''], 15: ['Four! Four seasons, all of them spring, thanks to the Marshal!', 'spk'], 17: ['Somebody outside is applauding a wall.', 'clap'] };
+  for (let tries = 0; ; tries++) {
+    page2('Lift the lid at twenty', wall2('#f2dfc4', '#b98a5c', 250) + R(214, 170, 332, 90, '#c99b62', 12) + L('M222 198h316M222 230h316', '#a87a42', 5) + '<g id="bs"></g><g id="ld"></g>', 'Jin: “The clock stopped the year before last, so we count. I’ll start. You finish it, in your head.”', '<button class="full" data-m="a">Lift the lid</button>'); ov.classList.add('steam'); const h = hands(), lid = (y, r = 0) => put2('#ld', `<g transform="translate(380 ${y}) rotate(${r})">${E(0, 0, 176, 26, '#d9b27c') + E(0, -4, 160, 20, '#e6c594') + R(-18, -36, 36, 18, '#8a6236', 7)}</g>` + [270, 380, 490].map((x, i) => steam(x, 120 - Math.random() * 3, 1.5)).join('')); lid(168); let t = -3.2, n = 0;
+    await frames(dt => { h.read(); t += dt * 1.02; const k = Math.floor(t); if (k > n) { n = k; head2(n <= 7 ? ['One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven'][n - 1] + '.' : '…'); if (n <= 7) Snd.fx('jin'); else Snd.note(150, Snd.now(), .06, .16, 'sine'); if (n === 8) cap('Jin has stopped counting out loud. Keep going.'); if (shout[n]) { cap((shout[n][1] === 'spk' ? 'The loudspeaker: “' : '') + shout[n][0] + (shout[n][1] === 'spk' ? '”' : '')); if (shout[n][1] === 'spk') Snd.fx('spk'); else if (shout[n][1]) for (let i = 0; i < 6; i++) setTimeout(() => Snd.clap(.12), i * 110); } } lid(168 + Math.sin(t * 9) * (n > 12 ? 2.4 : 1)); return n >= 26 || (h.a && t > 1); });
+    h.off(); if (n < 18 && tries < 2) { Snd.fx('click'); head2(`That was ${n}`); cap(`Jin: “${n}. Raw buns are for people with doctors. Lid on. Again.”`); await done2('Again'); continue; }
+    put2('#bs', [0, 1, 2, 3, 4, 5].map(i => bunArt(246 + i * 54, 174, .82, i === 4)).join('')); lid(60, -8); Snd.fx('ok'); head2(n === 20 ? 'Twenty!' : `That was ${n}`); cap(n > 21 ? 'Jin: “Late. That one’s caught on the side. It’s all right. It’s still a bun.”' : n < 18 ? 'Jin: “Early, but they’re used to that. One’s caught on the side.”' : 'Jin: “You kept hold of it. Most people let go at eighteen. One’s caught on the side. That’s how you know they’re real.”'); await done2('They smell wonderful'); break;
+  }
+  closeOv();
+}
+
+// ---- who gets which bun ----
+async function sortTask() {
+  const Q = ['bun', 'stk', 'bun', 'burnt', 'stk', 'bun', 'stk', 'bun', 'bun'], him = [], us = [], mv = ['That bun has volunteered to change boxes.', 'So has that one. They are very keen.', 'The people thank the bun for the thought.', 'It got there before you let go of it.'], sb = (x, y, s) => `<g transform="translate(${x} ${y}) scale(${s})"><g class="ol">${StkArt.bun}</g>${StkArt.bun}</g>`;
+  page2('A fair share', wall2('#f2dfc4', '#b98a5c', 150) + R(40, 196, 300, 112, '#c02624', 8) + R(32, 186, 316, 18, '#dba83c', 5) + T(190, 292, 20, 'For the Marshal', '#fff3cd') + R(420, 196, 300, 112, '#c99b62', 8) + T(570, 292, 20, 'For the people', '#3a2430') + '<g id="bx"></g><g id="fl"></g>', 'Six real ones, and a hundred and six of the other kind. Share them out fairly.', BTN('left', '◀', 'The Marshal') + BTN('right', '▶', 'The people')); ov.classList.add('sort'); const h = hands(); let i = 0, moved = 0, x = 380, y = 70, vx = 0, vy = 0, state = 0, side = 0, tm = 0; const art = (k, x, y, s) => k === 'stk' ? sb(x, y - 26 * s, s * .8) : bunArt(x, y, s, k === 'burnt'); const boxes = () => put2('#bx', him.map((k, a) => art(k, 74 + a * 46, 244, .66)).join('') + us.map((k, a) => art(k, 464 + a * 62, 246, .62)).join('')); let fin = 0;
+  await frames(dt => {
+    h.read(); tm += dt; const k = Q[i], home = k === 'stk' ? 1 : -1, sx = a => a < 0 ? 74 + him.length * 46 : 464 + us.length * 62; if (fin) return (fin += dt) > 1.6;
+    if (state === 0) { x = 380; y = 96 + Math.sin(tm * 3) * 4; if (h.dir === 'left' || h.dir === 'right') { side = h.dir === 'left' ? -1 : 1; state = 1; tm = 0; Snd.fx('pop'); } }
+    if (state === 1) { const u = Math.min(1, tm / .45); x = 380 + (sx(side) - 380) * u; y = 96 + 150 * u - Math.sin(u * Math.PI) * 60; if (u >= 1) { if (side === home) { state = 3; cap(k === 'stk' ? 'One sticker for the people! It will never go stale.' : k === 'burnt' ? 'Even the burnt one! The Marshal has the common touch.' : 'He will be so pleased!'); } else { state = 2; tm = 0; Snd.fx('peel'); cap(k === 'stk' ? 'A sticker? For him? He might be able to tell. The people will be too polite.' : mv[moved++ % 4]); } } }
+    if (state === 2 && tm > .7) { const u = Math.min(1, (tm - .7) / .6); x = sx(-home) + (sx(home) - sx(-home)) * u; y = 246 - Math.sin(u * Math.PI) * 90; if (u >= 1) state = 3; }
+    if (state === 3) { (home < 0 ? him : us).push(k); boxes(); Snd.fx('click'); i++; state = 0; tm = 0; if (i >= Q.length) { put2('#fl', ''); head2('Fair'); cap('Six for one, and one hundred and six for everybody.'); fin = .01; Snd.fx('ok'); return false; } head2(`A fair share: ${i} of ${Q.length}`); }
+    put2('#fl', art(Q[i], x, y, state ? .8 : 1.35)); return false;
+  });
+  h.off(); await done2('Nobody could complain'); closeOv();
+}
+
+// ---- welcome practice ----
+async function greetTask() {
+  const who = [['gran', 120, .82], ['oh', 250, .98], ['bora', 380, 1.08], ['mrs', 510, .98], ['min', 640, 1.08]], M = { up: ['Wave', 'wave'], down: ['Bow', 'bow'], left: ['Flowers', 'flower'], right: ['Gasp', 'gasp'] };
+  const rounds = [[['down', 'up', 'left'], 'First, he arrives. Watch me, then do it.', 'The chair didn’t react. That’s a very good sign.'], [['right', 'down', 'left', 'up'], 'Now he arrives and we’re surprised. We’ve been surprised since six this morning.', 'Better. Mr. Oh, your surprise started early.'], [['down', 'down', 'left', 'right', 'up'], 'And he leaves. We’re grateful, but not relieved. The gasp must not sound relieved.', 'That was… thank you. Everybody breathe in again.']];
+  page2('Welcome practice', R(-1800, -900, 4400, 2400, '#eeb4aa') + R(-1800, 236, 4400, 1200, '#c9bda9') + R(-1800, 262, 4400, 58, '#c02624') + R(-1800, 268, 4400, 5, '#dba83c') + [0, 1, 2, 3, 4, 5, 6, 7, 8].map(i => R(-300 + i * 160, 0, 80, 90, '#8fabb5', 0, 'stroke="#fbf1e6" stroke-width="8"')).join('') + who.map(([w, x, s]) => `<g transform="translate(${x} 300) scale(${s})"><g class="mv">${Who[w]()}<g class="fw" opacity="0">${L('M40-70v-26', '#43a35b', 5)}${[0, 72, 144, 216, 288].map(a => `<ellipse cx="40" cy="-114" rx="6" ry="10" fill="#ff6f91" transform="rotate(${a} 40 -102)"/>`).join('')}${C(40, -102, 7, '#ffd34d')}</g></g></g>`).join(''), '', BTN('left', '◀', 'Flowers') + BTN('up', '▲', 'Wave') + BTN('down', '▼', 'Bow') + BTN('right', '▶', 'Gasp')); ov.classList.add('greet'); const h = hands(), keys = d => q2('.moves').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.m === d));
+  const pose = async d => { const m = M[d][1]; keys(d); ov.querySelectorAll('.mv').forEach((g, i) => { g.style.transitionDelay = i * 25 + 'ms'; g.classList.add(m); }); Snd.fx({ bow: 'click', wave: 'pop', flower: 'peel', gasp: 'gasp' }[m]); await pause2(.46); ov.querySelectorAll('.mv').forEach(g => g.classList.remove(m)); keys(''); await pause2(.2); }; let miss = 0;
+  for (const [seq, intro, praise] of rounds) {
+    head2('Watch Leader Ri'); cap(`Ri: “${intro}”`); await pause2(2.6);
+    for (let bad = 0; ;) {
+      for (const d of seq) { head2(M[d][0]); await pose(d); } head2('Now all together'); cap(bad > 1 ? `Ri whispers: “${seq.map(d => M[d][0].toLowerCase()).join(', ')}.”` : 'The same again, for the chair.'); let ok = 1;
+      for (let i = 0; i < seq.length; i++) { let d = ''; await frames(() => { h.read(); d = h.dir; return !!d; }); await pose(d); if (d !== seq[i]) { ok = 0; break; } head2(`${i + 1} of ${seq.length}`); } if (ok) break; bad++; Snd.fx('ri'); head2('From the beginning'); cap(['Ri: “Somebody did that from the heart. From the list, please.”', 'Ri: “The chair noticed. Once more.”', 'Ri: “Nearly. Nearly is what we say about the chair.”'][miss++ % 3]); await pause2(2);
+    }
+    Snd.fx('ok'); head2('Very natural'); cap(`Ri: “${praise}”`); await pause2(2.4);
+  }
+  h.off(); await done2('And breathe out'); closeOv();
+}
+
+// ---- five meters of carpet ----
+async function carpetTask() {
+  const N = 16, U = 96; let tiles = [0, 1, 2, 3, 4], bx = 60, oh = 1.2, has = 0, t = 0, stop = 0, face1 = 1, slips = 0, said = 0; const lines = { 4: 'Mr. Oh, carrying the chair: “Is it… is it always this heavy?”', 7: 'Ri: “Faster. He isn’t used to waiting. We are.”', 10: 'Min-ho: “It’s the same bit. I drew a dot on it.”', 13: 'Ri: “Nobody drew a dot on it.”' };
+  page2('The carpet never ends', R(-1800, -900, 4400, 2400, '#eeb4aa') + R(-1800, 240, 4400, 1200, '#c9bda9') + '<g id="cw"></g>', 'Five meters of carpet, sixteen of courtyard, and he must not touch the courtyard. Run the last piece to the front!', BTN('left', '◀', 'Back') + BTN('right', '▶', 'Front')); ov.classList.add('carpet'); const h = hands(); const piece = (x, y, dot) => R(x + 2, y, U - 4, 46, '#c02624', 4) + R(x + 9, y + 6, U - 18, 34, 'none', 3, 'stroke="#dba83c" stroke-width="4"') + (dot ? C(x + 48, y + 23, 5, '#fff') : '');
+  await frames(dt => {
+    h.read(); t += dt; const x = h.x > .3 ? 1 : h.x < -.3 ? -1 : 0; if (x) face1 = x; bx = Math.max(20, Math.min(N * U + 40, bx + x * 430 * dt)); const back = Math.min(...tiles), front = Math.max(...tiles), at = Math.floor(oh);
+    if (!has && front < N - 1 && back < at && Math.abs(bx - (back + .5) * U) < 46) { tiles = tiles.filter(a => a !== back); has = 1; Snd.fx('peel'); }
+    if (has && bx > (front + 1) * U) { tiles.push(front + 1); has = 0; Snd.fx('pop'); if (front + 1 === N - 1) cap('It reaches the door! Hold still and look rich.'); }
+    if (stop > 0) { stop -= dt; } else if (t > 1.8) { const nx = oh + dt * (.62 + Math.min(.3, oh * .02)); if (tiles.includes(Math.floor(nx)) || nx >= N) oh = nx; else { stop = 1.3; slips++; Snd.fx('click'); cap(['The chair’s foot is over the courtyard! Hold it there, Mr. Oh. Hurry!', 'The chair has nearly touched the ground we live on. Carpet, please!', 'Ri has closed Ri’s eyes. Carpet!'][slips % 3]); } }
+    const k = Math.floor(oh); if (lines[k] && said !== k) { said = k; cap(lines[k]); } const cam = Math.max(-40, Math.min(N * U - 660, (bx + oh * U) / 2 - 380));
+    put2('#cw', G(-cam, 0, [...Array(14)].map((_, i) => R(i * 160 - 300, 20, 80, 90, '#8fabb5', 0, 'stroke="#fbf1e6" stroke-width="8"')).join('') + [...Array(N + 1)].map((_, i) => L(`M${i * U} 250v56`, '#ada294', 3)).join('') + R(N * U, 60, 130, 190, '#5a8f88', 4, 'stroke="#fbf1e6" stroke-width="10"') + T(N * U + 65, 50, 28, '14', '#d9322e') + tiles.map(i => piece(i * U, 256, i % 5 === 2)).join('') + G(oh * U, 288 + (stop > 0 ? Math.sin(t * 40) * 1.5 : 0), `<g transform="translate(-16 -6)">${Who.oh()}</g><g transform="translate(20 -44) scale(.72)">${seat2(0, 0)}</g>`) + G(bx, 316, `<g class="${x ? 'stroll' : ''}" transform="scale(${face1} 1)">${hero()}</g>`) + (has ? G(bx - 44, 122, `<g transform="scale(.92)">${piece(0, 0)}</g>`) : ''))); return oh >= N - .4;
+  });
+  h.off(); Snd.fx('ok'); head2('The chair has arrived'); cap(slips ? 'It waited very graciously on the way. It never once touched the ground we live on.' : 'It never once touched the ground we live on.'); await done2('Welcome, chair'); closeOv();
+}
+
+// ---- where he looked ----
+// Every stone he looked at is a historic stone. Watch where he looked, then cross the yard on the others.
+async function relicTask() {
+  const boards = [{ w: 7, h: 4, path: [[1, 1], [2, 1], [2, 2], [4, 0], [4, 1], [5, 3], [4, 3], [1, 3]], to: 'To the pump, for water, in a kettle. The bucket is history.' }, { w: 7, h: 4, path: [[5, 0], [5, 1], [4, 1], [3, 3], [2, 3], [2, 1], [1, 1], [3, 0], [0, 3], [5, 3]], to: 'And home again, with the kettle. On the way back he looked round.' }];
+  for (const [bi, b] of boards.entries()) {
+    const U = 88, H1 = 56, X0 = 72, Y0 = 60, k = (x, y) => b.path.some(p => p[0] === x && p[1] === y), found = new Set(); let x = bi ? b.w : -1, y = 1, falls = 0; const goal = bi ? -1 : b.w;
+    page2(bi ? 'Home, with the kettle' : 'He looked here', R(-1800, -900, 4400, 2400, '#b8ab97') + R(X0 - 8, Y0 - 8, b.w * U + 16, b.h * H1 + 16, '#8f8474', 8) + '<g id="gr"></g>' + (bi ? '' : '') + G(740, 120, `<g transform="scale(.8)">${pumpArt().replace(/translate\(560 566\)/, 'translate(0 60)').replace(/<ellipse[^>]*cx="560"[^>]*>/, '')}</g>`) + G(14, 70, R(-46, -20, 92, 150, '#5a8f88', 4, 'stroke="#fbf1e6" stroke-width="9"') + T(0, 24, 30, '14', '#fff8ee')) + '<g id="me"></g>', b.to, BTN('left', '◀', '') + BTN('up', '▲', '') + BTN('down', '▼', '') + BTN('right', '▶', '')); ov.classList.add('relics'); const h = hands();
+    const grid = (lit = -1) => put2('#gr', [...Array(b.w * b.h)].map((_, i) => { const a = i % b.w, c = i / b.w | 0, on = b.path.findIndex(p => p[0] === a && p[1] === c), show = on >= 0 && (on === lit || found.has(a + ',' + c)); return R(X0 + a * U + 3, Y0 + c * H1 + 3, U - 6, H1 - 6, show ? '#ffd34d' : (a + c) % 2 ? '#d8ccb8' : '#cfc2ac', 6) + (found.has(a + ',' + c) ? R(X0 + a * U + 14, Y0 + c * H1 + 16, U - 28, 24, '#dba83c', 3) + T(X0 + a * U + U / 2, Y0 + c * H1 + 33, 13, 'historic', '#3a2430') : ''); }).join(''));
+    const me = (dx = 0) => put2('#me', G(X0 + x * U + U / 2 + dx, Y0 + y * H1 + H1 - 10, `<g transform="scale(.62)">${hero() + (bi ? G(44, -30, `<g transform="scale(.7)">${kettle(0, 0)}</g>`) : '')}</g>`));
+    const show = async () => { q2('.moves').style.visibility = 'hidden'; head2('He looked here'); for (let i = 0; i < b.path.length; i++) { grid(i); Snd.note(520 + i * 40, Snd.now(), .2, .12, 'sine'); await pause2(.52); } grid(); q2('.moves').style.visibility = ''; head2(bi ? 'Now home, on the other stones' : 'Now cross, on the other stones'); };
+    grid(); me(); await pause2(1.6); await show();
+    for (;;) {
+      let d = ''; await frames(() => { h.read(); d = h.dir; return !!d; }); const [dx, dy] = { left: [-1, 0], right: [1, 0], up: [0, -1], down: [0, 1] }[d], nx = x + dx, ny = y + dy; if (nx === goal) { x = nx; me(bi ? 6 : -6); Snd.fx('ok'); break; } if (ny < 0 || ny >= b.h || nx < 0 || nx >= b.w) { Snd.fx('click'); continue; }
+      x = nx; y = ny; me(); Snd.fx('pop'); if (!k(x, y)) continue; found.add(x + ',' + y); grid(); falls++; Snd.fx('ri'); cap(['Ri: “Not that one! He looked at that one! He looked at it for a whole second!”', 'Ri: “Off! That stone has been looked at by the Marshal. You’ve only been looked at by me.”', 'Ri: “That one is going to the museum. From the edge, please.”'][falls % 3]); await pause2(1.7); x = bi ? b.w : -1; y = 1; me(); if (falls % 2 === 0) await show();
+    }
+    h.off(); cap(bi ? 'Home! It took a while, but you haven’t stood on any history.' : 'The pump is dry, but the kettle has been to it, the historic way round.'); await done2(bi ? 'What a careful home' : 'And back again');
+  }
+  closeOv();
+}
+
+// ---- the bun, for real ----
+async function breakBun() {
+  page2('', R(-1800, -900, 4400, 2400, '#25233f') + '<g id="bn"></g>', 'It’s still warm in the middle.', '<button class="full" data-m="a">Hold to break it<s></s></button>'); ov.classList.add('still', 'dark'); q2('.call').hidden = true; const h = hands(), bar = q2('.moves s'); bar.style.transformOrigin = '0 0'; let k = 0, said = 0;
+  const half = (g, s) => `<g transform="translate(${s * g * 46} 0) rotate(${s * g * 8} 380 200)"><clipPath id="h${s}"><rect x="${s < 0 ? 0 : 386}" y="0" width="386" height="330"/></clipPath><g clip-path="url(#h${s})">${bunArt(380, 268, 4)}</g></g>`;
+  await frames(dt => { h.read(); if (h.hold) k = Math.min(1, k + dt / 3); else { if (k > .1 && !said) { said = 1; cap('Gently.'); } k = Math.max(0, k - dt * .3); } bar.style.transform = `scaleX(${k})`; put2('#bn', half(k * k, -1) + half(k * k, 1) + (k > .5 ? steam(380, 120, 1.4) : '')); return k >= 1; });
+  Snd.fx('peel'); cap('One half is bigger.'); q2('.moves').innerHTML = BTN('left', '◀', 'Give him the bigger half') + BTN('right', '▶', 'Keep the bigger half'); h.on(); let d = ''; await frames(() => { h.read(); d = h.dir; return d === 'left' || d === 'right'; }); h.off(); Snd.fx('pop'); return d === 'left' ? 0 : 1;
+}
+
+// ======== act 2: rooms/act2-c-story.js ========
+// Act two: The Marshal Is Coming. Tuesday, morning to night. S.p counts how far the day has got:
+// 0 wake up, 1 meet the Ohs, 2 the leaves, 3 Min-ho, 4 the crossing, 5 the queue, 6 the bakery, 7 home, 8 the bag, 9 wait for him, 11 what he looked at, 13 night.
+ACTS[2].fresh = () => ({ act: 2, v: 2, p: 0, hr: 0, day: 3, scene: 'apt', night: false, dark: false, warm: 100, hes: 0, peel: 0, temp: 4, bx: 420, inv: ['umb', 'letter'], f: { portraits: 1, cert: 1, deg: 1, end: 0, greeted: 0, talk: {} }, next: 'open', land: '' });
+Object.assign(ITEMS, {
+  cert: ['Certificate', () => '"With gratitude for your buns, which were enjoyed by Respected Comrade Kim Jong Un." It is dated yesterday.'],
+  list: ['List of joys', () => '“One: be clean. Two: be ready. Three: be surprised.” It is in Leader Ri’s best handwriting.'],
+  coupon: ['Bun coupon', () => '“Good for 100 buns.” It is much nicer than a bun, because it is good for a hundred.'],
+  bun: ['Nothing', () => S.p >= 11 ? 'There is nothing in your bag. It has nearly gone cold.' : 'There is nothing in your bag. Careful, it’s hot.'],
+  page: ['A page', () => `“${(S.f.page || ['It’s cold']).join('.” “')}.” Nobody said it.`]
+});
+// a scene from setpieces/, which is loaded when it is needed
+const setPiece = async (path, bag = {}) => {
+  const name = path.split('/').pop(); $('#panel').innerHTML = ''; note('');
+  while (!SetPieces[name]) await Game.load(path).catch(() => { note('This part hasn’t arrived yet. Trying again!'); return wait(2500); });
+  const r = await Kit.run(name, { ov, Snd, bag }); closeOv(); return r;
+};
+const WAITERS = ['gran', 'oh', 'mrs', 'min', 'jin', 'seat'], heard = () => WAITERS.filter(k => S.f.talk['_' + k]);
+ACTS[2].joys = () => {
+  const p = S.p, d = (n, t, after) => p > n ? [after || t, 1] : [t];
+  if (p < 6) return [d(0, 'Hear the wonderful news'), d(1, 'Meet the new neighbors', 'Remember the old neighbors'), d(2, 'Tell the leaves where to fall', 'Admire the natural leaves'), ...(p >= 3 ? [d(4, 'Direct the traffic', 'Traffic directed'), d(5, 'Join the queue', 'Enjoy the queue')] : []), d(6, 'Fetch a hundred buns')];
+  if (p < 9) return [d(6, 'Fetch a hundred buns', 'Fetch 112 of 100 buns'), d(8, 'Practice the welcome'), d(10, 'Welcome the Marshal')];
+  return [d(8, 'Practice the welcome', 'Welcome the chair'), d(9, 'Wait a moment', 'Wait a moment (three hours)'), d(10, 'Welcome the Marshal'), ...(p > 10 ? [d(11, 'Live beside history', 'Don’t stand on history')] : []), ...(p > 12 ? [['Go home happy']] : [])];
+};
+ACTS[2].goal = () => {
+  const p = S.p, s = S.scene; if (s === 'under') return S.f.torn || !S.f.sat ? [] : ['min']; if (s === 'apt') return p < 1 ? ['gran'] : ['door'];
+  if (s === 'lobby') return p <= 1 ? ['d101'] : ['out'];
+  if (s === 'yard') return p === 2 || p === 8 ? ['ri'] : p < 8 ? ['gate'] : p === 9 ? WAITERS.filter(k => !S.f.talk['_' + k]) : p === 13 ? ['min'] : [];
+  if (s === 'ave') return p === 3 || p === 7 && !S.f.told7 ? ['min'] : p === 4 ? ['kang'] : p === 5 ? ['queue'] : p === 6 ? ['shopdoor'] : ['home'];
+  return p === 6 ? ['jin'] : ['leave'];
+};
+ACTS[2].spot = id => null;
+ACTS[2].hood = () => S.p < 1 ? ['gran', 'ri', 'nabi'] : ['gran', 'oh', 'mrs', ...(S.p >= 4 ? ['min'] : []), ...(S.p >= 7 ? ['jin'] : []), 'ri', 'nabi'];
+
+const mus = (v, t = .3) => { if (Snd.ctx) Snd.mus.gain.setTargetAtTime(v, Snd.ctx.currentTime, t); };
+const X2 = ACTS[2].X, D2 = ACTS[2].D, under1 = X2.under;
+const step2 = async (scene, p, bx = 200) => { if (p) S.p = p; await go(scene, bx); save(); };
+X2.open = async () => {
+  if (!S.v) Object.assign(S, ACTS[2].fresh());
+  await say('spk', 'Good morning, happy residents of Building 14! It is the sixth of October. The US imperialists have failed to prevent it.', 'We have a wonderful announcement. Today, Respected Comrade Kim Jong Un will give Building 14 his on-the-spot guidance!', 'He will arrive at the right time, whenever that turns out to have been. Please be surprised.');
+  note('The Marshal is coming! Say good morning to Grandma.'); S.next = '';
+};
+X2.practice = async () => {
+  S.p = 8; S.next = 'practice'; S.scene = 'yard'; S.bx = 830; save(); render(1);
+  await say('ri', 'We’ll practice until he comes. This chair will be playing the Marshal.'); await ask('ri', 'It’s a very good chair. It’s from upstairs. I mean, from above. Any questions for the chair?', ['Welcome, chair!', 'It looks just as I imagined!', 'It’s an honor to stand near it!'], 'The chair can wait. But I’ve got to write down a time.');
+  await greetTask(); await say('gran', 'I’ve bowed to that chair before. It had longer legs.'); await say('ri', 'Now the arrival itself. There has been a difficulty with the carpet. The difficulty is its length.');
+  await carpetTask(); S.p = 9; S.next = ''; S.bx = 400; warm(140); Snd.fx('ok'); render(1); await say('ri', 'That was very good. He’ll be here at three. It’s five to.', 'You may talk quietly while you wait, as long as it looks like waiting.'); note('He’ll be here any moment! Talk to your neighbors.');
+};
+X2.visit = async () => {
+  S.p = 10; S.next = 'visit'; save(); render(1); const r = await setPiece('act2/guidance'); Object.assign(S.f, { word: r.word, page: r.page, box: 0 }); if (r.page && r.page.length) give('page');
+  S.p = 11; S.hr = 1; S.next = 'after'; S.scene = 'yard'; S.bx = 260; warm(300); save(); await X2.after();
+};
+X2.after = async () => {
+  S.p = 11; S.next = 'after'; S.scene = 'yard'; S.bx = 260; render(1);
+  await say('spk', 'Happy residents! Today the Marshal looked at your bucket, your stones and your bread. Everything he looked at now belongs to history. Please walk round it.');
+  await say('ri', 'The buns are to go up the hill, so that he can go on enjoying them. All six. I’ve got it here as six.'); await ask('jin', 'Six. I packed it myself. You were there, Bora. How many was it?', ['Six!', 'I counted six!', 'Six, and one of them was burnt!'], 'It’s not a hard sum.');
+  await say('ri', 'I’m not going to open the box. It’s got a ribbon on it.', 'There. Six.'); Snd.fx('creak'); give('cert');
+  await say('gran', 'I’d like some tea, now I’ve been looked at. Bora, fetch a drop of water?'); await say('ri', 'Not in the bucket. And not across there. Or there. He turned his head, you see. I wrote down where.', 'Watch. I’ll show you what he looked at. The rest of the yard is still ours.');
+  await relicTask(); S.p = 12; warm(60); await say('gran', 'Well done. It’s the longest way anybody’s ever walked to a pump that’s dry.', 'He looked at me as well, you know. I wonder where they’ll put me.');
+  await say('ri', 'Go in now, everybody, and be happy indoors.', 'It went well. Nobody has to be moved. Moved, as in touched. By emotion. Good night, Bora.');
+  await curtain('That night, which was lovely'); S.p = 13; S.night = true; S.next = ''; S.bx = 260; lose('list'); render(1); Snd.lev('windG', .04, 2); mus(.22, 1); note('Everyone has gone home happy! There is nobody in the courtyard.'); save();
+};
+X2.news = X2.after;
+X2.under = async () => {
+  S.next = 'under'; S.f.quiet = 1; S.scene = 'under'; S.bx = 500; S.f.sat = 0; S.f.torn = 0; mus(.03, 1.2); Snd.lev('windG', .07, 2); save(); render(1); $('#panel').innerHTML = ''; note('Everyone has gone home hap'); await wait(3000); note('');
+  await say('min', 'See? It’s only paper. It’s held up with paste.', 'I came last night too. Nobody looks behind it. They all look at it.');
+  const Q = [['Who made the bench?', ['I don’t know. It was here before the flowers.', 'There’s a letter scratched on it, down that end. It’s on your umbrella too.']], ['Were you scared today?', ['When the cars came. Everybody got taller.', 'My dad says you can tell how frightened a grown-up is by how good their posture is.']],
+    ['Did you see him? The Marshal?', ['He looked at the bucket longer than he looked at my dad.', 'He’s got a cold, I think. Nobody wrote down that he’s got a cold. They wrote down the cough.', 'I thought he’d be different from people. I thought that was the point.']],
+    ['Where does your father go at night?', ['He digs. He’s not allowed to say where, but he comes home with the wrong color mud.', 'It’s garden mud. We haven’t got a garden.']]]; let n = 0;
+  while (Q.length) { const i = await ask('min', n ? 'You can ask something else. I don’t mind.' : 'You can say things here, if you want. I tested it. I said “it’s cold” and nothing happened.', Q.map(q => q[0]).concat(n > 1 ? ['(Sit for a bit.)'] : [])); if (i >= Q.length) break; await say('min', ...Q.splice(i, 1)[0][1]); n++; }
+  const c = await ask('min', 'There was a man who sat here. He gave me my string. He said a kite’s no use without it, and I said I haven’t got a kite, and he said, well, now you’re halfway. I never asked what he was called.', ['Uncle Pak. He was called Uncle Pak.', 'I don’t know who you mean.', '(Look at the letter on the bench.)']); S.f.told = c;
+  if (c === 0) await say('min', 'Uncle Pak.', 'Uncle Pak. All right. I’ll keep hold of that.'); else if (c === 1) await say('min', 'No. Nobody does.', 'It’s all right. You looked at the bench when you said it.'); else await say('min', '…ㅂ. That isn’t for Bora, is it.', 'I won’t say it, then. I’ll just know there’s a letter.');
+  await say('min', 'You still smell of bun, you know.'); S.f.sat = 1; S.next = 'under2'; note(''); render(); save();
+};
+
+Object.assign(D2, {
+  async gran() {
+    if (S.scene === 'yard') return wt('gran'); if (S.p > 0) return say('gran', 'Go on, then. He might come early. He’s done everything else.'); S.f.greeted = 1;
+    await ask('gran', 'The Marshal, in our courtyard. Well. Did you hear that, Bora? Aren’t we lucky.', ['We’re the luckiest building!', 'I’ve never been so surprised!', 'I was already smiling!'], '(to the loudspeaker) She’s speechless. You can put speechless.');
+    await say('gran', 'I’ve welcomed his grandfather, and his father, and the car his father was in.', 'That’ll mean the good soap. We don’t use it. We just let people see that we could.'); Snd.fx('knock'); await wait(800); S.f.ri1 = 1; render(1);
+    await say('ri', 'Good morning, household! You’ve heard. Good. I heard at four this morning, so I’ve had time to be delighted.', 'He may look in. He must see a home that wants for nothing. So nothing you want, need or use can be out.'); await ask('ri', 'Will you put it away, Bora? All of it. It’s only so that he can see how well you live.', ['We won’t need any of it!', 'I’ve already started!', 'Where shall we live?'], 'I’ve written yes. I only wondered how you’d say it.');
+    await packTask(); S.f.packed = 1; warm(40); render(1); await say('ri', 'Beautiful. It looks as if nobody has ever needed to live here.'); await ask('gran', 'What time is he coming, Leader Ri? So I can put my teeth in.', ['(Wait to hear.)']); await say('ri', 'At the right time.', 'Here’s the list. One, clean. Two, ready. Three, surprised. And say hello to the Ohs, in 101. You remember the Ohs. They’ve always lived there.');
+    give('list'); S.p = 1; Snd.fx('ok'); S.f.ri1 = 0; render(1); await say('gran', '…The Ohs.', 'Be nice to them, Bora. It isn’t their fault how long they’ve lived there.'); note('You got a list of joys! Go down to the lobby!');
+  },
+  async door() { if (S.p < 1) return note('Say good morning to Grandma first!'); await step2('lobby', 0, 290); if (!S.f.lob) { S.f.lob = 1; note('The lobby! Somebody has painted everything he can reach from the door.'); } },
+  async up() { await step2('apt', 0, 200); },
+  async d101() {
+    if (S.p > 1) return D2.oh(); Snd.fx('knock'); await wait(800); S.f.oh = 1; render(1); await say('oh', 'Good morning! We’re the Ohs! We have always lived here!'); await say('mrs', 'We love this wall. We have always loved this wall.');
+    await ask('oh', 'And you’re… no, don’t tell me. I’ve known you all your life. You’re Bora.', ['And you’re Mr. Oh!', 'You haven’t changed a bit!', 'It’s so good to see you again, again!']); await say('oh', 'Ha! That’s right. It’s on the… I remember it. I don’t need the card.');
+    await say('mrs', 'We’ve been given the building’s photograph album to bring up to date. There’s a sheet of stickers of us. They must have been taken some time ago, because I’m smiling.'); await albumTask(); S.f.album = 1; warm(60); render(1); await say('mrs', 'There. Look at us. We’ve had such a full life.');
+    await ask('oh', 'Bora, just quietly. The tap makes a noise like somebody clearing their throat. Do I know why?', ['It’s saying good morning!', 'You were always going to fix it!', 'It has done that since you moved… since always!']); await say('oh', 'I was going to fix it. Yes. I’m sorry I never got round to it.', 'And there’s a clean square on the shelf, the size of a radio. We’ve never had a radio.');
+    await say('mrs', 'Oh! And this was at the back of the cupboard. It isn’t ours any more. It’s got a letter on it.'); await ask('mrs', 'ㅂ. That’s you, isn’t it? Bora? Do say it’s you. I don’t like to throw it away.', ['Yes. It’s mine.', 'That’s where I left it!', 'ㅂ is for Bora!']);
+    give('cup'); S.p = 2; Snd.fx('ok'); render(1); await say('oh', 'We’ll see you at the welcome! We’ll be the ones who’ve always been there!'); note('You found your cup! It was never anyone else’s.');
+  },
+  async oh() { if (S.scene === 'yard') return wt('oh'); await say('mrs', 'We’re just standing in our doorway, the way we do.'); },
+  post() { note('One letterbox has a new name on it. The paste is still wet. It has always been still wet.'); }, photo() { note('The residents of Building 14, all twenty-six. Mr. Oh is waving. He has been cut out very carefully.'); }, frame() { note('The frame is still empty. It has been moved a little to the left, where he will be standing.'); }, lift() { note('The elevator is resting. It has been resting since it was installed, to be fresh for today.'); },
+  async out() { if (S.p < 2) return note('Say hello to the neighbors in 101 first! You’ve missed them so much!'); await step2('yard', 0, 190); if (S.p === 2) note('The flowerbed has grown overnight! It’s doing so well.'); },
+  async home() { if (S.scene === 'ave') { if (S.p < 7) return note(S.p < 3 ? 'Not yet!' : 'Not without the buns!'); if (!S.f.told7) return note('Min-ho is looking at your bag!'); await step2('yard', 8, 860); return note('Home! Leader Ri has been standing very casually by the gate.'); } if (S.p < 8) return step2('lobby', 0, 160); note('No going in now. You might miss him!'); },
+  sights() { note(S.night ? 'The torch is lit. So is the hotel. Between them, it is quite dark.' : 'The Juche Tower and the Ryugyong Hotel. The windows that face the Marshal’s road have been washed. All the windows have been turned to face it.'); }, poster() { note('A fist, crushing an American hat. The paint is fresh, and so is the hat.'); }, hill() { note('One of the Marshal’s houses. He might be setting out this very minute, or be there already, or be here.'); }, tree() { note('Somebody has tied a paper persimmon to the tree, in case he remembers having the real one.'); },
+  pump() { note('The pump has been painted blue where the water would be.'); }, banner() { note('The banner still says “We are happy.” It has been ironed.'); }, lane() { note('The avenue. It has been clear since five this morning, so that he can see how well the traffic flows.'); }, bwin() { note('From here you can see the queue that isn’t there any more. It was a lovely queue.'); },
+  gchair() { note('A chair reserved for the Marshal. It has never been sat on, and it is the only thing in here that has been replaced twice.'); }, gbox() { note('The box for the Marshal. It has a ribbon, so that it can’t be opened by accident.'); },
+  async ri() {
+    if (S.p === 9) return say('ri', 'He’s only late in the sense of not being here. You’re not tired? I’ve got “tired” printed on the form, and it frightens me.');
+    if (S.p === 2) {
+      await say('ri', 'There you are. Now. The courtyard. He’ll come in at the gate and he’ll look down. They always look down, I’m told.'); await ask('ri', 'What do you see, when you look down?', ['Lovely stones!', 'A floor worthy of him!', 'No leaves!'], 'It isn’t a trick. I’ve looked at it too long.');
+      await say('ri', 'It’s October. There ought to be leaves, but not just any leaves, and not just anywhere. I’ve been given six, and a drawing.'); await scrubTask(); S.f.leaves = 1; S.p = 3; S.land = ''; warm(80); render(1); Snd.fx('ok');
+      await say('ri', 'Oh, that’s good. It looks as though no one has ever walked here.'); await ask('ri', 'Do you think he’ll like it?', ['He’ll love it!', 'He’ll want to live here!', 'He’ll look down for hours!'], 'I’d like him to. I know that sounds… I really would.'); await say('ri', 'Buns next. Here’s a coupon for a hundred, from the Happiness Bakery. The baker will say it can’t be done. That’s how you know it’s the right baker.'); give('coupon'); return note('You got a coupon! It’s like having buns already!');
+    }
+    if (S.p !== 8) return say('ri', 'The bakery’s on the avenue. A hundred buns. Mind the traffic, if there is any.');
+    await say('ri', 'You’re back. A hundred and twelve, the baker telephoned. I’m so proud I had to sit down.', 'I’ve been asked to look in everybody’s bag today. It’s only for the joy of it.'); await ask('ri', 'What’s in yours, Bora?', ['Nothing!', 'Nothing at all!', 'Only my umbrella, and nothing!'], 'You’ve gone very still. Everyone does. It’s only a bag.');
+    Snd.fx('creak'); note(''); $('#panel').innerHTML = ''; await wait(2200); await say('ri', '…', 'It’s warm.'); await ask('ri', 'This nothing you’ve got. It’s warm.', ['It’s a very sunny nothing!', 'I’ve been carrying it carefully!', '(Say nothing.)'], 'I’ve got to write a word in the box, Bora. I’m thinking of one.');
+    await say('ri', 'Yes. I’ve known nothing to be like that. My mother used to bring some home in her sleeve.', 'I’ll put “umbrella”. Do your bag up. All the way up.'); warm(20); await say('ri', 'Come on, everybody’s here.'); await X2.practice();
+  },
+  async gate() { if (S.p < 3) return note('See to the courtyard first! He’ll be looking down!'); if (S.p < 8) { await step2('ave', 0, 150); if (S.p === 3) note('Abundance Avenue! It was finished this morning, from the front.'); return; } note('He’ll come in by this gate. Please don’t use it up.'); },
+  async min() {
+    const p = S.p; if (S.scene === 'under') return X2.share(); if (p === 9) return wt('min');
+    if (p === 13) { await say('min', 'Psst. Bora. It’s Min-ho.', 'I want to show you something. It’s round the back. There isn’t supposed to be a back.'); await curtain(''); return X2.under(); }
+    if (p === 3) {
+      await say('min', 'Hello. I’m Min-ho. I live in 502. I’m waiting to cross.'); await ask('min', 'You’ve got the umbrella. It isn’t raining, though.', ['It’s never raining!', 'It’s for the sun!', 'I just like holding it!']); await say('min', 'It rained yesterday. I was in it.', 'Are you going to the bakery? I go every day to look. The ones in the window are plaster. I licked one.');
+      await ask('min', 'It tasted like the wall of our stairs. I licked that too, to be sure.', ['What delicious-looking plaster!', 'They’re so well made!', 'Did anybody see you?']); await say('min', 'I’ve been counting cars since breakfast. None.', 'She won’t let us over until she’s ironed her glove. I think she wants somebody to stand on the box.'); S.p = 4; render(1); return note('Lieutenant Kang needs somebody who has arms.');
+    }
+    if (p === 4) return say('min', 'I’ve got arms, but I’ve got a cap on. You’re not allowed two caps.'); if (p === 5) return say('min', 'That’s the queue. I’ll stand behind you. If you’re behind me, people think I’m by myself.'); if (p === 6) return say('min', 'I’ll wait here. I’m not allowed in since the licking. Will you tell me what it’s like? Not the shop. The smell.');
+    if (!S.f.told7) {
+      await ask('min', 'You were ages. I heard counting. Where are the buns?', ['They’re being delivered, with a ribbon!', 'There were a hundred and twelve!', 'Everybody’s getting one!']); await say('min', 'Everybody’s getting one of those? The flat ones?'); await ask('min', '…You smell like a bun.', ['I smell like nothing!', 'It’s my natural smell!', 'That’s the avenue! It’s very abundant!']);
+      await say('min', 'You smell like nothing with a crust on it.', 'It’s all right. I won’t say. I’m only telling you so that you know people can smell it.'); await ask('min', 'What was it like? When they lifted the lid?', ['Like a warm coat.', 'Like when somebody’s home.', 'Like nothing. Like the best nothing.']); await say('min', 'I’ll remember that. I’ll have it later.'); S.f.told7 = 1; return note('Back to Building 14. You aren’t carrying anything!');
+    }
+    return say('min', 'I’ll walk on this side of you. So the smell’s on the inside.');
+  },
+  async kang() { if (S.p < 4) return note('Min-ho looks as if he has something to say first.'); const r = await setPiece('act2/crossing'); S.f.cars = r.counted; S.f.ambulance = r.ambulance; S.p = 5; S.bx = share(1500); warm(90); render(1); save(); note('You crossed the road! Everybody else in the city is queuing.'); },
+  async queue() { if (S.p < 5) return note('That’s on the other side of the road!'); await queueTask(); S.p = 6; warm(60); S.bx = share(2130); render(1); await wait(500); Snd.fx('creak'); await say('jin', 'You. With the umbrella. Have you got steady hands?'); await ask('jin', 'I don’t want to know if you’re happy. I want to know about the hands.', ['Very happy! And steady!', 'My hands are thrilled!', 'They’re steady.']); await say('jin', 'Bring them in, then. The queue’s finished, so now we can make the buns.'); note('The bakery is open to you! What an honor!'); },
+  async shopdoor() { if (S.p < 6) return note(S.p < 5 ? 'That’s on the other side of the road!' : 'The door is for people who have queued.'); if (S.p > 6) return note('The bakery has closed, to rest after so much plenty.'); await step2('bake', 0, 180); note('The Happiness Bakery! You can feel your fingers in here.'); },
+  async leave() { if (S.p < 7) return note('Jin is waiting for your hands!'); await step2('ave', 0, 830); note('Back on the avenue, with nothing in your bag!'); },
+  async jin() {
+    if (S.scene === 'yard') return wt('jin'); if (S.p > 6) return say('jin', 'Go on. Walk, don’t run. Running looks like you’ve got something.');
+    if (!S.f.shaped) { await say('jin', 'Let’s see it. A hundred. Hm. It’s always a hundred. It’s a very round number, for something nobody’s counted.'); await ask('jin', 'You know what this coupon’s made of? Better flour than I get.', ['How generous!', 'It’s a beautiful coupon!', 'Could we bake the coupon?']); await say('jin', 'Hah. I’ve thought about it.', 'There’s an apron on the hook. Everybody’s too short for it since my boy.', 'He’s well. He writes. It’s very good handwriting. It isn’t his, but it’s very good. Hands on the dough.'); await bunTask(); S.f.shaped = 1; S.f.stuck = 1; S.next = ''; warm(112); render(1); save(); await say('jin', 'A hundred and twelve. It’ll be in the paper tomorrow. It was in the paper yesterday, in fact.', 'Now the six. These ones need steam. Did anybody ever teach you to count under your breath?', 'It’s how you keep hold of a number while somebody’s shouting a better one at you.'); }
+    if (!S.f.steamed) { await steamTask(); S.f.steamed = 1; render(1); save(); }
+    await say('jin', 'Now the part I don’t like. Best ones for the Marshal. The rest for the building. You choose. It’ll come out the same.'); await sortTask(); S.f.box = 1; render(1); await say('jin', 'I’ll count them into the box, so it’s official.', 'One. Two. Three. Four.', 'Hold your bag open a second. It’s in my light.'); Snd.fx('pop'); await wait(900); await say('jin', 'Six.');
+    await ask('jin', 'I make that six. What do you make it?', ['Six!', 'I also make it six!', 'There was no five!'], 'I’ve been a baker for thirty years, and I’ve never once been good at sums.'); give('bun'); lose('coupon'); S.p = 7; Snd.fx('ok'); await say('jin', 'Then that’s six in the box and nothing in your bag.', 'Keep the nothing the right way up. It’s hot. And don’t eat it by yourself. It’s bad for you, eating nothing by yourself.'); note('112 buns! They’ll be delivered with a ribbon. You are carrying nothing.');
+  },
+  mrs() { return wt('mrs'); }, seat() { return wt('seat'); }, nabi() { Snd.fx('nabi'); note(S.p === 9 ? 'Nabi has walked down the middle of the red carpet. Two people bowed.' : 'Nabi has washed one ear for the occasion.'); }, display() { note('Look at them all! They look exactly as good as they did last year.'); },
+  carve() { note('ㅂ'); }
+});
+// the wait: six neighbors in a line, and the afternoon goes by
+const WAIT2 = {
+  async gran() { await say('gran', 'My knees have been welcoming this family since I was your age. We had real flowers. We had to give them back.'); await ask('gran', 'The grandfather didn’t come, that day. Afterwards they told us what he’d said. Do you want to know what he said?', ['I’d love to know!', 'I bet it was wonderful!', 'I already know it by heart!']); await say('gran', '“What a nice courtyard.”', 'Sixty years I’ve wondered how he knew.'); },
+  async jin() { await say('jin', 'Twenty-two years I’ve baked for them. Six a day. That’s forty-eight thousand buns. I’ve had certificates back. They burn well, but they make the bread taste of gratitude.'); await say('jin', 'I said that quietly, didn’t I? One, two, three. Yes. That was quiet.'); },
+  async oh() { await say('oh', 'It’s a lovely view from here. Haven’t we always loved it.'); await ask('oh', 'Is there anything I used to do, on days like this? Any… habits?', ['You used to hum!', 'You always looked after the radio!', 'You always said if it was going to rain!'], 'I only want to be sure I’m still doing it.'); await say('oh', 'Did I? I’ll start. I’ll carry on, I mean.', 'We had a house with a plum tree, before we had always lived here. Please don’t remember that. I’m trying not to.'); },
+  async mrs() { await say('mrs', 'She’s been so good. She hasn’t cried once. I think she’s watching how we do it.', 'I found a razor behind the pipe. I washed it and put it back. I thought, if it was ours, I’d want somebody to wash it.'); },
+  async min() { await say('min', 'I’ve been counting. The sun’s moved four chimneys. The chair hasn’t moved at all.'); await ask('min', 'If he comes when it’s dark, how will he know we’re smiling?', ['He’ll hear it!', 'We’ll smile louder!', 'He’ll be told!']); await say('min', 'My face hurts here and here. I’m going to let this side have a turn off, and then swap.'); },
+  async seat() { const i = await ask('bora', 'Your legs hurt. The chair is right there. Everybody is looking at the gate.', ['Keep standing, joyfully', 'Lean on it a little']); S.f.sit = i; if (i) { Snd.fx('creak'); await say('ri', 'Bora. Is that chair wobbling?', 'Then it was kind of you to hold it up. I’ll put that. “Supported the Marshal.”'); } else await say('ri', 'Good posture, Bora. The chair’s, I mean. Look at it. Do that.'); }
+};
+wt = async function (k) {
+  if (S.p !== 9) return; if (S.f.talk['_' + k]) return note(k === 'seat' ? 'The chair is still being very good.' : 'It is still five to three.'); await WAIT2[k](); S.f.talk['_' + k] = 1; const n = heard().length; warm(15);
+  if (n < WAITERS.length) return note(['', 'It is five to three!', 'It is five to three!', 'It is still five to three!', 'It is nearly five to three!', 'It is five to three, for the third hour!'][n]); S.hr = 1; render(1); Snd.fx('phone'); await wait(1400); await say('ri', 'That’s the signal. Stand straight. No, straighter. Mrs. Oh, the baby.'); await X2.visit();
+};
+end = function () {
+  Snd.lev('windG', 0, 2); const w = { round: 'Round, by order', quiet: 'Quiet, by order', patient: 'Patient, by order' }[S.f.word] || 'Bread, by order';
+  endPage('Act two is complete. Here is what happened.', [['Weather', 'Sunny'], ['The visit', 'Ninety seconds. It will take years to describe'], ['The bucket', 'Historic'], ['Bread', w], ['Abundance', S.warm + '%'], ['Buns baked', '112 of 100'], ['Buns sent up the hill', '6 of 6'], ['Buns unaccounted for', 'Nothing'], ['Vehicles directed', String(S.f.cars ?? 'All of them')], ['Building 14, neighbors lost', 'None, ever'], ['Times you hesitated', S.hes ? `${S.hes}, noted` : '0, noted'], ['Stickers checked', S.peel ? `${S.peel}. Why?` : '0. Good!'], ['The chair', 'Promoted']], 'Act three will be sunny, and you will volunteer for it.', [['Have the same day again', () => title()]]);
+};
+ACTS[2].end = end;
 
 // ======== joined game ========
 const ownTitle = title, ownEnd = endPage;

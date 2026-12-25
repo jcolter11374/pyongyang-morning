@@ -1,0 +1,8 @@
+/* For act3/stage2d.js. Each of the three set pieces brings this in from its own style sheet. */
+.set.s2{background:#241c26;user-select:none;-webkit-user-select:none;touch-action:none}.set.s2 canvas{touch-action:none}
+.s2-side{position:absolute;z-index:2;right:calc(10px*var(--u));top:calc(12px*var(--u));font:400 calc(18px*var(--u))/1.3 Jua,sans-serif;color:#3a2430;background:#fff8f4;border-radius:calc(17px*var(--u));padding:calc(6px*var(--u)) calc(13px*var(--u));box-shadow:0 2px 0 #3a243033;pointer-events:none;white-space:nowrap}
+.s2-side:empty{display:none}.s2-side svg{height:calc(24px*var(--u));width:auto;display:block}
+#ov.s2-on .call{right:auto;left:calc(10px*var(--u));text-align:left;max-width:calc(100% - 20px)}#ov.s2-on:has(.s2-side:not(:empty)) .call{max-width:calc(100% - 330px*var(--u))}#ov.s2-on .call b:empty{display:none}#ov.s2-on .call b{font-size:calc(21px*var(--u));max-width:100%}
+.s2-cur{position:absolute;inset:0;z-index:3;background:#241c26;color:#fff8f4;display:grid;place-items:center;text-align:center;text-wrap:balance;font:400 calc(28px*var(--u))/1.35 Jua,sans-serif;padding:0 10vw;opacity:0;transition:opacity .3s;pointer-events:none}.s2-cur.in{opacity:1}#ov.s2-cut .call,#ov.s2-cut .cap{visibility:hidden}
+#ov:has(.s2.dark) .said{background:#17131f;color:#f3e6d8}#ov:has(.s2.dark) .said .who{color:#ffcf7a}#ov:has(.s2.dark) .said small{color:#9fc7bd}#ov:has(.s2.dark) .call,#ov:has(.s2.dark) .s2-side{visibility:hidden}#ov:has(.s2.dark) .cap{background:#17131fe0;color:#f3e6d8}
+#ov.s2-on .cap{text-wrap:pretty;max-width:min(94vw,calc(760px*var(--u)))}

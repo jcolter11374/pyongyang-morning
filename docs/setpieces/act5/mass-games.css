@@ -1,0 +1,6 @@
+/* The mass games on TV (mass-games.js). Words sit just above the bottom edge, where the strip of beats is while the cards are being turned. */
+.mg~.cap{bottom:calc(14px*var(--u))!important;pointer-events:none}
+.mg~.moves:has(button)~.x,.mg.lean~.cap{bottom:calc(66px*var(--u))!important}
+.mg{cursor:pointer;touch-action:none;background:#0d0b16}
+.mg .faces{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity .12s;pointer-events:none}.mg .faces.on{opacity:1}
+.mg .faces .glow{animation:mgglow 3.1s infinite alternate ease-in-out}@keyframes mgglow{from{opacity:.75}to{opacity:1}}

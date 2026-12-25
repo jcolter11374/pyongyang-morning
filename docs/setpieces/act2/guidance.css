@@ -1,0 +1,14 @@
+@import url(world.css);
+.w2.guidance{background:#cfe0db}
+/* what he says, with a gap for every word that is not written down yet */
+.g-line{position:absolute;z-index:3;left:0;right:0;top:calc(10px*var(--u));text-align:center;pointer-events:none}.g-line b{display:inline-block;max-width:94%;box-sizing:border-box;padding:.26em .9em;border-radius:1.1em;background:#fff8f4;color:#3a2430;font:400 calc(23px*var(--u))/1.25 Jua,sans-serif;box-shadow:0 3px 0 #3a243033}
+.g-line b:empty{display:none}.g-line i{font-style:normal;display:inline-block;margin:0 .14em;border-bottom:3px solid #cdbcaa;color:transparent;transition:color .15s}.g-line i.in{color:#d9322e;border-color:transparent}.g-line i.out{color:#a39a90;border-color:#d9322e}.g-line u{text-decoration:none;color:#1f6f6b;margin-right:.5em}
+#ov.talking .g-line,#ov.talking .g-word{visibility:hidden}
+.w2a.g-word>b{padding:.16em .6em;border-radius:.7em;background:#fffdf7;color:#d9322e;border:calc(2.5px*var(--u)) solid #dba83c;font-size:calc(23px*var(--u));box-shadow:0 2px 0 #3a243033}
+.w2a.g-word.odd>b{color:#7a5a3c;font-size:calc(21px*var(--u))}.w2a.g-word.true>b{padding:.1em .3em;background:none;border:0;box-shadow:none;color:#4b4552;font:400 calc(19px*var(--u))/1.12 "Gowun Batang",serif;text-align:center;-webkit-text-stroke:calc(5px*var(--u)) #ffffffd9;paint-order:stroke fill}
+.w2a.g-word.floor>b{opacity:.75}
+#ov.own.g .moves{left:auto;right:calc(12px*var(--u));translate:0 0;width:auto}#ov.own.g .moves button{padding:0 1em}#ov.own.g .moves:has(.full:not([data-m])){left:50%;right:auto;translate:-50% 0}
+.guidance .off .pen{transition:transform .08s}.guidance .off .fc{transition:transform .2s}.guidance .case{animation:g-drop .5s cubic-bezier(.3,1.5,.6,1)}@keyframes g-drop{from{transform:translateY(-260px)}}
+.guidance .un .arm{transition:transform .3s}.guidance .drip{animation:g-drip 1.4s infinite ease-in}@keyframes g-drip{from{transform:none;opacity:1}to{transform:translateY(62px);opacity:.9}}
+/* a very low window: the line keeps to the top edge, clear of his hair */
+@media (max-height:260px){.g-line{top:calc(3px*var(--u))}.g-line b{font-size:calc(19px*var(--u));padding:.1em .8em}}
