@@ -1,0 +1,39 @@
+// The three portraits, drawn as cartoons in the game's own style. Every act can use them.
+// Leaders.art(id) is the picture alone, 200 wide and 260 high; Leaders.img(id) is the same as an image, for a canvas;
+// Leaders.stand(id) is the whole man, for a scene (class talk on any parent opens and shuts his mouth; .al and .ar are his arms,
+// which turn at the shoulder); Leaders.face(id) is a square one for a speech box. The ids are sung, il and un.
+const Leaders = (() => {
+  const P = (d, f, e = '') => `<path d="${d}" fill="${f}" ${e}/>`, C = (x, y, r, f, e = '') => `<circle cx="${x}" cy="${y}" r="${r}" fill="${f}" ${e}/>`;
+  const E = (x, y, a, b, f, e = '') => `<ellipse cx="${x}" cy="${y}" rx="${a}" ry="${b}" fill="${f}" ${e}/>`, L = (d, s, w = 3, e = '') => `<path d="${d}" fill="none" stroke="${s}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" ${e}/>`;
+  const back = P('M0 0h200v260H0z', '#ffe39a') + [...Array(14)].map((_, i) => `<path d="M100 118l-16-230h32z" fill="#fff6cf" opacity=".75" transform="rotate(${i * 360 / 14} 100 118)"/>`).join('') + C(100, 118, 84, '#fffbe6', 'opacity=".75"');
+  const blush = y => E(64, y, 11, 7, '#e58f7c', 'opacity=".55"') + E(136, y, 11, 7, '#e58f7c', 'opacity=".55"');
+  const who = {
+    // Kim Il Sung: dark suit and tie, hair brushed back, the widest smile
+    sung: [P('M6 262q2-60 58-74h72q56 14 58 74z', '#3d4660') + P('M118 188h18q56 14 58 74h-60z', '#30384f') + P('M76 186h48l-24 56z', '#fbf6ec') + P('M92 200h16l5 40-13 22-13-22z', '#a5333a') + P('M76 184l24 34-22 20-20-46zM124 184l-24 34 22 20 20-46z', '#4b5572'), P('M78 160h44v26q-22 18-44 0z', '#dba67f') + E(46, 118, 9, 14, '#e6b48d') + E(154, 118, 9, 14, '#e6b48d') + P('M50 104q0-52 50-52t50 52q4 72-50 76-54-4-50-76z', '#f3cba6')
+      + P('M47 110q-14-66 53-72 68 4 53 72-4-24-16-34-36-14-74 0-12 10-16 34z', '#5a5557') + L('M62 68q34-24 78-4M58 80q12-20 34-26M108 46q26 4 36 24', '#86807f', 3)
+      + P('M64 97q12-10 26-3l-1 6q-12-5-24 2zM136 97q-12-10-26-3l1 6q12-5 24 2z', '#4b4547') + L('M69 111q8-8 17 0M114 111q8-8 17 0', '#33222b', 4) + L('M66 119q8 5 18 2M134 119q-8 5-18 2', '#d6a07c', 2) + L('M96 112q-6 14-3 18 7 5 14 0', '#d39a75', 3) + blush(130)
+      + P('M74 138q26 10 52 0-4 24-26 24t-26-24z', '#8c3a3a') + P('M77 140q23 8 46 0-2 10-23 10t-23-10z', '#fff') + L('M68 132q-3 8 2 14M132 132q3 8-2 14', '#d39a75', 3) + L('M88 171q12 5 24 0', '#d9a47e', 2.5)],
+    // Kim Jong Il: the big hair, the tinted glasses, the zipped jacket
+    il: [P('M8 262q2-58 60-70h64q58 12 60 70z', '#a59d86') + P('M116 192h16q58 12 60 70h-62z', '#8f8771') + P('M70 188q30 18 60 0l10 14-40 28-40-28z', '#b9b19a') + L('M100 226v36', '#6e6754', 5) + L('M100 226v36', '#d9d2bd', 2, 'stroke-dasharray="3 5"') + L('M34 262q0-26 10-40M166 262q0-26-10-40', '#8a826c', 3), P('M80 162h40v24q-20 16-40 0z', '#d9a680') + P('M46 104q-10-22 4-36 2-24 28-28 22-14 44 0 26 4 28 28 14 14 4 36z', '#332c2e') + E(49, 120, 8, 13, '#e3b18b') + E(151, 120, 8, 13, '#e3b18b')
+      + P('M53 104q2-46 47-46t47 46q6 74-47 78-53-4-47-78z', '#efc6a2') + P('M52 98q4-42 48-44 44 2 48 44-12-24-24-27-24-7-48 0-12 3-24 27z', '#332c2e') + L('M66 52q10-12 24-12M108 34q18 2 26 14M60 72q4-10 12-14', '#5c5052', 3.5)
+      + L('M66 94q10-6 22-3M134 94q-10-6-22-3', '#3b3032', 4) + L('M71 113h13M116 113h13', '#33222b', 4) + `<rect x="57" y="99" width="38" height="29" rx="11" fill="#b9825a" opacity=".38"/><rect x="105" y="99" width="38" height="29" rx="11" fill="#b9825a" opacity=".38"/><rect x="57" y="99" width="38" height="29" rx="11" fill="none" stroke="#7a5a3c" stroke-width="3.6"/><rect x="105" y="99" width="38" height="29" rx="11" fill="none" stroke="#7a5a3c" stroke-width="3.6"/>` + L('M95 110q5-4 10 0M57 108l-7 3M143 108l7 3', '#7a5a3c', 3.6) + L('M64 106l8-3M112 106l8-3', '#fff', 3, 'opacity=".8"')
+      + L('M96 124q-5 10-2 13 6 4 12 0', '#cf9772', 3) + blush(138) + L('M80 151q20 14 40 0', '#8c3a3a', 4) + L('M76 147q3 1 4 4M124 147q-3 1-4 4', '#8c3a3a', 3) + L('M70 138q-2 8 3 13M130 138q2 8-3 13', '#cf9772', 2.5) + L('M86 172q14 6 28 0', '#d19c77', 2.5)],
+    // Kim Jong Un: the haircut, the cheeks, the buttoned black suit
+    un: [P('M0 262q0-60 62-74h76q62 14 62 74z', '#2b2c36') + P('M122 188h16q62 14 62 74h-64z', '#21222a') + L('M22 262q4-38 18-52M50 262q0-40 8-62M150 262q0-40-8-62M178 262q-4-38-18-52', '#3b3d4a', 1.6) + P('M66 184q34 22 68 0l4 18q-14 14-38 16-24-2-38-16z', '#363845') + L('M70 188q30 18 60 0', '#fbf6ec', 3.5) + L('M100 218v44', '#17181e', 3) + C(107, 232, 3.6, '#4c4e5d') + C(107, 252, 3.6, '#4c4e5d'), P('M72 160h56v26q-28 18-56 0z', '#dca780') + E(38, 116, 9, 14, '#e7b78f') + E(162, 116, 9, 14, '#e7b78f') + P('M44 100q0-54 56-54t56 54q0 12 3 24 0 56-59 58-59-2-59-58 3-12 3-24z', '#f5cfab')
+      + P('M44 108q-7-44 14-60l10 0 0 26q-14 8-15 34zM156 108q7-44-14-60l-10 0 0 26q14 8 15 34z', '#6b5b58', 'opacity=".5"') + P('M50 82q-12-52 42-56 70-6 60 56-10-18-22-21-34 4-58-1-14 6-22 22z', '#1d191e') + L('M62 58q14-20 40-20M88 34q34-4 50 18M74 58q14-14 32-14M112 54q14-2 26 10', '#423a42', 3)
+      + P('M66 98q8-9 22-5l-1 7q-10-3-20 1zM134 98q-8-9-22-5l1 7q10-3 20 1z', '#241d22') + L('M70 112q8-6 16 0M114 112q8-6 16 0', '#33222b', 4.2) + L('M96 114q-5 12-3 15 7 5 14 0 2-3-3-15', '#d9a27b', 3) + E(61, 134, 14, 9, '#e58f7c', 'opacity=".5"') + E(139, 134, 14, 9, '#e58f7c', 'opacity=".5"')
+      + P('M80 143q20 7 40 0-3 16-20 16t-20-16z', '#8c3a3a') + P('M82 144q18 6 36 0-2 7-18 7t-18-7z', '#fff') + L('M72 140q3 1 6 4M128 140q-3 1-6 4', '#d39a75', 3) + L('M74 168q26 13 52 0', '#dda882', 3)]
+  };
+  // A whole leader for a scene: his feet at 0, 0, about 215 high, a little larger than the neighbors.
+  const COAT = { sung: ['#3d4660', '#30384f', '#2a2f40'], il: ['#a59d86', '#8f8771', '#8f8771'], un: ['#2b2c36', '#21222a', '#1d1e26'] };
+  const stand = id => {
+    const [c, d, legs] = COAT[id], w = id === 'un' ? 1.16 : 1, arm = s => `<g class="arm ${s < 0 ? 'al' : 'ar'}" style="transform-origin:${34 * w * s}px -132px">${L(`M${35 * w * s}-128q${16 * s} 30 ${3 * s} 58`, s < 0 ? c : d, 19) + C(39 * w * s, -66, 8.5, '#f0c7a2')}</g>`;
+    return E(0, 0, 54, 8, '#0003') + P(`M${-27 * w}-52h${25 * w}l-1 46h-${22 * w}zM${2 * w}-52h${25 * w}l-2 46h-${22 * w}z`, legs) + P(`M${-31 * w}-1q0-10 12-10h16v10zM${31 * w}-1q0-10-12-10h-16v10z`, '#14141a') + arm(-1) + P(`M${-39 * w}-136q${39 * w}-18 ${78 * w} 0l${5 * w} 92q-${44 * w} 12-${88 * w} 0z`, c) + P(`M4-145q${22 * w} 2 ${35 * w} 9l${5 * w} 92q-20 5-${40 * w} 6z`, d)
+      + (id === 'sung' ? P('M-13-146h26l-13 30z', '#fbf6ec') + P('M-4-140h8l3 24-7 10-7-10z', '#a5333a') : id === 'il' ? P('M-20-144q20 12 40 0l5 10-25 15-25-15z', '#b9b19a') + L('M0-119v78', '#6e6754', 3) : P('M-20-146q20 13 40 0l2 11q-22 13-44 0z', '#363845') + L('M-18-145q18 10 36 0', '#fbf6ec', 2) + L('M0-128v88', '#17181e', 2.4) + [-112, -92, -72].map(y => C(6, y, 2.4, '#4c4e5d')).join(''))
+      + arm(1) + `<g class="head" style="transform-origin:0 -140px"><g transform="translate(-47 -231) scale(.47)">${who[id][1]}<g class="mo">${P('M76 142q24 6 48 0-1 30-24 30t-24-30z', '#7a2f33') + P('M79 144q21 5 42 0-1 7-21 7t-21-7z', '#fff') + E(100, 165, 12, 5, '#d9686a')}</g></g></g>`;
+  };
+  const art = id => back + who[id].join(''), made = {};
+  const svg = (id, w, h, x = 0, y = 0) => `<svg x="${x}" y="${y}" width="${w}" height="${h}" viewBox="0 0 200 260" preserveAspectRatio="xMidYMid slice">${art(id)}</svg>`;
+  const img = id => { if (!made[id]) { const i = made[id] = new Image(); i.src = 'data:image/svg+xml,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="600" height="780" viewBox="0 0 200 260">${art(id)}</svg>`); } return made[id]; };
+  return { ids: ['sung', 'il', 'un'], names: { sung: 'Kim Il Sung', il: 'Kim Jong Il', un: 'Kim Jong Un' }, art, svg, img, stand, face: id => `<svg viewBox="0 0 200 200" preserveAspectRatio="xMidYMin slice">${art(id)}</svg>` };
+})();

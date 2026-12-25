@@ -3,12 +3,12 @@
 const Game = { acts: {} };
 (() => {
   const ACTS = [null,
-    { name: 'A Perfect Day', ko: '완벽한 하루', when: 'Days one and two', word: 'one', go: 'Begin happily', about: 'Dust, brew, weigh, applaud and smile through one perfect day with the neighbors of Building 14.' },
-    { name: 'The Special Guest', ko: '특별한 손님', when: 'Day three', word: 'two', go: 'Begin very happily', about: 'Scrub, queue, bake and welcome! Somebody wonderful is coming to Building 14, and he has never been late.' },
-    { name: 'Happy Volunteers', ko: '행복한 자원 봉사', when: 'Day four', word: 'three', go: 'Volunteer', about: 'Go to school, move some stones, share a fault and be chosen. You have already agreed.' },
-    { name: 'The House on the Hill', ko: '언덕 위의 집', when: 'Day five', word: 'four', go: 'Climb happily', about: 'Sort, pour, polish and light one beautiful house for a Guest who is expected at any moment.' },
-    { name: 'The Rehearsal', ko: '총연습', when: 'Days six and seven', word: 'five', go: 'Begin spontaneously', about: 'Fold lanterns, hand out smiles and practice being surprised. A camera is coming to see how happy you are.' },
-    { name: 'Lantern Night', ko: '등불의 밤', when: 'The seventh night', word: 'six', go: 'Go up to the roof', about: 'Hang the moon, wave your lantern and be filmed having the happiest night of your life.' }];
+    { name: 'A Perfect Day', ko: '완벽한 하루', when: 'Sunday, October 4, and Monday', word: 'one', go: 'Begin happily', about: 'Dust, brew, weigh, applaud and smile through one perfect day with the neighbors of Building 14.' },
+    { name: 'The Special Guest', ko: '특별한 손님', when: 'Tuesday', word: 'two', go: 'Begin very happily', about: 'Scrub, queue, bake and welcome! Somebody wonderful is coming to Building 14, and he has never been late.' },
+    { name: 'Happy Volunteers', ko: '행복한 자원 봉사', when: 'Wednesday', word: 'three', go: 'Volunteer', about: 'Go to school, move some stones, share a fault and be chosen. You have already agreed.' },
+    { name: 'The House on the Hill', ko: '언덕 위의 집', when: 'Thursday', word: 'four', go: 'Climb happily', about: 'Sort, pour, polish and light one beautiful house for a Guest who is expected at any moment.' },
+    { name: 'The Rehearsal', ko: '총연습', when: 'Friday and Saturday', word: 'five', go: 'Begin spontaneously', about: 'Fold lanterns, hand out smiles and practice being surprised. A camera is coming to see how happy you are.' },
+    { name: 'Lantern Night', ko: '등불의 밤', when: 'Saturday night, October 10', word: 'six', go: 'Go up to the roof', about: 'Hang the moon, wave your lantern and be filmed having the happiest night of your life.' }];
   const $ = q => document.querySelector(q), cover = $('#cover');
 
   // ---- one save ----
@@ -23,7 +23,7 @@ const Game = { acts: {} };
   let now = null;
   const real = { setTimeout: window.setTimeout.bind(window), setInterval: window.setInterval.bind(window), clearInterval: window.clearInterval.bind(window) };
   function leave() {
-    if (!now) return; const a = now; now = null; a.live = false; a.root.remove(); a.loops.forEach(real.clearInterval); a.listeners.forEach(l => window.removeEventListener(...l));
+    Game.redraw = Game.standAt = null; if (!now) return; const a = now; now = null; a.live = false; a.root.remove(); a.loops.forEach(real.clearInterval); a.listeners.forEach(l => window.removeEventListener(...l));
     document.querySelectorAll('link[data-act]').forEach(l => l.media = 'not all'); document.body.className = ''; delete document.body.dataset.time;
     const s = a.game.Snd; if (s && s.ctx) { s.out.gain.setTargetAtTime(0, s.ctx.currentTime, .1); real.setTimeout(() => s.ctx.close(), 600); }
   }
@@ -86,9 +86,10 @@ const Game = { acts: {} };
   }
   function title() {
     const art = enter(1).game.poster(); leave(); const n = save.act, any = n > 0 && !(n === 6 && save.ends[6] && !midway(6));
-    hang(`<div class="page">${art}<div><h1>Pyongyang Morning</h1><div class="ko">평양의 아침 · A cozy tale in six acts</div><p>One perfect week with the neighbors of Building 14. Everything has been arranged.</p>
+    hang(`<div class="page">${art}<div><h1>Pyongyang Morning</h1><div class="ko">평양의 아침 · A cozy tale in six acts</div><p>One perfect week with the neighbors of Building 14, thanks to Respected Comrade Kim Jong Un. Everything has been arranged.</p>
       <div class="row">${any ? `<button id="cont">Continue happily<small>Act ${ACTS[n].word}: ${ACTS[n].name}</small></button>` : ''}<button id="new">${any || save.ends[6] ? 'Begin the week again' : 'Begin happily'}</button></div>
       <button id="list" class="plain" aria-expanded="false">Choose an act</button> <button id="small" class="plain" data-fs>Full screen</button> <button class="plain" data-ctl>Controls</button>
+      <p class="fine">This is satire. The leaders are real. What they say and do here is made up.</p>
       <ol id="acts" hidden>${ACTS.slice(1).map((a, i) => { const k = i + 1, s = midway(k) ? 'Under way' : save.ends[k] ? 'Completed perfectly' : a.when; return `<li><button data-n="${k}"><b>${k}</b><span>${a.name}<small>${s}</small></span></button>${midway(k) ? `<button class="plain" data-again="${k}" aria-label="Start act ${a.word} again">From the start</button>` : ''}</li>`; }).join('')}</ol></div></div>`);
     if (any) $('#cont').onclick = () => card(n);
     let sure = !any; $('#new').onclick = () => { if (!sure) { sure = true; $('#new').textContent = 'Forget everything, and begin?'; return; } save = Object.assign(blank(), { music: save.music }); keep(); card(1); };
@@ -96,5 +97,11 @@ const Game = { acts: {} };
     cover.querySelectorAll('[data-n]').forEach(b => b.onclick = () => card(+b.dataset.n)); cover.querySelectorAll('[data-again]').forEach(b => b.onclick = () => card(+b.dataset.again, true));
   }
   Game.title = title; Game.running = () => now; Game.state = () => ({ save, act: now && now.n });
-  addEventListener('DOMContentLoaded', title);
+  // index.html?set=name plays one set piece by itself, from setpieces/name.js. For building them; nothing in the game links here.
+  function alone(name) {
+    const js = document.createElement('script'); js.src = `setpieces/${name}.js`; js.onerror = title; document.head.append(js); const st = document.createElement('link'); st.rel = 'stylesheet'; st.href = `setpieces/${name}.css`; document.head.append(st);
+    js.onload = () => { enter(1); hang(`<div class="page"><div><h1>${name}</h1><button id="go">Start</button></div></div>`); $('#go').onclick = async () => { cover.hidden = true; const a = enter(1); a.game.Snd.init(); const got = await Kit.run(name.split('/').pop(), { ov: a.root.querySelector('#ov'), Snd: a.game.Snd }); hang(`<div class="page"><div><h1>${name}</h1><p>Result: ${JSON.stringify(got)}</p><button id="go">Again</button></div></div>`); $('#go').onclick = () => location.reload(); }; };
+  }
+  const only = /[?&]set=([a-z0-9/-]+)/.exec(location.search);
+  addEventListener('DOMContentLoaded', () => only ? alone(only[1]) : title());
 })();

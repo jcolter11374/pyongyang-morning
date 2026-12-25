@@ -135,8 +135,8 @@
   const place = (w, e) => { const v = w.box.firstElementChild.getBoundingClientRect(), r = e.getBoundingClientRect(), k = 1000 / v.width; return { l: (r.left - v.left) * k, r: (r.right - v.left) * k, t: (r.top - v.top) * k, b: (r.bottom - v.top) * k }; };
   function reach(w) {
     const x = w.S.bx, goals = w.g.game.bridge.goal();
-    return w.all.map(e => { const p = place(w, e), c = clamp((p.l + p.r) / 2, 30, 970), in_ = Math.min((p.r - p.l) * .3, 90), off = Math.max(0, Math.abs(c - x) - in_), id = e.dataset.h;
-      return { e, id, p, off, far: Math.abs(c - x) * .6 + off + (560 - Math.min(560, p.b)) * .1 + (id.startsWith('stk:') ? 60 : 0) - (goals.includes(id) ? 70 : 0) }; }).filter(o => o.off < (Game.width() > 1000 ? goals.includes(o.id) ? 58 : 22 : 75)).sort((a, b) => a.far - b.far);
+    return w.all.map(e => { const p = place(w, e), st = Game.standAt && Game.width() > 1000 ? Game.standAt(e.dataset.h) : NaN, c = isNaN(st) ? clamp((p.l + p.r) / 2, 30, 970) : st, in_ = isNaN(st) ? Math.min((p.r - p.l) * .3, 90) : 0, off = Math.max(0, Math.min(Math.abs(c - x), isNaN(st) ? 1e4 : Math.abs((p.l + p.r) / 2 - x)) - in_), id = e.dataset.h;
+      return { e, id, p, off, far: Math.abs(c - x) * .6 + off + (560 - Math.min(560, p.b)) * .1 + (id.startsWith('stk:') ? 60 : 0) - (goals.includes(id) ? 70 : 0) }; }).filter(o => o.off < (Game.width() > 1000 ? goals.includes(o.id) ? 58 : 30 : 75)).sort((a, b) => a.far - b.far);
   }
   function stop(w) { if (!walking) return; walking = false; vx = 0; w && w.bora && w.bora.classList.remove('stroll'); }
   function walk(w, x, dt, fast) {
@@ -144,7 +144,7 @@
     const U = Game.width() > 1000 ? 1.12 / Game.width() * 1000 : 1, want = x * (fast ? 620 : 370) * U; vx += (want - vx) * Math.min(1, dt * 12); if (!x && Math.abs(vx) < 18) vx = 0;
     if (!vx) return stop(w);
     if (!walking) { walking = true; w.bora.style.transition = 'none'; w.bora.classList.remove('walk'); }
-    w.bora.classList.add('stroll'); w.bora.style.transition = 'none'; const W = Game.width(), edge = 60000 / W; w.S.bx = clamp(w.S.bx + vx * dt, W > 1000 ? edge : 36, 1000 - (W > 1000 ? edge : 36));
+    w.bora.classList.add('stroll'); w.bora.style.transition = 'none'; const W = Game.width(), edge = 60000 / W; w.S.bx = clamp(w.S.bx + vx * dt, W > 1000 ? edge : 36, Game.far() ? Game.far() * 1000 / W : 964);
     w.bora.style.transform = w.bora.style.transform.replace(/translate\([^,]+,/, `translate(${(w.S.bx * W / 1000).toFixed(1)}px,`); w.bora.classList.toggle('left', vx < 0);
     const s = w.box; if (s.scrollWidth > s.clientWidth + 4) s.scrollLeft = w.S.bx / 1000 * s.scrollWidth - s.clientWidth / 2; chosen = ''; fadeNote(1);
   }

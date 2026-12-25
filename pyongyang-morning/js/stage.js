@@ -6,17 +6,19 @@
   const root = document.documentElement, clamp = (v, a, b) => Math.max(a, Math.min(b, v)), FLOOR = 640;
   let cam = null, lift = 0, zoom = 1, last = 0;
   Game.lying = () => innerWidth > innerHeight * 1.15;
-  Game.lookAt = null; Game.close = null;                       // where the camera should also look, and { x, y, h } for a close-up
+  Game.full = false; Game.lookAt = null; Game.close = null;                       // where the camera should also look, and { x, y, h } for a close-up
   Game.wide = on => { if (root.classList.contains('wide') !== on) { root.classList.toggle('wide', on); cam = null; dispatchEvent(new Event('fit')); } };
   const scene = () => { const g = Game.running(), s = g && g.root.querySelector('#scroll'); return s && s.firstElementChild; };
+  Game.far = () => { const v = scene(); return v && +v.dataset.far || 0; };                     // nobody walks past this point
   Game.width = () => { const v = scene(); return v && +v.dataset.w || 1000; };
   function look(t) {
     requestAnimationFrame(look); const dt = Math.min(.05, (t - last) / 1000), v = scene(), w = v && +v.dataset.w; last = t;
+    if (Game.full) return Game.wide(true);                     // a set piece has the whole window
     if (!w) { cam = null; if (v || !Game.running()) Game.wide(false); return; }
     const g = Game.running(), S = g.game.bridge.S(), W = innerWidth, H = innerHeight, talk = g.root.querySelector('#panel .talk'), ov = g.root.querySelector('#ov'), b = v.querySelector('#bora');
     if (!talk && Game.lookAt !== null) Game.lookAt = null;
     let x = S.bx * w / 1000; if (b) { const m = getComputedStyle(b).transform.match(/matrix\(([^)]+)\)/); if (m) x = +m[1].split(',')[4]; }
-    const near = Game.close, tall = near ? near.h : Math.min(600, Math.max(430, 800 * H / W)), ease = k => cam === null ? 1 : 1 - Math.exp(-dt * k);
+    const near = Game.close, tall = near ? near.h : Math.min(600, Math.max(470, 800 * H / W)), ease = k => cam === null ? 1 : 1 - Math.exp(-dt * k);
     zoom = cam === null ? tall : zoom + (tall - zoom) * ease(4); const s = Math.max(H / zoom, W / w), vw = W / s, vh = H / s;
     if (near) x = near.x; else if (Game.lookAt !== null) x = clamp((x + Game.lookAt) / 2, x - vw / 2 + 90, x + vw / 2 - 90);
     const box = talk && ov.hidden ? (H - talk.parentElement.getBoundingClientRect().top) / s - 34 : 0; lift += ((near ? near.y : Math.max(0, box)) - lift) * ease(7);

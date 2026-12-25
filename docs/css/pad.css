@@ -107,3 +107,7 @@ html.hh,html.hh body{overflow:hidden}
 .xs #cover .page:not(.act) p{display:none}.dk .talk .ch:has(button:only-child) button{text-align:center}
 .xs #cover .page,.xs #ctl>div,.xs #end{zoom:.7}.xs #cover svg.bg{zoom:1}
 @media(prefers-reduced-motion:reduce){#bora.stroll .bob{animation:none!important}}
+
+/* the button that Enter will press is yellow; it never gets a ring */
+html:not(.pad) button:focus-visible,#cover button:focus-visible{outline:none!important;background:#ffd34d;color:#3a2430;box-shadow:0 4px 0 #b98a17}html:not(.pad) body.dark button:focus-visible{background:#ffcf7a;color:#17131f;box-shadow:none}
+button.link{padding:.45em 1em!important;width:auto!important}
