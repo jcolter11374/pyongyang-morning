@@ -53,7 +53,7 @@ function front6(S) {
   if (f.pak) s += G(p.seat, 582, `<g transform="scale(1.15)">${openUmb(0, 0)}</g>`) + lan('oh', p.seat, 536, S, .85);
   s += HS('gran', 'Grandma Sun-hee', man(p.gran, 584, 'gran', 1.05, d && !f.gdone ? 1 : 0));
   if (!told && (d || S.form === 'cheerful' || f.min)) s += HS('min', 'Min-ho', G(p.min, 586, `<g transform="scale(1.12)">${Who.min(d && !f.kdone && S.form !== 'cheerful' ? 1 : 0) + (S.form === 'cheerful' && !d ? sash : '')}</g>`));
-  if (!d && !f.crewGone) s += HS('dir', 'The director', man(p.dir, 584, 'dir', 1.12)) + HS('cam', 'The camera', G(p.cam, 598, `<g transform="scale(1.2)">${camera(0, 0, S.roll)}</g>`));
+  if (!d && !f.crewGone) s += HS('dir', 'The director', man(f.screen === 'un' ? 1870 : p.dir, 584, 'dir', 1.12)) + HS('cam', 'The camera', G(f.screen === 'un' ? 1990 : p.cam, 598, `<g transform="scale(1.2)">${camera(0, 0, S.roll)}</g>`));
   const glows = [], put = (k, x, y, r) => { s += lan(k, x, y, S, 1.15); glows.push([x, y - 30, r]); };
   if (d) { if (f.gdone) put('gran', p.gran + 74, 600, 240); if (f.jdone) put('jin', p.jin + 88, 600, 250); if (f.rdone) put('ri', p.ri - 78, 600, 235); if (f.pak) glows.push([p.seat, 450, 310]); if (f.kdone) glows.push([p.min, 480, 170]); if (f.blit) glows.push([boraX() + 40, 540, 190]); }
   else { const show = { star1: 1, star2: 1, boom1: f.fire || S.strike, boom2: f.fire || S.strike, cloud: f.moon || S.strike, deg: 1, seat: 1, lamp: told, me: S.form === 'mine' }; for (const k in show) if (show[k] && !off(k)) s += sticker6(k, S); }

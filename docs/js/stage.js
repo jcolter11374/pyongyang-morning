@@ -15,7 +15,7 @@
   const scene = () => { const g = Game.running(), s = g && g.root.querySelector('#scroll'); return s && s.firstElementChild; };
   Game.far = () => { const v = scene(); return v && +v.dataset.far || 0; };                     // nobody walks past this point
   Game.width = () => { const v = scene(); return v && +v.dataset.w || 1000; };
-  const tops = new WeakMap(), leaders = v => { const p = v.querySelector('[data-h="portraits"],[data-h="ports"],[data-h="dports"]'); if (!p) return 0; if (!tops.has(p)) tops.set(p, p.getBBox().y); return tops.get(p); };
+  const tops = new WeakMap(), leaders = v => { const p = v.querySelector('[data-h="portraits"],[data-h="ports"],[data-h="dports"],[data-h="screen"]:has(svg)'); if (!p) return 0; if (!tops.has(p)) tops.set(p, p.getBBox().y); return tops.get(p); };
   function look(t) {
     requestAnimationFrame(look); ask(); const dt = Math.min(.05, (t - last) / 1000), v = scene(), w = v && +v.dataset.w; last = t;
     if (Game.full) return Game.wide(true);                     // a set piece has the whole window
