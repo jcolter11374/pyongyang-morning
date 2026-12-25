@@ -125,7 +125,7 @@ body.dark .talk .who small{display:none}
 #ov.own .moves,#ov.own.draw3 .moves,#ov.confess .moves,#ov.register .moves,#ov.paw .moves:has(button:nth-child(3)),#ov.weigh .moves,#ov.peek .moves:not([hidden]){left:auto;right:1.2vw;translate:0;width:49vw}
 #ov.own .moves:has(button.full:only-child){width:max-content}
 #ov.own .moves button{font-size:calc(16px*var(--u));padding:0 .25em}
-#ov.own .call{left:1.2vw;right:auto;width:max-content;max-width:60vw;text-align:left}#ov.own .call b{max-width:100%}#ov.own.sort4 .scene{top:calc(74px*var(--u))}#ov.own:is(.seat5,.strike5,.smile5,.confess,.weep6,.tear6,.stay6,.lights6,.frame6,.bow6,.hum6,.pick,.bath) .scene{top:calc(54px*var(--u))}#ov.tea .scene{top:calc(16px*var(--u));bottom:calc(62px*var(--u))}#ov.cert .paper,#ov.desk .sheet{bottom:calc(60px*var(--u))}#ov.clapping .lvl{bottom:calc(62px*var(--u))}
+#ov.own .call{left:1.2vw;right:auto;width:max-content;max-width:60vw;text-align:left}#ov.own .call b{max-width:100%}#ov.own.sort4 .scene{top:calc(74px*var(--u))}#ov.own:is(.seat5,.strike5,.smile5,.confess,.weep6,.tear6,.stay6,.lights6,.frame6,.bow6,.hum6,.wool1,.string2,.pick,.bath) .scene{top:calc(54px*var(--u))}#ov.tea .scene{top:calc(16px*var(--u));bottom:calc(62px*var(--u))}#ov.cert .paper,#ov.desk .sheet{bottom:calc(60px*var(--u))}#ov.clapping .lvl{bottom:calc(62px*var(--u))}
 }
 /* the button that A does, marked like the arrows */
 #ov.own .moves button[data-m=a]:not(:has(i))::before{content:"●";color:#d9322e;margin-right:.4em;font-size:.8em}

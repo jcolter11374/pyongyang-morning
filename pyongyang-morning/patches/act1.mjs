@@ -59,4 +59,6 @@ export default [
   ['js/tasks2.js', `That is the Special Guest\\'s 500 g.`, `That is the Marshal\\'s 500 g.`],
   ['js/tasks2.js', `The Special Guest is not a small half kilo.`, `The Marshal is not a small half kilo.`],
   ['js/tasks2.js', `round('Special Guest', 1, 760, 'The Special Guest is`, `round('The Marshal', 1, 760, 'The Marshal is`],
+  // the talk by the candle happens while Grandma winds wool
+  ['js/game.js', /await chat\('gran', \['Well\? Nobody[\s\S]*?Forty years\.'\]\]\]\);/, "await say('gran', 'Good. Hold your hands up. Nobody’s listening.'); await woolTask(); render(1);"],
 ];

@@ -76,3 +76,29 @@ const practice2 = X2.practice; X2.practice = async () => {
   }
   return practice2();
 };
+
+// ---- behind the paper wall: the string that Uncle Pak gave Min-ho ----
+// A string game for two. Pinch where the string crosses, first on one side and then on the other, and he talks while it changes.
+// Q: [question, [answers]]. Before each new one, the two crossings are two things to ask.
+async function stringTask(Q) {
+  // every figure crosses at the same two places, so that there's always something to pinch
+  const q0 = .385, fig = (e, a, b) => [[-1, -e], [-q0, 0], a, [q0, 0], [1, -e], [1, e], [q0, 0], b, [-q0, 0], [-1, e]], SH = [fig(1, [0, .9], [0, -.9]), fig(1, [0, .3], [0, -.3]), fig(.3, [0, 1], [0, -1]), fig(1, [.2, -.9], [-.2, .9]), fig(.6, [0, -.6], [0, .6])];
+  page2('', R(-1800, -900, 4400, 2400, '#211d35') + [...Array(12)].map((_, i) => R(-300 + i * 120, -60, 7, 330, '#39324c') + L(`M${-300 + i * 120} 20l116 90`, '#332d46', 5)).join('') + R(-1800, 268, 4400, 1300, '#2c2740') + '<g id="sg"></g>', 'Min-ho’s got a string, for playing with while you talk. Pinch it where it crosses.', BTN('left', '◀', 'Pinch left') + BTN('right', '▶', 'Pinch right'), '0 20 760 310');
+  ov.classList.add('own', 'still', 'dark', 'string2'); const h = hands(), rest = Q.slice(), ask2 = () => { const [a, b] = rest; cap(b ? `◀ “${a[0]}”   ▶ “${b[0]}”` : `“${a[0]}”`); };
+  let tell = null, want = 0, at = SH[0].map(p => p.slice()), k = 0, t = 0, end = 0, tap = 0, pin = [0, 0], open = 0; mouse2((x, y, dn) => { if (dn) tap = x < 380 ? -1 : 1; });
+  await frames(dt => {
+    h.read(); t += dt; const d = h.dir === 'left' ? -1 : h.dir === 'right' ? 1 : tap; tap = 0; pin = pin.map(p => Math.max(0, p - dt * 3));
+    if (!tell && t > 2.4 && !open && !end) { open = 1; ask2(); }
+    if (d && open && !tell) { const i = d > 0 && rest[1] ? 1 : 0, [, A] = rest.splice(i, 1)[0]; tell = telling(A.map(s => ['Min-ho', s])); open = 0; want = d; }
+    if (tell) { tell.tick(dt); if (d && d === want && tell.pull()) { pin[d > 0 ? 1 : 0] = 1; want = -want; k++; Snd.note([330, 392, 294, 440][k % 4], Snd.now(), .09, .03, 'sine'); if (tell.over) { tell = null; if (rest.length) { open = 1; ask2(); } else { end = .01; Snd.fx('ok'); } } } }
+    if (end) end += dt; const to = SH[(k >> 1) % SH.length], hot = open || tell && tell.ready(); at.forEach((p, i) => { p[0] += (to[i][0] - p[0]) * Math.min(1, dt * 6); p[1] += (to[i][1] - p[1]) * Math.min(1, dt * 6); });
+    q2('.moves').querySelectorAll('button').forEach(b => b.classList.toggle('hint', !!hot && (open ? b.dataset.m === 'left' || rest.length > 1 : b.dataset.m === (want < 0 ? 'left' : 'right'))));
+    const X = p => 380 + p[0] * 104, Y = p => 150 + p[1] * 40, spot = q => { const on = open ? q < 0 || rest.length > 1 : tell && tell.ready() && want === q; return on ? C(380 + q * 40, 150, 15, 'none', `stroke="#ffd34d" stroke-width="4" opacity="${.5 + .5 * Math.abs(Math.sin(t * 4))}"`) : ''; }, talk = tell && !tell.ready();
+    put2('#sg', R(96, 246, 568, 18, '#5a4636', 5) + R(120, 262, 14, 48, '#463629') + R(628, 262, 14, 48, '#463629') + T(600, 260, 15, 'ㅂ', '#8a705a')
+      + G(196, 318, `<g transform="scale(1.16)">${hero()}</g>`) + G(566, 318 - (talk ? Math.abs(Math.sin(t * 9)) * 1.5 : 0), `<g transform="scale(1.16)">${(Who.min || Who.minho)()}</g>`)
+      + [[-1, '#f4efe6', 226], [1, '#4a7fb0', 536]].map(([q, c, sx]) => [-1, 1].map(v => L(`M${sx} ${226 + v * 5}L${380 + q * 118} ${150 + v * 34}`, c, 12) + C(380 + q * 112, 150 + v * 36, 8, '#f0c4a4')).join('')).join('')
+      + `<path d="M${at.map(p => `${X(p).toFixed(1)} ${Y(p).toFixed(1)}`).join('L')}z" fill="none" stroke="#e9dfc8" stroke-width="4" stroke-linejoin="round"/>` + spot(-1) + spot(1) + pin.map((p, i) => p > 0 ? C(380 + (i ? 1 : -1) * 40, 150, 8 + p * 5, '#f0c4a4') : '').join(''));
+    return end > 1.2;
+  });
+  h.off(); ov.onpointermove = ov.onpointerdown = null; closeOv(); S.f.string = 1;
+}

@@ -1294,6 +1294,20 @@ async function whisperTask(folk, o) {
   });
   removeEventListener('pointerup', up); h.off(); ov.onpointermove = ov.onpointerdown = null; return { caught, leaned };
 }
+
+// Words that come out a little at a time, one pull after another. lines: [name, text]. pull() is false while there's still something to hear.
+function telling(lines, per = 26) {
+  const T = { i: -1, goal: 0, shown: 0, rest: 0, over: false }, len = () => T.i < 0 ? 0 : lines[T.i][1].length;
+  T.ready = () => T.rest <= 0 && T.shown >= T.goal;
+  T.pull = () => {
+    if (!T.ready() || T.over) return false; if (T.i < 0 || T.goal >= len()) { if (T.i + 1 >= lines.length) return T.over = true; T.i++; T.goal = T.shown = 0; }
+    const s = lines[T.i][1]; T.goal = Math.min(s.length, T.goal + per); while (T.goal < s.length && s[T.goal] !== ' ') T.goal++; T.rest = T.goal >= s.length ? .75 : .05; return true;
+  };
+  T.tick = dt => {
+    if (T.shown < T.goal) { T.shown = Math.min(T.goal, T.shown + dt * 42); const [who, s] = lines[T.i], n = Math.ceil(T.shown), a = document.createElement('span'), b = document.createElement('span'), o = document.createElement('span'); a.textContent = `${who ? who + ': ' : ''}“${s.slice(0, n)}${n >= s.length ? '”' : ''}`; b.textContent = s.slice(n); b.style.opacity = 0; o.append(a, b); q2('.cap').replaceChildren(o); } else T.rest -= dt;
+  };
+  return T;
+}
 // ======== act 4: rooms/act4-a-rooms.js ========
 // Act four in rooms that fill the window: the foot of the hill, the gate, and the inside of a house that is always about to be lived in.
 // The furniture was drawn for smaller rooms (../pyongyang-morning-act4/js/house.js). piece() lifts one thing out of there and stands it somewhere else.

@@ -73,3 +73,26 @@ const evening1 = X.evening; X.evening = async () => {
   }
   return evening1();
 };
+
+// ---- by the candle: Grandma winds up a jumper that somebody doesn't need any more ----
+// Bora holds the wool. It comes off one hand and then the other, and Grandma talks as it comes.
+async function woolTask() {
+  const L1 = [['Grandma', 'It’s your grandfather’s jumper. The elbows went. It’s going to be a hat.'], ['Bora', 'The pump was dry, Grandma.'], ['Grandma', 'I know. I carried that kettle down there every morning for two years before you did.'], ['Bora', 'Uncle Pak says it’s going to rain.'], ['Grandma', 'He said that out loud? To you?'], ['Grandma', 'He’s never been careful. It’s what I like about him.'], ['Bora', 'What was Grandfather like?'], ['Grandma', 'He could smell rain. He’d put the kettle out on the sill at night, and in the morning he’d act surprised.'], ['Grandma', 'Every time. Forty years.'], ['Grandma', 'There. That’s all of him. It always looks like more when it’s got arms.']];
+  const total = L1.reduce((a, l) => a + Math.ceil(l[1].length / 28), 0);
+  page2('Hold the wool', R(-1800, -900, 4400, 2400, '#1f1826') + '<defs><radialGradient id="cg"><stop stop-color="#ffcf7a" stop-opacity=".5"/><stop offset="1" stop-color="#ffcf7a" stop-opacity="0"/></radialGradient></defs>' + R(-1800, 262, 4400, 1300, '#2b2130') + '<g id="wl"></g>', 'Hold your hands up. Lean to the side that the wool is coming off.', BTN('left', '◀', 'Lean left') + BTN('right', '▶', 'Lean right'), '0 24 760 306');
+  ov.classList.add('own', 'still', 'dark', 'wool1'); const h = hands(), tell = telling(L1); let side = -1, lean = 0, n = 0, t = 0, end = 0, to = 0, ball = 0; mouse2((x, y) => { to = x < 480 ? -1 : x > 560 ? 1 : 0; });
+  await frames(dt => {
+    h.read(); t += dt; tell.tick(dt); const d = h.x || to; if (h.x) to = 0; lean += (d - lean) * Math.min(1, dt * 9);
+    if (!end && t > 1 && lean * side > .62 && tell.pull()) { n++; side = -side; Snd.note(side > 0 ? 262 : 220, Snd.now(), .09, .03, 'sine'); if (tell.over) { end = .01; Snd.fx('ok'); } }
+    if (end) end += dt; const k = Math.min(1, n / total), warm1 = tell.ready() && !end; ball += (k - ball) * Math.min(1, dt * 4);
+    q2('.moves').querySelectorAll('button').forEach(b => b.classList.toggle('hint', warm1 && b.dataset.m === (side < 0 ? 'left' : 'right')));
+    const bx = 520, hx = q => bx + q * 62 + lean * 16, hy = q => 142 + q * lean * 15, left = Math.max(0, Math.round((1 - k) * 9)), from = [hx(side), hy(side) - 8], B = [262, 236], r = 9 + ball * 23, fl = 1 + Math.sin(t * 11) * .05 + Math.sin(t * 23) * .03;
+    put2('#wl', `<circle cx="394" cy="196" r="${300 * fl}" fill="url(#cg)"/>` + G(208, 306, `<g transform="scale(1.12)">${Who.gran()}</g>`) + G(bx, 312, `<g transform="scale(1.16) rotate(${(lean * 5).toFixed(1)})">${hero()}</g>`) + [-1, 1].map(q => L(`M${bx + q * 29 + lean * 6} 214L${hx(q)} ${hy(q) + 14}`, '#f4efe6', 14) + C(hx(q), hy(q), 9, '#f0c4a4')).join('')
+      + [...Array(left)].map((_, i) => L(`M${hx(-1)} ${hy(-1) - 6 + i * 1.8}Q${bx + lean * 16} ${hy(0) + 26 + i * 6} ${hx(1)} ${hy(1) - 6 + i * 1.8}`, i % 3 ? '#6f8f78' : '#86a68e', 4)).join('')
+      + (end ? '' : L(`M${from[0]} ${from[1]}Q${(from[0] + B[0]) / 2} ${200 + Math.sin(t * 3) * 8} ${B[0]} ${B[1]}`, warm1 ? '#b9d8bf' : '#86a68e', 3.500) + (warm1 ? C(...from, 13, 'none', `stroke="#ffd34d" stroke-width="4" opacity="${.5 + .5 * Math.abs(Math.sin(t * 4))}"`) : ''))
+      + G(B[0], B[1], C(0, 0, r, '#6f8f78') + `<g transform="rotate(${n * 47})">${[-.6, -.2, .2, .6].map(a => L(`M${-r * .85} ${a * r * .6}Q0 ${a * r * 1.6} ${r * .85} ${a * r * .6}`, '#86a68e', 2.500)).join('')}</g>`)
+      + R(340, 262, 108, 10, '#5b4a44', 4) + R(352, 270, 8, 40, '#4b3b38') + R(428, 270, 8, 40, '#4b3b38') + R(385, 222, 18, 40, '#f4ecd8', 3) + G(394, 218, `<g transform="scale(${fl.toFixed(3)})">${P('M0-28q14 18 0 30-14-12 0-30z', '#ffcf5a') + P('M0-14q6 9 0 15-6-6 0-15z', '#fff6d8')}</g>`));
+    return end > 1.5;
+  });
+  h.off(); ov.onpointermove = ov.onpointerdown = null; closeOv(); S.f.wool = 1;
+}
