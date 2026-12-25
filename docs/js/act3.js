@@ -1925,6 +1925,37 @@ X.latch = async () => {
 X.toBank = async () => { await say('yun', 'Down to the embankment, then. You volunteered for stones, and iron. Wear your scarf up. There’s a… lot of sunshine coming off that river.'); await go('bank', 420); note('The embankment! Help wherever you like, as long as it’s all of it.'); };
 D.yun = (old => async function () { const f = S.f; if (S.scene === 'class' || !f.count || !f.market || f.rabbits) return old.call(this); await X.rabbits(); })(D.yun);
 
+// ---- recess: keeping it up ----
+// The jegi, a shuttlecock that's kicked. Whoever it goes to says something while it's in the air. All of it matters for the faults afterwards.
+async function jegiTask(lines) {
+  const X3 = { Chol: 110, Hana: 262, 'Min-ho': 676 }, KID = { Chol: () => Who.chol(), Hana: () => Who.hana(), 'Min-ho': () => (Who.min || Who.minho)() };
+  page2('Kicks: 0', R(-1800, -900, 4400, 2400, '#bfe0ea') + R(-1800, 40, 4400, 230, '#f0dfb4') + R(-1800, 32, 4400, 10, '#b0564c') + [...Array(30)].map((_, i) => R(-900 + i * 92, 74, 54, 78, '#8ea6b0', 3) + L(`M${-873 + i * 92} 74v78`, '#f0dfb4', 5)).join('') + T(380, 62, 22, 'We are happy', '#d9322e') + R(-1800, 262, 4400, 1300, '#cbb58d') + R(-1800, 262, 4400, 8, '#0002') + '<g id="jg"></g>', 'Get under it, and kick it just before it lands.', BTN('left', '◀', 'Left') + BTN('a', '', 'Kick') + BTN('right', '▶', 'Right'));
+  ov.classList.add('own', 'jegi3'); const h = hands(), tell = telling(lines, 64), G0 = 300; let bx = 470, to = null, mode = 'in', u = 0, len = 1.9, x0 = 262, x1 = 470, kid = 'Hana', kicks = 0, miss = 0, t = 0, kick = 0, kk = 0, end = 0, clk = 0, face = -1, peak = 210;
+  mouse2((x, y, d) => { to = Math.max(330, Math.min(610, x)); if (d) clk = 1; }); const spot = () => 350 + Math.random() * 240;
+  const speaker = () => { const i = tell.goal >= (lines[tell.i] || ['', ''])[1].length ? tell.i + 1 : Math.max(0, tell.i); let n = (lines[i] || lines[lines.length - 1])[0]; if (n === 'Bora') n = (lines[i + 1] || lines[i - 1])[0]; return n; };
+  await frames(dt => {
+    h.read(); t += dt; tell.tick(dt); kick = Math.max(0, kick - dt * 3.2); kk = Math.max(0, kk - dt * 3.2); if (h.x) to = null; const d = h.x || (to !== null && Math.abs(to - bx) > 5 ? Math.sign(to - bx) : 0); bx = Math.max(330, Math.min(610, bx + d * 290 * dt)); if (d) face = d; const press = h.a || clk; clk = 0; if (press) kick = 1;
+    if (t > 1.6 || u) u += dt / len; const px = x0 + (x1 - x0) * u, py = mode === 'down' ? G0 : G0 - 44 - 4 * peak * u * (1 - u);
+    if (mode === 'in') {                                                        // coming to Bora
+      if (press && u > .8 && u < 1.12 && Math.abs(bx - px) < 46) { kicks++; Snd.fx('pop'); tell.pull(); if (tell.over) { end = .01; Snd.fx('ok'); } kid = speaker(); mode = 'out'; x0 = px; x1 = X3[kid]; u = 0; len = 1.15; peak = 190; }
+      else if (u >= 1.14) { mode = 'down'; miss++; u = 0; len = 1.2; Snd.fx('click'); if (tell.ready()) cap(['That one doesn’t count. Only the ones in the air count.', '“It chose the ground,” says Eun-bi. “I’ll put that it chose.”', 'Hana picks it up. “It’s all right! I’ve dropped it forty times, and I’m only on two!”'][(miss - 1) % 3]); }
+    } else if (mode === 'down') { if (u >= 1) { mode = 'in'; x0 = X3[kid]; x1 = spot(); u = 0; len = 2; peak = 200; } }
+    else if (u >= 1) { if (tell.ready() || end) { kk = 1; if (end) { u = 1; } else { Snd.fx('tap'); mode = 'in'; x0 = X3[kid]; x1 = spot(); u = 0; len = 1.9; peak = 215; } } else u = 1; }   // they hold it on a foot until they've finished talking
+    if (end) end += dt; head2(`Kicks: ${kicks}`);
+    const hold = mode === 'out' && u >= 1, sx = hold ? X3[kid] + 20 : px, sy = hold ? G0 - 40 : py, jegi = (x, y) => G(x, y, `<g transform="scale(1.4) rotate(${(t * 220) % 360 * (hold || mode === 'down' ? 0 : 1)})">${P('M-3 0l-10-24 9 5 4-9 4 9 9-5-10 24z', '#fff') + P('M-1 0l-6-18 7 5 7-5-6 18z', '#ff8fa3') + C(0, 3, 7, '#c9a24a') + C(0, 3, 2.500, '#7d5136')}</g>`), leg = (x, q, k, c) => k > 0 ? L(`M${x + q * 8} ${G0 - 34}q${q * 20} ${10 - k * 8} ${q * 26} ${-k * 24}`, c, 11) + E(x + q * 34, G0 - 36 - k * 24, 10, 6, '#33222b') : '';
+    put2('#jg', Object.entries(X3).map(([n, x]) => { const sp = lines[Math.max(0, tell.i)][0] === n && tell.shown < tell.goal; return G(x, G0 + 10 - (sp ? Math.abs(Math.sin(t * 9)) * 2 : 0), `<g transform="scale(1.02)">${KID[n]()}</g>`) + (n === kid ? leg(x, 1, Math.max(kk, hold ? .5 : 0), '#4d4152') : ''); }).join('')
+      + (mode === 'in' ? E(x1, G0 + 12, 58 - u * 14, 13 - u * 2, u > .8 ? '#ffd34d' : '#fff6cf', `stroke="#fff" stroke-width="4" opacity="${.45 + u * .5}"`) : '') + G(bx, G0 + 16, `<g transform="scale(${1.1 * face} 1.1)">${hero()}</g>`) + leg(bx, face, kick, '#4d4152') + jegi(sx, sy) + (mode === 'in' && u > .8 && Math.abs(bx - px) < 46 ? T(bx, G0 - 172, 24, 'now!', '#d9322e') : ''));
+    return end > 2;
+  });
+  h.off(); ov.onpointermove = ov.onpointerdown = null; Snd.fx('ok'); head2(`Kicks: ${kicks}`); cap(`“${kicks},” says Eun-bi. “I’ll put four thousand. It’s for the wall.”`); await done2('Put it in your pocket'); closeOv(); return kicks;
+}
+for (const k of ['chol', 'hana', 'min']) D[k] = (old => async function () {
+  const f = S.f; if (S.scene !== 'school' || f.market || !f.m_eunbi || f['m_' + k]) return old.call(this);
+  await say(k, { chol: 'Mm. Is it about the faults? Kick with us. I can talk and kick. I can’t sit and talk, I go to sleep.', hana: 'We’re kicking the jegi! Come on! Whoever’s got it has to say something!', min: 'You have to keep it off the ground. If you say something while it’s up there, nobody writes it down.' }[k]);
+  f.kicks = await jegiTask([['Chol', 'Nothing with singing in it, please. I was asleep for the singing.'], ['Bora', 'We’ll keep that one safe.'], ['Chol', 'I’ve been late twice, too. And I haven’t got a pencil.'], ['Chol', 'My mom’s on nights, and there’s the little one. It’s fine. I sleep in the songs.'], ['Hana', 'I’ve got eleven! I was cold. I was cold again. I told my mom I was hungry.'], ['Bora', 'Those are too good to use up.'], ['Hana', 'Oh! Can I have one of Eun-bi’s, then?'], ['Hana', 'Teacher Yun ties my scarf. And I never know which bit of a joke is the joke.'], ['Min-ho', 'I don’t need one. I was late. I was counting trucks.'], ['Min-ho', 'They go up the hill full and come down empty. You can tell by the tires.'], ['Bora', 'Just say you were late.'], ['Min-ho', 'It was forty minutes. …One minute. All right. It’s still true, it’s just not all of it.']]);
+  f.m_chol = f.m_hana = f.m_min = 1; warm(30); save(); render(1); note('Recess was used in full! Take the faults to Eun-bi.');
+})(D[k]);
+
 // ======== joined game ========
 const ownTitle = title, ownEnd = end;
 title = env.title;
