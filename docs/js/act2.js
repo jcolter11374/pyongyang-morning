@@ -512,7 +512,7 @@ const cap = t => { const c = ov.querySelector('.cap'); if (c) c.textContent = t;
 const btn = t => `<button>${t}</button>`;
 const card = async (h, pic, c, b) => { openOv(`<h2>${h}</h2><div class="pic">${pic}</div><p class="cap">${c}</p>${btn(b)}`); peelable(ov); await press(ov.querySelector('button')); Snd.fx('pop'); };
 const choose = (opts) => new Promise(r => { const d = ov.querySelector('.row'); d.innerHTML = opts.map(o => btn(o)).join(''); d.querySelectorAll('button').forEach((b, i) => b.onclick = () => { d.innerHTML = ''; Snd.fx('pop'); r(i); }); });
-const svgAt = (svg, e) => { const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(svg.getScreenCTM().inverse()); return [p.x, p.y]; };
+const svgAt = (svg, e) => { const r = svg.getBoundingClientRect(), v = svg.viewBox.baseVal, k = Math.min(r.width / v.width, r.height / v.height); return [(e.clientX - r.left - (r.width - v.width * k) / 2) / k + v.x, (e.clientY - r.top - (r.height - v.height * k) / 2) / k + v.y]; };
 
 // ---- the photograph album: cover the gap ----
 // Each photo has a white hole where somebody was. need = points that have to be covered.

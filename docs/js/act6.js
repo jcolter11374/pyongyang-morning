@@ -453,7 +453,7 @@ const press = b => new Promise(r => b.addEventListener('click', r, { once: true 
 const cap = t => { const c = ov.querySelector('.cap'); if (c) c.textContent = t; };
 const live = my => my === run && !ov.hidden;
 // where a pointer is, in the drawing's own units
-const at = (svg, e) => { const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(svg.getScreenCTM().inverse()); return [p.x, p.y]; };
+const at = (svg, e) => { const r = svg.getBoundingClientRect(), v = svg.viewBox.baseVal, k = Math.min(r.width / v.width, r.height / v.height); return [(e.clientX - r.left - (r.width - v.width * k) / 2) / k + v.x, (e.clientY - r.top - (r.height - v.height * k) / 2) / k + v.y]; };
 
 // hold a button for ms; onLetGo(fraction) if released early
 function hold(btn, ms, onLetGo) {

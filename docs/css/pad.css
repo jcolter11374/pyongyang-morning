@@ -8,10 +8,17 @@ kbd{display:inline-block;min-width:26px;padding:2px 7px;border-radius:13px;backg
 #hint kbd{background:#fff8f4;color:#a3211e}
 #ring{width:0;height:0}#ring::before{content:"";position:absolute;left:-23px;top:-23px;width:46px;height:46px;border-radius:50%;border:4px solid #d9322e;box-shadow:0 0 0 3px #fff,inset 0 0 0 3px #fff8;box-sizing:border-box}
 #ring.on::before{background:#ffffff66}#ring.draw::before,#ring.tap::before{width:26px;height:26px;left:-13px;top:-13px}#ring.point::before{display:none}
-.pf{outline:4px solid #1f6f6b!important;outline-offset:3px!important}.pad .hs.near{outline:4px solid #fff;outline-offset:5px;border-radius:10px}.pad .stk.near{outline:3px dashed #fff}.near>.a{filter:brightness(1.08)}
-.fd.held{outline-color:#d9322e!important;outline-style:dashed!important}
+.pf,.pad :focus-visible{outline:none!important}
+/* The chosen button turns yellow, gets a dark edge of its own shape, and stands up a little. */
+button.pf,[role=button].pf:not(svg *){background:#ffd34d!important;color:#3a2430!important;box-shadow:inset 0 0 0 3px #3a2430,0 6px 0 #3a2430!important;translate:0 -2px;opacity:1!important}
+button.pf *{color:inherit}button.pf:active{translate:0 2px;box-shadow:inset 0 0 0 3px #3a2430,0 2px 0 #3a2430!important}
+input[type=range].pf{background:#ffd34d!important;border-radius:19px;box-shadow:0 0 0 5px #ffd34d,0 0 0 8px #3a2430}
+/* Things drawn in a picture get an edge around their own outline. */
+svg .pf,svg.pf{filter:drop-shadow(2.5px 0 0 #ffd34d) drop-shadow(-2.5px 0 0 #ffd34d) drop-shadow(0 2.5px 0 #ffd34d) drop-shadow(0 -2.5px 0 #ffd34d) drop-shadow(1.5px 0 0 #3a2430) drop-shadow(-1.5px 0 0 #3a2430) drop-shadow(0 1.5px 0 #3a2430) drop-shadow(0 -1.5px 0 #3a2430)}
+svg .pf.held{filter:drop-shadow(2.5px 0 0 #d9322e) drop-shadow(-2.5px 0 0 #d9322e) drop-shadow(0 6px 0 #0004) brightness(1.08)}
+.pad .hs.near,.pad .stk.near{outline:none;filter:drop-shadow(2.5px 0 0 #fff) drop-shadow(-2.5px 0 0 #fff) drop-shadow(0 2.5px 0 #fff) drop-shadow(0 -2.5px 0 #fff)}
 #bora.stroll .bob{animation:bob .17s infinite alternate ease-in-out}#bora.left .bob{scale:-1 1}
-body.dark #near,body.dark #hint{background:#241d30;color:#e9dfe6;box-shadow:none;font-family:"Gowun Batang",serif}body.dark #near kbd,body.dark #hint kbd{background:#3b3049;color:#e9dfe6}body.dark .pf{outline-color:#ffcf7a!important}body.dark .hs.near{outline:2px solid #e9dfe688}
+body.dark #near,body.dark #hint{background:#241d30;color:#e9dfe6;box-shadow:none;font-family:"Gowun Batang",serif}body.dark #near kbd,body.dark #hint kbd{background:#3b3049;color:#e9dfe6}body.dark button.pf{background:#ffcf7a!important;color:#17131f!important;box-shadow:inset 0 0 0 3px #17131f,0 0 0 2px #ffcf7a!important}body.dark svg .pf{filter:drop-shadow(2px 0 0 #ffcf7a) drop-shadow(-2px 0 0 #ffcf7a) drop-shadow(0 2px 0 #ffcf7a) drop-shadow(0 -2px 0 #ffcf7a)}body.dark.dark .hs.near{filter:drop-shadow(1.5px 0 0 #e9dfe6) drop-shadow(-1.5px 0 0 #e9dfe6) drop-shadow(0 1.5px 0 #e9dfe6) drop-shadow(0 -1.5px 0 #e9dfe6)}
 #ctl{position:fixed;inset:0;z-index:40;overflow:auto;display:grid;place-items:center;padding:10px;background:#3a2430cc;color:#3a2430;font:17px/1.35 "Gowun Dodum",system-ui,sans-serif}#ctl[hidden]{display:none}
 #ctl>div{background:#fff8f4;border-radius:18px;padding:14px 22px;width:min(100%,600px);box-sizing:border-box}#ctl h2{font:400 24px Jua,sans-serif;color:#d9322e;margin:0 0 6px}
 #ctl dl{display:grid;grid-template-columns:auto 1fr;gap:4px 18px;margin:0}#ctl dt{font-family:Jua,sans-serif}#ctl dd{margin:0}#ctl p{margin:10px 0;font-size:15px;color:#1f6f6b;min-height:2.7em;overflow-wrap:anywhere}
@@ -49,6 +56,8 @@ html.hh,html.hh body{overflow:hidden}
 .hh .talk p{grid-column:2;font-size:17px;line-height:1.35}.hh .talk .late{font-size:15px}
 .hh .talk .ch{grid-column:3;grid-row:1/span 3;gap:7px!important}.hh .talk .ch button{min-height:40px;font-size:16px;line-height:1.2;padding:6px 14px}
 .hh .talk>.timer{grid-column:3}
+/* while somebody talks, the scene moves up so that the box doesn't cover them */
+.hh #stage{overflow:hidden}.hh #scroll{transform:translateY(calc(-1px*var(--up,0)));transition:transform .3s}.dk #scroll{transform:none}
 /* tasks: the picture on the left, the words and buttons on the right */
 .hh #ov{padding:8px 12px;gap:6px}
 .hh #ov .cap{min-height:0;font-size:16px;line-height:1.35}.hh #ov h2{font-size:20px}.hh #ov button{min-height:38px}
@@ -61,7 +70,7 @@ html.hh,html.hh body{overflow:hidden}
 .hh #ov:has(>.pic) .pads{display:grid;grid-auto-flow:column;grid-auto-columns:1fr}.hh #ov:has(>.pic) .pads button{min-width:0;padding:6px 2px}
 .hh #ov input[type=range]{height:34px}.hh #ov:has(>.pic) .row input[type=range],.hh #ov:has(>.pic) label>input[type=range]{flex:1;min-width:0;max-width:none}.hh #ov .sliders{gap:0;display:grid}.hh #ov #mk .seat svg{width:min(100%,58px);height:auto;max-height:none}
 @media(max-height:380px){.hh #ov .grid{gap:5px;padding:7px}.hh #ov .grid button{padding:4px 2px;gap:2px;font-size:12px}.hh #ov .grid u{width:18px;height:26px}.hh #ov .tok{width:46px;height:46px}.hh #ov .levers button{font-size:13px;line-height:1.15;padding:4px 6px}}.hh #ov .card{min-height:32px;padding:4px 9px;font-size:14px}
-.hh #ov .two:not(.pic):not(.row) svg{max-height:calc(100dvh - 200px)}.hh #ov .two figure{line-height:1.2}
+.hh #ov .two:not(.pic):not(.row) svg{max-height:calc(100dvh/var(--tz,1) - 170px)}.hh #ov .two figure{line-height:1.2}
 /* the seating plan keeps its rules beside it */
 .hh #panel:has(.rules){display:block;right:8px;top:8px;bottom:8px;width:35%;overflow:auto;padding:8px 14px;font-size:15px;line-height:1.35}.hh .rules ol{margin:4px 0}.hh #panel .rules li{padding:2px 0!important}
 .hh #game:has(.rules) #ov:has(.plan){right:calc(35% + 14px);justify-content:safe center;gap:5px;padding:4px 8px}.hh .plan{gap:4px}.hh .plan>div{gap:4px 6px}.hh .plan span{font-size:13px;line-height:1.1}
@@ -73,4 +82,28 @@ html.hh,html.hh body{overflow:hidden}
 .hh #cover button{min-height:40px;font-size:18px;padding:7px 18px}.hh #cover #list{margin-top:9px}.hh #cover #small{display:inline-block}.hh #cover #acts{grid-template-columns:repeat(3,minmax(0,1fr))}.hh #cover .page:has(#acts:not([hidden]))>div{max-width:none}
 .hh #cover #acts [data-n]{font-size:16px}.hh #cover #acts [data-again]{min-height:36px}
 .hh #end{padding:14px 18px 30px}
+/* ======== a short, wide window: the scene on the left at full height, the words beside it ======== */
+.dk #game main,.dk body.dark #game main{inset:0}.dk #left{width:calc(100% - var(--col));justify-self:start}
+.dk #scroll{height:auto;width:min(100%,166.67dvh);max-height:100%;position:absolute;inset:0;margin:auto}
+.dk #hud{position:fixed;z-index:3;right:0;top:0;width:calc(var(--col)/var(--z));zoom:var(--z);height:36px;box-sizing:border-box;padding:0 8px;gap:0 10px;justify-content:space-between}
+.dk #hud h1:not(.take),.dk #hud #jr,.dk #hud .warm i{display:none!important}.dk #hud .warm,.dk #hud .wx{font-size:14px}.dk #hud .warm{margin-right:auto}
+.dk #hud #snd{font-size:0;padding:0 9px}.dk #hud #snd::before{content:"♪";font-size:18px}.dk #hud #snd[aria-pressed=false]{opacity:.55;text-decoration:line-through}
+.dk #game:has(#ov[hidden]) #panel:not(.take){display:block;position:fixed;zoom:var(--z);inset:36px 0 0 auto;width:calc(var(--col)/var(--z));max-height:none;box-sizing:border-box;border-radius:0;box-shadow:none!important;overflow:auto;padding:8px 12px}
+.dk body.dark #game:has(#ov[hidden]) #panel:not(.take){top:0}
+.dk.jr #game #panel{box-shadow:inset 0 0 0 4px #ffd34d!important}
+.dk #game:has(#ov[hidden]) .talk{display:flex;flex-direction:column;align-items:stretch;gap:6px;min-height:100%;box-sizing:border-box}
+.dk #game:has(#ov[hidden]) .talk .top{display:flex;align-items:center;gap:10px;width:auto}.dk #game:has(#ov[hidden]) .talk .face{width:46px;height:46px;border-radius:13px;flex:none}
+.dk #game:has(#ov[hidden]) .talk .who{text-align:left;font-size:16px}.dk #game:has(#ov[hidden]) .talk .who small{display:inline;margin-left:7px}
+.dk .talk p{font-size:17px;line-height:1.32;margin:0}.dk #game:has(#ov[hidden]) .talk .ch{margin-top:auto;display:grid;gap:6px!important}
+.dk .talk .ch button{min-height:32px;font-size:15px;padding:5px 12px}
+.xs #game:has(#ov[hidden]) .talk .face{width:30px;height:30px;border-radius:9px}.xs .talk .ch button{min-height:30px;padding:3px 10px}.xs #game:has(#ov[hidden]) #panel{padding:5px 10px 7px}
+.dk #hint{left:calc((100% - var(--col))/2)}.dk #hint.side{left:8px}
+.dk #game:has(#ov:not([hidden])) #hud:not(:has(.take)){display:none}.dk #game[data-act="5"] #hud .warm,.dk #game[data-act="5"] #hud .wx{font-size:12px;gap:3px}.dk #game[data-act="5"] #hud{gap:6px;padding:0 5px}
+.hh #ov #mk .seat{height:auto}.hh #ov:has(>.pic) .row.two{grid-template-columns:1fr 1fr;width:100%}
+.dk #ov:has(>.pic){padding-left:calc(100% - clamp(230px,38%,360px))}.dk #ov>.pic{width:calc(100% - clamp(230px,38%,360px) - 24px)}
+.dk #panel:has(.rules){font-size:13.5px;line-height:1.22;padding:6px 12px}.dk #panel:has(.rules) ol{padding-left:18px}.dk #panel:has(.rules) h2{margin:0;font-size:18px}.xs #panel:has(.rules){zoom:var(--tz)}
+.xs #near{zoom:.8}.xs #hint{font-size:11px;line-height:18px;padding:1px 7px;bottom:3px;word-spacing:-1px}.xs #hint kbd{font-size:11px;line-height:16px;min-width:18px;padding:0 4px}.dk #note{max-width:94%;width:max-content}.xs #note{font-size:12px;padding:4px 10px;top:4px}
+.hh #ov{zoom:var(--tz)}.dk #ov{position:fixed;inset:0;z-index:3}
+.xs #cover .page:not(.act) p{display:none}.dk .talk .ch:has(button:only-child) button{text-align:center}
+.xs #cover .page,.xs #ctl>div,.xs #end{zoom:.7}.xs #cover svg.bg{zoom:1}
 @media(prefers-reduced-motion:reduce){#bora.stroll .bob{animation:none!important}}

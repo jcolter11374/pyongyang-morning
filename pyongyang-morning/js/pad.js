@@ -8,7 +8,14 @@
   const run = () => Game.running(), clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 
   // ---- small screens lying on their side get their own layout (css/pad.css) ----
-  const fit = () => root.classList.toggle('hh', innerHeight <= 580 && innerWidth > innerHeight * 1.15);
+  // Wider and shorter still (a browser with its bars showing, or a small frame): the scene takes the whole height
+  // on the left, and the words get a column of their own beside it (html.dk).
+  const fit = () => {
+    const w = innerWidth, h = innerHeight, small = h <= 580 && w > h * 1.15, dock = small && (w / h >= 2 || h < 300), css = root.style;
+    root.classList.toggle('hh', small); root.classList.toggle('dk', dock); root.classList.toggle('xs', dock && h < 260);
+    css.setProperty('--col', Math.round(Math.max(w - h * 5 / 3, Math.min(290, w * .46))) + 'px');
+    css.setProperty('--z', dock ? Math.max(.74, Math.min(1, h / 300)).toFixed(3) : 1); css.setProperty('--tz', small ? Math.max(.6, Math.min(1, h / 320)).toFixed(3) : 1);
+  };
   addEventListener('resize', fit); fit();
 
   // ---- what is on the screen besides the game ----
@@ -60,7 +67,7 @@
     for (const e of w.all) {
       if (e === cur) continue; const r = e.getBoundingClientRect(), [ex, ey] = mid(r);
       const along = dx ? (ex - x) * dx : (ey - y) * dy, side = dx ? Math.max(0, Math.max(r.top - a.bottom, a.top - r.bottom)) + Math.abs(ey - y) * .3 : Math.max(0, Math.max(r.left - a.right, a.left - r.right)) + Math.abs(ex - x) * .3;
-      if (along < 5 || dx && side > along * 2.2) continue; const d = along + side * 2; if (d < least) { least = d; best = e; }
+      if (along < 5 || dx && side > along * 2.2) continue; const d = along + side * 2 + (dx && Math.abs(ey - y) > (a.height + r.height) * .35 ? 160 : 0); if (d < least) { least = d; best = e; }
     }
     if (best) { light(best); best.scrollIntoView({ block: 'nearest', inline: 'nearest' }); }
     else if (dy && cur.matches('input[type=range]') && w.all[w.all.indexOf(cur) + dy]) light(w.all[w.all.indexOf(cur) + dy]); // sliders side by side: left and right are taken
@@ -154,7 +161,7 @@
 
   // ---- the header on a small screen: the next joy, and the journal ----
   const journal = on => { root.classList.toggle('jr', on); light(null); boxWas = null; };
-  let noteText = '', noteAt = 0, talkText = '', talkAt = 0;
+  let noteText = '', noteAt = 0, talkText = '', talkAt = 0, upWas = 0;
   function fadeNote(now) { if (now && performance.now() - noteAt > 1400) noteAt = -1e9; }
   function tidy(w) {
     const g = run(); if (!g) return; const n = g.root.querySelector('#note'), j = g.root.querySelector('#jr'), li = g.root.querySelector('#panel .idle li:not(.ok)');
@@ -162,8 +169,10 @@
     n.classList.toggle('old', performance.now() - noteAt > 3500 + noteText.length * 55 && !n.classList.contains('take'));
     // Words said just before a task would cover the lower half of its picture, so they leave once they have been read.
     const said = g.root.querySelector('#panel .talk'), words = said ? said.textContent : '', ov = g.root.querySelector('#ov');
-    if (words !== talkText || ov.hidden) { talkText = words; talkAt = performance.now(); }
+    if (words !== talkText || ov.hidden) { if (words !== talkText) g.root.querySelector('#panel').scrollTop = 0; talkText = words; talkAt = performance.now(); }
     g.root.querySelector('#panel').classList.toggle('past', !!said && !said.querySelector('button') && performance.now() - talkAt > 1800 + words.length * 45);
+    const pn = g.root.querySelector('#panel'), up = said && ov.hidden && !pn.classList.contains('take') && root.classList.contains('hh') && !root.classList.contains('dk') ? pn.offsetHeight + 4 : 0;
+    if (up !== upWas) { upWas = up; root.style.setProperty('--up', up); }
     const t = li ? li.textContent : 'Your bag'; if (g.root.querySelector('#panel .idle') && j.textContent !== t) j.textContent = t;
     j.hidden = !(w.at === 'walk' || w.journal); if (root.classList.contains('jr') && !w.journal) journal(false);
   }
@@ -200,7 +209,7 @@
     else if (w.at === 'task' && w.box.querySelector('.pads,#lt')) t = keys ? 'Use the arrow keys' : 'Use the stick or the D-pad';
     else if (cur && cur.matches('.fd')) t = grab ? `Left and right to move it, ${A} to put it down` : `${A} to pick it up`;
     else if (cur && cur.matches('input[type=range]')) t = 'Left and right to slide it';
-    else if (w.at === 'list' && cur && cur.getBoundingClientRect().top > innerHeight - 20) t = `${A} or down to read on`;
+    else if ((w.at === 'list' || w.at === 'talk') && cur && cur.getBoundingClientRect().top > innerHeight - 20) t = `${A} or down to read on`;
     else if (w.journal) t = keys ? '<kbd>J</kbd> close' : `<kbd>Y</kbd> close`;
     if (t !== words) { words = t; hint.innerHTML = t; } hint.hidden = !t || !on; hint.className = w.journal || w.at === 'task' ? 'side' : '';
   }
@@ -266,7 +275,7 @@
     if (slid && (dir && 'lr'.includes(dir) ? (rested = 0) : (rested += dt) > .45 || dir || aNew)) letGo();
     settle(w); const c = cur;
     // On a page longer than the screen, read down to the buttons before they can be pressed.
-    if (w.at === 'list' && c && c.getBoundingClientRect().top > innerHeight - 20 && (aNew || D && D[1])) { scroller(w).scrollBy({ top: aNew ? innerHeight * .65 : D[1] * 110, behavior: 'smooth' }); return tell(w); }
+    if ((w.at === 'list' || w.at === 'talk') && c && c.getBoundingClientRect().top > innerHeight - 20 && (aNew || D && D[1])) { scroller(w).scrollBy({ top: aNew ? innerHeight * .65 : D[1] * 110, behavior: 'smooth' }); return tell(w); }
     if (c && c.matches('input[type=range]') && dir && 'lr'.includes(dir)) { if (fresh) slide(c, dir === 'r' ? 1 : -1, dt, 1); else if (rep < .13) slide(c, dir === 'r' ? 1 : -1, dt * Math.max(.35, Math.min(1, Math.abs(sx)))); }
     else if (c && c.matches('.fd') && grab && dir && 'lr'.includes(dir)) { c._d = (c._d || 0) + dt * 24; while (c._d > 1) { c._d--; key('keydown', want || (dir === 'r' ? 'ArrowRight' : 'ArrowLeft'), c); } }
     else if (D && !own && !held) { if (grab) { grab = null; c && c.classList.remove('held'); } move(w, ...D); }
