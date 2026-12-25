@@ -48,7 +48,7 @@ Object.assign(D, {
     await weighTask(34.1, '34.1 kilograms, including the box and the scarf.', 'Step down');
     await say('yun', 'Thirty-four point one. They’ve put three for the gift, so you’ll be thirty-one point one when you come out. I’ll write it in now, to save us both the time.');
     const a = await ask('yun', 'You’re looking at the windows. Did you want to ask something?', ['Is the Marshal at home?', 'Is it a very plain house?', 'Does he ever wave?'], 'Everybody asks. It’s all right to ask, so long as it’s that.');
-    await say('yun', ['He’s always at home. That’s what makes it a home. He’s just not in.', 'Very. It’s got fifty-one plain rooms.', 'I expect so. I face outwards, so I’d not have seen.'][a], 'Housekeeper Jang will know. She’s in there all day.');
+    await say('yun', ['He’s always at home. That’s what makes it a home. He’s just not in.', 'Very. It’s got fifty-one plain rooms.', 'I expect so. I face outwards, so I’d not have seen.'][a], 'Housekeeper Jang will know. She’s in there all day.', ...f.hook === undefined ? [] : [f.hook ? 'If you see any rabbits, you haven’t. Four went in under the fence this morning. I couldn’t weigh them. They wouldn’t stay on.' : 'We get our new hats tomorrow. Rabbit. They’ve told me which one’s mine already. It’s the gray.']);
     f.gatein = 1; warm(20); Snd.fx('creak'); render(1); note('The gate has opened! It is not often asked to.');
   },
   async jang() {

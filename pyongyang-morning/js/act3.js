@@ -1278,7 +1278,7 @@ const wideLobby = S => {
   if (f.hunt === 1) s += HS('nabi', 'Nabi the cat', G(1350, 562, `<g transform="scale(1.25)">${Who.nabi()}</g>`));
   // the stairs go up. The fourth step has gone.
   s += HS('up', 'Up to the third floor', [...Array(13)].map((_, i) => { const x = 1560 + i * 48, y = 472 - i * 36; return R(x, y, 900, 1000, i % 2 ? '#9a8d82' : '#aca094') + R(x, y, 48, 8, i === 3 && !wet ? '#fffdf5' : '#c9bcae') + (i === 3 ? P(`M${x + 2} ${y - 1}l7 17 7-6 6 15 8-11 6 7 9-22z`, '#3f3640') : ''); }).join('') + L('M1552 470V356L2060-24', '#7d5136', 13) + L('M1552 356L2060-24', '#a06c48', 5) + [0, 1, 2, 3, 4].map(i => L(`M${1590 + i * 82} ${330 - i * 61}v108`, '#7d5136', 7)).join('') + C(1552, 350, 14, '#a06c48') + (wet ? '' : G(1790, 452, R(-96, -36, 192, 70, '#fffaf0', 4, 'transform="rotate(-2)"') + `<g transform="rotate(-2)">${T(0, -12, 17, 'Fourth step damaged', '#3a2430') + T(0, 11, 17, 'by the US imperialists', '#d9322e')}</g>`)));
-  s += stk('go', 1404, 160, -7, .85);
+  s += stk('go', 1404, 232, -7, .85);
   if (wet) s += R(-60, -500, LW + 120, 1600, '#5a6d86', 0, 'opacity=".12" pointer-events="none"');
   return s;
 };
