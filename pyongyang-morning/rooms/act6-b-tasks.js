@@ -72,6 +72,8 @@ const crowd6 = (n, tears) => [...Array(n)].map((_, i) => { const x = -330 + i * 
 // beats: [what the screen does, for how long, what it says]. school: the director holds up a sign instead.
 async function weepRun(o) {
   const h = open6('weep6', o.head, back6b(o.school ? '#8a7f88' : '#26243f', o.school ? '#7a6f78' : '#4c4a5c', 210) + '<g id="wp"></g>', o.cap, BTN('a', '', 'Hold to well up')); let w = 0, i = 0, t = 0, T5 = 0, early = 0, late = 0, good = 0, due = 0, dry = 0, fell = 0; const falls = []; let words = '';
+  const big = () => { const v = q2('.scene svg'), m = v && v.getScreenCTM(); return m ? lim6((350 - 12 + m.e / m.a) / 500, .6, 1) : 1; }; // the whole screen has to be in the window: nobody crops him
+
   const say5 = s => { if (words !== s) { words = s; if (s) cap(s); } };
   await frames(dt => {
     h.read(); t += dt; T5 += dt; const [st, len, line, late5] = o.beats[i]; if (t < dt * 1.5 && line) say5(line); const weep = st === 'weep', full = w >= 1;
@@ -81,7 +83,7 @@ async function weepRun(o) {
     for (const f of falls) { f.v += 260 * dt; f.y += f.v * dt; } while (falls.length && falls[0].y > 190) falls.shift();
     if (weep && t > 2 && dry > 1.4) { dry = -1.6; late++; say5(['Everybody else has started! The camera is coming along the row.', 'More! There are people here who brought their own.'][late % 2]); }
     head2(weep ? 'Weep!' : st === 'after' ? 'Stop' : w > .55 ? 'Hold it there…' : o.head);
-    put2('#wp', (o.school ? G(170, 262, `<g transform="scale(1.12)">${Who.dir()}</g>`) + G(170, -6 + (weep ? 0 : 6), R(-104, -26, 208, 62, weep ? '#d9322e' : '#fffaf0', 6, 'stroke="#3a2430" stroke-width="4"') + T(0, 15, 30, weep ? 'WEEP' : st === 'after' ? 'ENOUGH' : st === 'stop' ? 'glasses off' : 'he’s reading', weep ? '#fff' : '#3a2430')) : R(-150, -40, 500, 262, '#17151f', 8) + `<svg x="-140" y="-30" width="480" height="242" viewBox="-60 34 320 161" preserveAspectRatio="xMidYMid slice">${R(-60, 0, 320, 260, '#ffe39a') + [...Array(14)].map((_, k) => `<path d="M100 118l-16-280h32z" fill="#fff6cf" opacity=".75" transform="rotate(${k * 360 / 14} 100 118)"/>`).join('') + un6(st, t)}</svg>`)
+    put2('#wp', (o.school ? G(170, 262, `<g transform="scale(1.12)">${Who.dir()}</g>`) + G(170, -6 + (weep ? 0 : 6), R(-104, -26, 208, 62, weep ? '#d9322e' : '#fffaf0', 6, 'stroke="#3a2430" stroke-width="4"') + T(0, 15, 30, weep ? 'WEEP' : st === 'after' ? 'ENOUGH' : st === 'stop' ? 'glasses off' : 'he’s reading', weep ? '#fff' : '#3a2430')) : `<g transform="translate(350 222) scale(${big()}) translate(-350 -222)">` + R(-150, -40, 500, 262, '#17151f', 8) + `<svg x="-140" y="-30" width="480" height="242" viewBox="-60 34 320 161" preserveAspectRatio="xMidYMid slice">${R(-60, 0, 320, 260, '#ffe39a') + [...Array(14)].map((_, k) => `<path d="M100 118l-16-280h32z" fill="#fff6cf" opacity=".75" transform="rotate(${k * 360 / 14} 100 118)"/>`).join('') + un6(st, t)}</svg></g>`)
       + (o.school ? '' : G(100, 262, crowd6(9, weep && t > .5))) + G(560, 116, `<g transform="scale(.94)">${eye6(w, falls, 0)}</g>`) + G(560, 246, R(-92, -9, 184, 18, '#fff', 9, 'opacity=".8"') + R(20, -9, 66, 18, '#ffd34d', 9, 'opacity=".8"') + R(-92, -9, Math.max(1, 184 * Math.min(1, w)), 18, w > .6 ? '#4fb0dd' : '#8fd0f0', 9)));
     if (t >= len) { if (o.school && weep && !fell && !h.again) { h.again = 1; t = 0; say5('Hold it until it falls. Think of something enormous, and grateful.'); return false; } i++; t = 0; }
     return i >= o.beats.length;
