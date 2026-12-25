@@ -1,0 +1,76 @@
+/* Walking, the gamepad, and the layout for a small screen lying on its side (html.hh). Loaded after the acts' own styles. */
+#near,#ring,#hint{position:fixed;left:0;top:0;z-index:30;pointer-events:none}#near[hidden],#ring[hidden],#hint[hidden]{display:none}
+#near{display:flex;align-items:center;gap:8px;max-width:min(340px,70vw);padding:5px 12px 5px 6px;border-radius:14px;background:#fff8f4;color:#3a2430;font:400 17px/1.2 Jua,"Gowun Dodum",sans-serif;box-shadow:0 3px 0 #e98d8b}
+#near i{font-style:normal;font-size:12px;color:#1f6f6b;letter-spacing:-2px;white-space:nowrap}
+kbd{display:inline-block;min-width:26px;padding:2px 7px;border-radius:13px;background:#d9322e;color:#fff;font:400 15px/22px Jua,sans-serif;text-align:center}
+#hint{left:50%;top:auto;bottom:6px;transform:translateX(-50%);white-space:nowrap;padding:5px 14px;border-radius:16px;background:#3a2430e8;color:#fff;font:400 15px/26px Jua,"Gowun Dodum",sans-serif}
+#hint.side{left:8px;transform:none}
+#hint kbd{background:#fff8f4;color:#a3211e}
+#ring{width:0;height:0}#ring::before{content:"";position:absolute;left:-23px;top:-23px;width:46px;height:46px;border-radius:50%;border:4px solid #d9322e;box-shadow:0 0 0 3px #fff,inset 0 0 0 3px #fff8;box-sizing:border-box}
+#ring.on::before{background:#ffffff66}#ring.draw::before,#ring.tap::before{width:26px;height:26px;left:-13px;top:-13px}#ring.point::before{display:none}
+.pf{outline:4px solid #1f6f6b!important;outline-offset:3px!important}.pad .hs.near{outline:4px solid #fff;outline-offset:5px;border-radius:10px}.pad .stk.near{outline:3px dashed #fff}.near>.a{filter:brightness(1.08)}
+.fd.held{outline-color:#d9322e!important;outline-style:dashed!important}
+#bora.stroll .bob{animation:bob .17s infinite alternate ease-in-out}#bora.left .bob{scale:-1 1}
+body.dark #near,body.dark #hint{background:#241d30;color:#e9dfe6;box-shadow:none;font-family:"Gowun Batang",serif}body.dark #near kbd,body.dark #hint kbd{background:#3b3049;color:#e9dfe6}body.dark .pf{outline-color:#ffcf7a!important}body.dark .hs.near{outline:2px solid #e9dfe688}
+#ctl{position:fixed;inset:0;z-index:40;overflow:auto;display:grid;place-items:center;padding:10px;background:#3a2430cc;color:#3a2430;font:17px/1.35 "Gowun Dodum",system-ui,sans-serif}#ctl[hidden]{display:none}
+#ctl>div{background:#fff8f4;border-radius:18px;padding:14px 22px;width:min(100%,600px);box-sizing:border-box}#ctl h2{font:400 24px Jua,sans-serif;color:#d9322e;margin:0 0 6px}
+#ctl dl{display:grid;grid-template-columns:auto 1fr;gap:4px 18px;margin:0}#ctl dt{font-family:Jua,sans-serif}#ctl dd{margin:0}#ctl p{margin:10px 0;font-size:15px;color:#1f6f6b;min-height:2.7em;overflow-wrap:anywhere}
+#ctl .row{display:flex;gap:12px}#ctl button{font:400 17px Jua,sans-serif;min-height:42px;padding:6px 18px;border:0;border-radius:12px;background:#d9322e;color:#fff;cursor:pointer}
+#jr,#fs{display:none}
+#cover .tip{font-size:15px;margin:14px auto 0}#cover #small{display:none}
+
+/* ======== a small screen lying on its side ======== */
+html.hh,html.hh body{overflow:hidden}
+.hh #hud{height:38px;padding:0 10px;gap:0 14px;flex-wrap:nowrap;overflow:hidden;position:relative;white-space:nowrap}
+.hh #hud h1{width:auto;font-size:17px;line-height:38px;margin:0 auto 0 0;flex:0 1 auto;overflow:hidden;text-overflow:ellipsis}
+.hh #hud>:not(h1):not(#jr){flex:none}
+@media(max-width:900px){.hh #hud:has(#jr:not([hidden])) h1:not(.take){display:none}.hh #hud #jr{margin-right:auto;order:-1}}
+.hh #hud .warm,.hh #hud .wx{font-size:15px;gap:6px}.hh #hud .warm i{width:44px;height:12px;margin-right:42px}.hh #hud .warm u{max-width:86px}
+.hh #hud #snd,.hh #hud #jr,.hh #hud #fs{position:static;display:block;min-height:30px;font-size:14px;line-height:1;padding:0 10px;border-radius:9px}
+.hh #hud #jr{background:#ffd34d;color:#3a2430;max-width:40vw;overflow:hidden;text-overflow:ellipsis}.hh #hud [hidden]{display:none!important}
+.hh #game main{position:fixed;inset:38px 0 0;display:block;padding:0;margin:0;max-width:none}
+.hh body.dark #game main{inset:0}
+.hh #left{position:absolute;inset:0;width:100%}
+.hh #stage{position:absolute;inset:0;border:0;border-radius:0;box-shadow:none!important;background:none;min-height:0!important}
+.hh #scroll{height:100%;aspect-ratio:5/3;max-width:100%;margin:auto;overflow:hidden}.hh #scroll svg{width:100%;height:100%;min-width:0}
+.hh #note{position:absolute;left:50%;top:8px;margin:0;translate:-50% 0;width:max-content;max-width:min(86vw,720px);min-height:0;padding:7px 16px;font-size:16px;line-height:1.3;transition:opacity .5s;z-index:3}
+.hh #note.old{opacity:0;pointer-events:none}.hh body.dark #note{background:#17131fcc}
+/* the journal: joys, neighbors and bag */
+.hh #panel{display:none;position:absolute;z-index:4;min-height:0;border-radius:16px;box-shadow:0 0 0 3px #e98d8b!important}
+.hh.jr #panel,.hh #panel.take{display:block;right:8px;top:8px;bottom:8px;width:min(400px,60vw);overflow:auto;padding:12px 16px}
+.hh #panel h2{font-size:21px}.hh #panel h2 small{display:inline;margin-left:8px}.hh #panel h3{margin:10px 0 4px;font-size:16px}.hh #panel li{padding-block:2px}.hh #panel .idle{display:block}
+/* talk: a box along the bottom, face, words and answers side by side */
+.hh #panel:has(.talk){display:block;left:8px;right:8px;bottom:8px;top:auto;width:auto;max-height:calc(100% - 16px);overflow:auto;padding:10px 12px}
+.hh #panel.past:has(.talk){display:none}
+.hh .talk{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,40%);gap:4px 14px;align-items:center}
+.hh .talk:has(.ch button:only-child){grid-template-columns:auto minmax(0,1fr) auto}
+.hh .talk .top{grid-row:1/span 3;display:grid;gap:4px;justify-items:center;width:92px;align-self:start}.hh .talk .face{width:70px;height:70px;border-radius:18px}
+.hh .talk .who{font-size:15px;text-align:center;line-height:1.1}.hh .talk .who small{font-size:12px}
+.hh .talk p{grid-column:2;font-size:17px;line-height:1.35}.hh .talk .late{font-size:15px}
+.hh .talk .ch{grid-column:3;grid-row:1/span 3;gap:7px!important}.hh .talk .ch button{min-height:40px;font-size:16px;line-height:1.2;padding:6px 14px}
+.hh .talk>.timer{grid-column:3}
+/* tasks: the picture on the left, the words and buttons on the right */
+.hh #ov{padding:8px 12px;gap:6px}
+.hh #ov .cap{min-height:0;font-size:16px;line-height:1.35}.hh #ov h2{font-size:20px}.hh #ov button{min-height:38px}
+.hh #ov button{text-align:center}
+.hh #ov:has(>.pic){justify-content:safe center;padding-left:calc(100% - clamp(212px,34%,320px))}
+.hh #ov>.pic{position:absolute;left:12px;top:8px;bottom:8px;width:calc(100% - clamp(212px,34%,320px) - 24px);height:auto;max-height:none!important;min-height:0}
+.hh #ov>.pic>svg:only-child{position:absolute;inset:0;width:100%;height:100%}
+.hh #ov:has(>.pic)>:not(.pic){flex:none;max-width:100%}.hh #ov:has(>.pic)>button,.hh #ov:has(>.pic)>.row,.hh #ov:has(>.pic)>input{width:100%}
+.hh #ov:has(>.pic) h2:empty{display:none}.hh #ov:has(>.pic) .row{gap:7px}.hh #ov:has(>.pic) .row>button:not(.sm):not(.stkb){flex:1 1 auto}
+.hh #ov:has(>.pic) .pads{display:grid;grid-auto-flow:column;grid-auto-columns:1fr}.hh #ov:has(>.pic) .pads button{min-width:0;padding:6px 2px}
+.hh #ov input[type=range]{height:34px}.hh #ov:has(>.pic) .row input[type=range],.hh #ov:has(>.pic) label>input[type=range]{flex:1;min-width:0;max-width:none}.hh #ov .sliders{gap:0;display:grid}.hh #ov #mk .seat svg{width:min(100%,58px);height:auto;max-height:none}
+@media(max-height:380px){.hh #ov .grid{gap:5px;padding:7px}.hh #ov .grid button{padding:4px 2px;gap:2px;font-size:12px}.hh #ov .grid u{width:18px;height:26px}.hh #ov .tok{width:46px;height:46px}.hh #ov .levers button{font-size:13px;line-height:1.15;padding:4px 6px}}.hh #ov .card{min-height:32px;padding:4px 9px;font-size:14px}
+.hh #ov .two:not(.pic):not(.row) svg{max-height:calc(100dvh - 200px)}.hh #ov .two figure{line-height:1.2}
+/* the seating plan keeps its rules beside it */
+.hh #panel:has(.rules){display:block;right:8px;top:8px;bottom:8px;width:35%;overflow:auto;padding:8px 14px;font-size:15px;line-height:1.35}.hh .rules ol{margin:4px 0}.hh #panel .rules li{padding:2px 0!important}
+.hh #game:has(.rules) #ov:has(.plan){right:calc(35% + 14px);justify-content:safe center;gap:5px;padding:4px 8px}.hh .plan{gap:4px}.hh .plan>div{gap:4px 6px}.hh .plan span{font-size:13px;line-height:1.1}
+.hh #ov .seat{height:clamp(46px,15dvh,72px);min-height:0}.hh .pool{min-height:0;gap:4px}.hh #ov .tok{width:52px;height:52px;padding:1px 3px;min-height:0}.hh #ov .tok b{font-size:11px}
+.hh #ov .hold{min-width:0}
+.hh #ov:has(>.pic) .row:has(>input[type=range]~input){flex-direction:column;align-items:stretch}.hh #ov:has(>.pic) .row:has(>input[type=range]~input)>*{flex:none}
+/* the title screen */
+.hh #cover .page{padding:12px 16px}.hh #cover .page.act{align-content:center}.hh #cover h1{font-size:clamp(34px,13vh,64px)}.hh #cover .ko{font-size:17px;margin:3px 0}.hh #cover p{font-size:16px;margin:3px auto 9px}
+.hh #cover button{min-height:40px;font-size:18px;padding:7px 18px}.hh #cover #list{margin-top:9px}.hh #cover #small{display:inline-block}.hh #cover #acts{grid-template-columns:repeat(3,minmax(0,1fr))}.hh #cover .page:has(#acts:not([hidden]))>div{max-width:none}
+.hh #cover #acts [data-n]{font-size:16px}.hh #cover #acts [data-again]{min-height:36px}
+.hh #end{padding:14px 18px 30px}
+@media(prefers-reduced-motion:reduce){#bora.stroll .bob{animation:none!important}}

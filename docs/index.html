@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Pyongyang Morning</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Gowun+Batang&family=Gowun+Dodum&family=Jua&display=swap">
+<link rel="stylesheet" href="css/act1.css" data-act="1" media="not all">
+<link rel="stylesheet" href="css/act2.css" data-act="2" media="not all">
+<link rel="stylesheet" href="css/act3.css" data-act="3" media="not all">
+<link rel="stylesheet" href="css/act4.css" data-act="4" media="not all">
+<link rel="stylesheet" href="css/act5.css" data-act="5" media="not all">
+<link rel="stylesheet" href="css/act6.css" data-act="6" media="not all">
+<link rel="stylesheet" href="css/shell.css">
+<link rel="stylesheet" href="css/pad.css">
+</head>
+<body>
+<div id="cover"></div>
+<template id="skeleton">
+<header id="hud">
+  <h1 id="ttl">Pyongyang Morning</h1>
+  <div class="warm" id="hw"><span><span id="wlab">Warmth</span> <b id="wnum">100%</b></span><i><u id="wbar"></u></i></div>
+  <div class="wx" id="hx">Weather <b>Sunny</b></div>
+  <div class="wx smile">Smile <b id="smno">No. 2</b></div>
+  <button id="jr" hidden>Today's joys</button>
+  <button id="fs" data-fs aria-label="Full screen" title="Full screen">⛶</button>
+  <button id="snd" aria-pressed="true">Music on</button>
+</header>
+<main>
+  <section id="left">
+    <div id="stage"><div id="scroll"></div><div id="ov" hidden></div><div id="fade" hidden></div></div>
+    <p id="note" aria-live="polite"></p>
+  </section>
+  <aside id="panel" aria-live="polite"></aside>
+</main>
+<div id="full"></div>
+</template>
+<script src="js/shell.js"></script>
+<script src="js/pad.js"></script>
+<script src="js/music.js"></script>
+<script src="js/act1.js"></script>
+<script src="js/act2.js"></script>
+<script src="js/act3.js"></script>
+<script src="js/act4.js"></script>
+<script src="js/act5.js"></script>
+<script src="js/act6.js"></script>
+</body>
+</html>
