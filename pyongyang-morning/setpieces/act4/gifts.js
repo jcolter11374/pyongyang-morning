@@ -8,7 +8,7 @@
 // communists), a grandfather clock (British American Tobacco), a very large teddy bear (East German youth), and a basketball
 // signed by Michael Jordan (Madeleine Albright, 2000).
 SetPieces.gifts = async kit => {
-  if (typeof Stage2D === 'undefined') await new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'setpieces/act3/stage2d.js'; s.onload = ok; s.onerror = no; document.head.append(s); });
+  if (typeof Stage2D === 'undefined') await new Promise((ok, no) => { const s = document.createElement('script'); const v = document.documentElement.dataset.v; s.src = 'setpieces/act3/stage2d.js' + (v ? '?v=' + v : ''); s.onload = ok; s.onerror = no; document.head.append(s); });
   const { clamp, lerp, ease, times, G } = Stage2D, { R, P, L, C, E } = Kit, out = { shine: 0, cups: 6, croc: 0 }, PI = Math.PI, RW = 1100, NR = 4, END = RW * NR, Y0 = 486, Y1 = 602;
   const g = await Stage2D.open(kit, { who: ['jang'] }), { x } = g, i = g.in, from = g.bag.from || 1;
 
@@ -65,7 +65,10 @@ SetPieces.gifts = async kit => {
   };
   const wipe = (a, b) => { dq.beginPath(); dq.ellipse(a * DK, (b - 452) * DK, 40 * DK, 24 * DK, 0, 0, 7); dq.fill(); for (const p of [-28, 0, 28]) { const k = Math.floor((a + p) / 50) * 3 + clamp(Math.floor((b - Y0) / 39), 0, 2); cells.add(k); } };
   const lights = real => { const r = clamp(Math.floor((step === 3 ? cart.x : bora.x) / RW), 0, NR - 1); if (r !== room) { room = r; g.fx('knock'); g.note(120, .02, .2, .06); } lit.forEach((k, n) => { lit[n] = clamp(k + (n === room && !black ? real * 3.2 : -real * 1.6), 0, 1); }); };
-  const cam = (tx, real) => { g.cam.h = g.zoom(414, 486, 1400); const half = g.W * g.cam.h / g.H / 2, v = g.view(); g.follow(END <= half * 2 ? END / 2 : clamp(tx, half, END - half), (g.talking ? Math.min(624, bora.y + 26) : 624) - v.free / 2, real, 4.5); };
+  // The heading steps aside while a portrait is under it.
+  const title = kit.ov.querySelector('.call'), LEADERS = [264, 396, 3 * RW + 170];
+  const makeWay = () => { const r = title.firstElementChild.getBoundingClientRect(), v = g.view(), o = g.cv.getBoundingClientRect(); title.classList.toggle('aside', LEADERS.some(a => (a - 56) * v.s + v.ox + o.left < r.right + 6 && (a + 56) * v.s + v.ox + o.left > r.left - 6 && 200 * v.s + v.oy + o.top < r.bottom)); };
+  const cam = (tx, real) => { g.cam.h = g.zoom(414, 486, 1400); const half = g.W * g.cam.h / g.H / 2, v = g.view(); g.follow(END <= half * 2 ? END / 2 : clamp(tx, half, END - half), (g.talking ? Math.min(624, bora.y + 26) : 624) - v.free / 2, real, 4.5); makeWay(); };
 
   g.sim = (dt, real) => {
     if (step !== 3) push(dt); lights(real); jang.x += (jang.tx - jang.x) * (1 - Math.exp(-real * 1.8)); jang.walk = Math.min(1, Math.abs(jang.tx - jang.x) / 60); if (g.part) g.part(dt, real);

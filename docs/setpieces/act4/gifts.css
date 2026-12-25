@@ -1,1 +1,2 @@
 @import url('../act3/stage2d.css');
+.call{transition:opacity .25s}#ov.s2-on .call.aside{opacity:0}

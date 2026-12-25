@@ -4,7 +4,7 @@
 // escalator with songs, 18 degrees all year, steel doors, chandeliers, newspapers behind glass, the mural "Song of a Bumper Crop",
 // two portraits in every car, doors that shut hard. And the Juche Tower stands across the river, where the metro does not go.
 SetPieces.metro = async kit => {
-  if (typeof Stage2D === 'undefined') await new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'setpieces/act3/stage2d.js'; s.onload = ok; s.onerror = no; document.head.append(s); });
+  if (typeof Stage2D === 'undefined') await new Promise((ok, no) => { const s = document.createElement('script'); const v = document.documentElement.dataset.v; s.src = 'setpieces/act3/stage2d.js' + (v ? '?v=' + v : ''); s.onload = ok; s.onerror = no; document.head.append(s); });
   const { KIDS, GROWN, child, clamp, lerp, ease, times, G } = Stage2D, { R, P, L, C, E } = Kit, N = 8, rnd = (a, b) => a + Math.random() * (b - a), out = { ninth: 0, noted: 0, swept: 0, falls: 0 };
   const g = await Stage2D.open(kit, { who: ['yun'] }), { x } = g, i = g.in;
   // the hats, for the corner of the screen: grey until the child has been found

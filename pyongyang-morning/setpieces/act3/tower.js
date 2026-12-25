@@ -5,7 +5,7 @@
 // turned seventy on April 15, 1982, with the leap days left out (there were seventeen); an elevator; the bronze figures with a
 // hammer, a sickle and a writing brush, 30 m; a torch that stays lit when the city does not. The Washington Monument is 169 m.
 SetPieces.tower = async kit => {
-  if (typeof Stage2D === 'undefined') await new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'setpieces/act3/stage2d.js'; s.onload = ok; s.onerror = no; document.head.append(s); });
+  if (typeof Stage2D === 'undefined') await new Promise((ok, no) => { const s = document.createElement('script'); const v = document.documentElement.dataset.v; s.src = 'setpieces/act3/stage2d.js' + (v ? '?v=' + v : ''); s.onload = ok; s.onerror = no; document.head.append(s); });
   const { KIDS, clamp, lerp, ease, times, G } = Stage2D, { R, P, L, C, E } = Kit, out = { polished: 0, nest: 0, loose: 0 };
   const g = await Stage2D.open(kit, { who: ['yun', 'min'] }), { x } = g, i = g.in, dan = g.bag.ninth, PI = Math.PI;
   const ROW = 60, TOP = -70 * ROW, half = y => lerp(430, 262, clamp(y / TOP, 0, 1)), yearY = y => -(y - 1912 + .5) * ROW, yearAt = y => clamp(Math.floor(1912 - y / ROW), 1912, 1981), metres = y => clamp(Math.round(-y / (70 * ROW) * 150), 0, 170);
