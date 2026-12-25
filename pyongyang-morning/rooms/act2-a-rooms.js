@@ -28,14 +28,14 @@ const waits = () => S.p === 9;
 const crowdAt = { gran: 480, oh: 640, mrs: 742, seat: 1010, ri: 1180, jin: 1300, min: 1420 };
 const chairArt = (x, y, k) => seat2(x, y, k);
 function seat2(x, y, k = 1) { return `<g transform="translate(${x} ${y}) scale(${k})">` + E(0, 0, 48, 8, '#0002') + L('M-32-58L-38 0M32-58L38 0M-26-60v52M26-60v52', '#8a5a24', 7) + R(-40, -72, 80, 16, '#c02624', 7) + R(-38, -150, 76, 74, '#dba83c', 12) + R(-29, -141, 58, 58, '#c02624', 8) + P('M0-112l-26-14v28zM0-112l26-14v28z', '#ffd34d') + C(0, -112, 7, '#f2b53a') + '</g>'; }
-addRoom('yard', { w: YW, far: 2010, enter: { lobby: 203, ave: 1960 }, who: { gran: 420, oh: 560, mrs: 664, jin: 1530, min: 1650, get ri() { return S.p === 8 ? 1800 : 1400; } }, stand: { home: 203, pump: 676, banner: 860, tree: 1500, poster: 1790, sights: 1660, hill: 1940, gate: 1960, nabi: 1310, get ri() { return S.p < 4 ? 1310 : S.p === 8 ? 1890 : 1320; }, get min() { return S.p >= 12 ? 760 : 1730; }, gran: 500, oh: 500, mrs: 742, seat: 890, jin: 1465, relics: 420, case1: 700 },
-  marks: { home: [203, 172], gate: [2010, 312], get ri() { return [S.p < 4 ? 1400 : S.p === 8 ? 1800 : 1180, 290]; }, get min() { return S.p >= 12 ? [900, 330] : [1420, 330]; }, gran: [480, 340], oh: [640, 320], mrs: [742, 320], jin: [1300, 250], seat: [1010, 380], relics: [560, 300] },
+addRoom('yard', { w: YW, far: 2010, enter: { lobby: 203, ave: 1960 }, who: { gran: 420, oh: 560, mrs: 664, jin: 1530, min: 1650, get ri() { return S.p === 8 ? 1640 : 1400; } }, stand: { home: 203, pump: 676, banner: 860, tree: 1500, poster: 1790, sights: 1660, hill: 1940, gate: 1960, nabi: 1310, get ri() { return S.p < 4 ? 1310 : S.p === 8 ? 1730 : 1320; }, get min() { return S.p >= 12 ? 760 : 1730; }, gran: 500, oh: 500, mrs: 742, seat: 890, jin: 1465, relics: 420, case1: 700 },
+  marks: { home: [203, 172], gate: [2010, 312], get ri() { return [S.p < 4 ? 1400 : S.p === 8 ? 1640 : 1180, 290]; }, get min() { return S.p >= 12 ? [900, 330] : [1420, 330]; }, gran: [480, 340], oh: [640, 320], mrs: [742, 320], jin: [1300, 250], seat: [1010, 380], relics: [560, 300] },
   draw: S => {
     const p = S.p, f = S.f, n = S.night; let s = wideYard({ ...S, day: 1, f: { pumped: 1 }, later: () => {
       let q = f.leaves ? [[430, 604, 20], [838, 604, -30], [1246, 604, 60], [1654, 604, 10]].map(a => `<g transform="translate(${a[0]} ${a[1]}) rotate(${a[2]}) scale(1.4)">${P('M-13 0q13-14 26 0-13 14-26 0z', '#d98a3a') + L('M-13 0h26', '#a5602a', 1.5)}</g>`).join('') : '';
       if (p >= 9 && p < 12) q += P('M380 566h1360l70 34H310z', '#c02624') + P('M390 571h1340l12 6H378z', '#dba83c');
       q += n ? '' : HS('nabi', 'Nabi the cat', G(p === 9 ? 860 : 1310, p === 9 ? 590 : 574, `<g transform="scale(1.1)">${Who.nabi()}</g>`));
-      if (p < 4 && p >= 2 || p === 8) q += HS('ri', 'Leader Ri', man(p === 8 ? 1800 : 1400, 582, 'ri', 1.12, 1));
+      if (p < 4 && p >= 2 || p === 8) q += HS('ri', 'Leader Ri', man(p === 8 ? 1640 : 1400, 582, 'ri', 1.12, 1));
       if (p >= 9 && p < 12) q += HS('gran', 'Grandma Sun-hee', man(420, 582, 'gran', 1)) + HS('oh', 'Mr. Oh', man(560, 576, 'oh', 1.1)) + HS('mrs', 'Mrs. Oh', man(664, 580, 'mrs', 1.1)) + HS('seat', 'The chair', seat2(812, 586, 1.05)) + HS('ri', 'Leader Ri', man(1400, 578, 'ri', 1.12, 1)) + HS('jin', 'Comrade Jin', man(1530, 580, 'jin', 1.08)) + HS('min', 'Min-ho', man(1650, 586, 'min', 1.1));
       if (p === 13 && n) q += HS('min', 'Min-ho, beside the flowerbed', man(900, 584, 'min', 1.12));
       return q;

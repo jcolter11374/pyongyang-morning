@@ -16,7 +16,9 @@ joys = () => {
   if (f.leave) return [j(f.weighed, 'Leave with nothing'), ['Look forward to next time']];
   if (f.hushed) return [['Enjoy the quiet room', 1], j(f.kite, 'Leave the kite where it is'), ['Say goodbye to Housekeeper Jang']];
   if (f.served) return [['Serve dinner', 1], j(f.lamps, 'Light the house by eight')];
-  return [j(f.rice, 'Choose his rice'), j(f.sorted, 'Find a home for the deliveries'), j(f.bath, 'Draw the bath'), ...(f.sorted ? [j(f.carp, 'Retire yesterday’s buns')] : []), j(f.wing, 'Give the quilt to the gift wing'), j(parts().length === 4, `Make it look as if he sleeps here${f.doo && parts().length < 4 ? ` (${parts().length} of 4)` : ''}`), ['Serve dinner']];
+  // what the room she's in needs comes first, because the first thing left is what the corner of the screen says
+  const L = [j(f.rice, 'Choose his rice'), j(f.sorted, 'Find a home for the deliveries'), j(f.bath, 'Draw the bath'), ...(f.sorted ? [j(f.carp, 'Retire yesterday’s buns')] : []), j(f.wing, 'Give the quilt to the gift wing'), j(parts().length === 4, `Make it look as if he sleeps here${f.doo && parts().length < 4 ? ` (${parts().length} of 4)` : ''}`), ['Serve dinner']], here = { room: /sleeps here/, bath: /bath|buns/, pantry: /rice|deliveries/, wing: /quilt/ }[S.scene];
+  return here ? L.filter(l => here.test(l[0])).concat(L.filter(l => !here.test(l[0]))) : L;
 };
 goal = (old => () => {
   const f = S.f, s = S.scene; if (!f.gift || f.leave || f.hushed || S.dark || !['hall', 'pantry'].includes(s)) return old();

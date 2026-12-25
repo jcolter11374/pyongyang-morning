@@ -23,5 +23,7 @@ export default [
   ['js/game.js', "style=\"transform:translate(${S.bx}px,${r.y}px)\" pointer-events=\"none\"><g class=\"bob\">${S.scene === 'back' ? sadBora() : Who.bora()}", "style=\"transform:translate(${boraX()}px,${boraY()}px)\" pointer-events=\"none\">${gotArt()}<g class=\"bob\">${S.scene === 'back' ? hero().replace(face(-112, 26), face(-112, 26, 1)) : hero()}"],
   ['js/game.js', `goal().map(k => mark(...r.m[k]))`, `goal().filter(k => r.m[k]).map(k => mark(...r.m[k]))`],
   ['js/game.js', "const b = $('#bora'); S.bx = spot(id) ?? S.bx;", "const b = $('#bora'), from = S.bx, at = Game.standAt(id); if (at) S.bx = at;"],
-  ['js/game.js', "b.style.transform = `translate(${S.bx}px,${Rooms[S.scene].y}px)`; b.classList.add('walk'); follow(); } await wait(480); if (my !== run) return;", "b.style.transform = `translate(${boraX()}px,${boraY()}px)`; b.classList.add('walk'); follow(); await stroll(b, from); } if (my !== run) return; render(1);"]
+  ['js/game.js', "b.style.transform = `translate(${S.bx}px,${Rooms[S.scene].y}px)`; b.classList.add('walk'); follow(); } await wait(480); if (my !== run) return;", "b.style.transform = `translate(${boraX()}px,${boraY()}px)`; b.classList.add('walk'); follow(); await stroll(b, from); } if (my !== run) return; render(1);"],
+  // the questions in the quiet room are asked while mending the quilt (rooms/act4-d-more.js)
+  ['js/game.js', /const left = QUIET\.slice\(\); let n = 0, last = 0;[\s\S]*?(await say\('cook', 'Here\. Eat that[\s\S]*?Have the rest\.'\);)\s*\}\s*\}/, "const sewn = []; $('#panel').innerHTML = ''; const sit = await sewTask(sewn, 2); if (!sit) { $1 S.f.soup = 0; $('#panel').innerHTML = ''; await sewTask(sewn, 9); }"],
 ];

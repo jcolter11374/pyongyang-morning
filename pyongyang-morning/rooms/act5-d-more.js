@@ -31,3 +31,27 @@ async function aerialTask() {
   });
   h.off(); ov.onpointermove = ov.onpointerdown = null; await done2('Sit down with everybody'); closeOv(); return { south: south > 3 ? 1 : 0 };
 }
+
+// ---- nine o'clock: the loudspeaker plays the accordion, and can't hear anything over itself ----
+// Leader Ri can only talk while it's loud. Hold to let her, and let go when the tune goes quiet.
+async function accordionTask(lines) {
+  page2('Nine o’clock', R(-1800, -900, 4400, 2400, '#5f8f8a') + [...Array(60)].map((_, k) => T(-800 + (k % 30) * 66, 20 + (k / 30 | 0) * 74 + k % 2 * 30, 15, '☆', '#78a7a1')).join('') + R(-1800, 168, 4400, 72, '#b58583') + R(-1800, 162, 4400, 8, '#e9d3c4') + R(-1800, 236, 4400, 1200, '#9a6e35') + R(-1800, 236, 4400, 8, '#0002') + '<g id="ac"></g>', 'Hold to let Leader Ri talk, while the accordion is loud. Let go before it goes quiet, or it’ll hear her.', BTN('a', '', 'Hold: let her talk'));
+  const mus5 = v => { if (Snd.ctx) Snd.mus.gain.setTargetAtTime(v, Snd.ctx.currentTime, .2); }; mus5(0);
+  ov.classList.add('own', 'accordion'); const h = hands(), TUNE = [0, 4, 7, 12, 7, 4, 2, 5, 9, 14, 9, 5, -1, 2, 7, 11, 7, 2, 0, 4, 7, 4, 0, -5]; let i = 0, n = 0, t = 0, beat = 0, b = 0, loud = 1, mt = 6, vol = 1, shy = 0, pause = 0, heard = 0, end = 0, talk = 0, md = 0;
+  mouse2((x, y, dn) => { if (dn) md = 1; }); const up = () => md = 0; addEventListener('pointerup', up); const c = q2('.cap'), show = (s, k) => { const o2 = document.createElement('span'), a = document.createElement('span'), z = document.createElement('span'); a.textContent = s.slice(0, k); z.textContent = s.slice(k); z.style.opacity = 0; o2.append(a, z); c.replaceChildren(o2); };
+  await frames(dt => {
+    h.read(); t += dt; mt -= dt; shy -= dt; if (mt < 0) { loud = 1 - loud; mt = loud ? 5 + Math.random() * 3 : 1.9 + Math.random(); }
+    const fading = loud && mt < 1.1; vol += ((loud ? fading ? .45 : 1 : .06) - vol) * Math.min(1, dt * 7);
+    if ((beat -= dt) < 0) { beat = .21; const f = 220 * 2 ** (TUNE[b++ % TUNE.length] / 12); Snd.note(f * 2, Snd.now(), .2, .055 * vol, 'sawtooth'); if (b % 3 === 1) Snd.note(f, Snd.now(), .5, .05 * vol, 'square'); }
+    const on = (h.hold || md) && shy < 0 && !end; talk = on;
+    if (on && !loud && mt < 1.9) { heard++; shy = 1.6; n = 0; S.hes++; Snd.fx('click'); cap(['“What a lovely accordion!” says Grandma, straight at it. Leader Ri has stopped with her mouth open.', '“And so many notes!” says Grandma. “Somebody must have counted them.”', 'Grandma coughs until it starts up again. She can keep that up for hours.'][(heard - 1) % 3]); }
+    else if (on) { const [w, L] = lines[i]; if (n < L.length) { n += dt * 26; show(L, Math.ceil(n)); pause = 1; } else if ((pause -= dt) < 0) { n = 0; if (++i >= lines.length) { i = lines.length - 1; end = .01; Snd.fx('ok'); } } }
+    if (end) end += dt; head2(end ? 'Twenty to ten' : !loud ? 'It’s gone quiet' : fading ? 'It’s nearly the end of the verse' : 'The accordion is loud');
+    const who = lines[i][0], w = [...Array(7)].map((_, k) => { const r = 40 + ((t * 70 + k * 40) % 280), a = -.5 + k * .22; return G(256 + Math.cos(a + .5) * r * 1.4, 84 + Math.sin(a) * r * .55, T(0, 0, 34, k % 2 ? '♪' : '♫', '#fff3cd'), '') .replace('<g ', `<g opacity="${(vol * Math.max(0, 1 - r / 320)).toFixed(2)}" `); }).join('');
+    put2('#ac', G(206, 74, `<g transform="scale(${1 + vol * .07 * Math.sin(t * 15)})">${R(-52, -46, 104, 92, '#7d5136', 8) + C(0, 0, 34, '#c9a06a') + [8, 17, 26].map(r => C(0, 0, r, 'none', 'stroke="#7d5136" stroke-width="3"')).join('')}</g>`) + w + (vol < .3 ? G(288, 66, T(0, 0, 40, '?', '#ffd34d')) : '')
+      + R(136, 142, 140, 12, '#0004', 6) + R(136, 142, 140 * vol, 12, vol > .7 ? '#4fb286' : vol > .3 ? '#ffd34d' : '#d9322e', 6)
+      + G(650, 304, `<g transform="scale(.95)">${Who.gran()}</g>`) + G(336, 312, `<g transform="scale(1.02)">${hero()}</g>`) + G(486, 314 - (talk && who === 'ri' ? Math.abs(Math.sin(t * 9)) * 2 : 0), `<g transform="scale(1)${talk && who === 'ri' ? ' rotate(-2)' : ''}">${Who.ri(1)}</g>`) + G(412, 326, R(-74, -30, 148, 10, '#7d5136', 4) + R(-60, -22, 8, 24, '#6b4a34') + R(52, -22, 8, 24, '#6b4a34') + P('M-14-30q-4-16 14-16t14 16z', '#fff8f4') + C(34, -36, 9, '#fff8f4')));
+    return end > 1.4;
+  });
+  removeEventListener('pointerup', up); h.off(); ov.onpointermove = ov.onpointerdown = null; mus5(.5); closeOv(); return heard;
+}

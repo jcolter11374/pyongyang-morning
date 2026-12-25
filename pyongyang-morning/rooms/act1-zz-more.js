@@ -35,7 +35,7 @@ X.leaf = async () => {
   const r = await leafletTask(); S.f.leaf = 1; S.f.read = r.read; warm(40); render(1);
   await ask('ri', 'Thirteen. And what do they say?', ['I don’t know!', 'Lies!', 'I couldn’t tell you!'], 'It isn’t a trick. It’s the next box.');
   await say('ri', 'Good. That’s just what I thought, when I read them.', 'And that cake is poisoned. I’ll have to deal with it myself.'); Snd.fx('peel'); await wait(900);
-  await say('ri', '…It’s got something soft in the middle.', 'I’ve broken a piece off for you. So that you’ll know it again.'); warm(10); S.next = ''; note('The sky is clean! Your hands are fine.'); render(); save();
+  await say('ri', '…It’s got something soft in the middle.', 'I’ve broken a piece off for you. So that you’ll know it again.'); warm(10); S.next = ''; S.f.ri1 = 0; note('The sky is clean! Your hands are fine.'); render(); save();
 };
 const leave1 = D.leave; D.leave = async function () { await leave1(); if (S.day === 1 && S.f.ration && !S.f.leaf) await X.leaf(); };
 
@@ -67,7 +67,7 @@ async function hourTask() {
 }
 const evening1 = X.evening; X.evening = async () => {
   if (S.day === 1 && !S.f.hour) {
-    await say('gran', 'That’s her gone. Now, listen.', 'It comes on at seven, so that it’ll be warm by eight. Your grandfather could get a week’s living into that hour. Quick, find the lead.'); Snd.fx('lights'); render(1);
+    S.f.ri1 = 0; Snd.fx('creak'); render(1); await wait(700); await say('gran', 'That’s her gone. Now, listen.', 'It comes on at seven, so that it’ll be warm by eight. Your grandfather could get a week’s living into that hour. Quick, find the lead.'); Snd.fx('lights'); render(1);
     const r = await hourTask(); S.f.hour = 1 + r.n; warm(30 + r.n * 10); save();
     await say('gran', r.n === 5 ? 'Look at that. We’re rich until Tuesday.' : r.n > 2 ? 'That’ll do us. Your grandfather once ironed a sock by mistake, he was hurrying so much.' : 'Never mind. We had it on, and we were in the same room as it.', 'Coat. We’ve got to go down and be grateful for it.');
   }

@@ -1262,6 +1262,37 @@ const BTN = (m, i, t) => `<button data-m="${m}">${i ? `<i>${i}</i>` : ''}${t}</b
 // where the mouse is, in the units of the picture
 const mouse2 = f => { const sv = q2('.scene svg'); ov.onpointermove = ov.onpointerdown = e => { if (e.target.closest('.moves')) return; const m = sv.getScreenCTM(); f((e.clientX - m.e) / m.a, (e.clientY - m.f) / m.d, e.type === 'pointerdown'); }; };
 
+// Talking as a thing to do: a row of people with something to say, and somebody walking behind them who looks up from time to time.
+// Hold to listen, let go while she looks. folk: { k, art, x, y, s, lines, cover }, one of them may be { lean } instead of lines.
+// o: { cls, head, start, back, watcher, by, wx, caught, done }. Returns { caught, leaned }.
+async function whisperTask(folk, o) {
+  const watch = o.by || 'Leader Ri', head = typeof o.head === 'function' ? o.head : () => o.head;
+  page2(head(0), o.back + '<g id="wb"></g><g id="wf"></g>', o.start, BTN('left', '◀', 'Left') + BTN('a', '', 'Hold: listen') + BTN('right', '▶', 'Right')); ov.classList.add('own', 'whisper');
+  const h = hands(), st = folk.map(() => ({ i: 0, n: 0, wait: 0, done: 0 })), need = folk.filter(f => f.lines).length, REACH = 175, A = 40, B = 720;
+  let sel = o.first || 0, bx = folk[sel].x + 56, t = 0, rx = o.wx || 640, rd = -1, mode = 0, mt = 3.4, caught = 0, leaned = 0, shy = 0, said = 0, end = 0, tap = 0, down = 0, walk = 0;
+  mouse2((mx, my, dn) => { if (dn) { let b = 0; folk.forEach((f, i) => { if (Math.abs(f.x - mx) < Math.abs(folk[b].x - mx)) b = i; }); if (b === sel) down = 1; else tap = b + 1; } }); const up = () => down = 0; addEventListener('pointerup', up);
+  const c = q2('.cap'), show = (s, n) => { const a = document.createElement('span'), b = document.createElement('span'); a.textContent = s.slice(0, n); b.textContent = s.slice(n); b.style.opacity = 0; const o2 = document.createElement('span'); o2.append(a, b); c.replaceChildren(o2); };
+  await frames(dt => {
+    h.read(); t += dt; mt -= dt; shy -= dt; if (mt <= 0) { mode = (mode + 1) % 3; mt = mode === 0 ? 2.6 + Math.random() * 2.4 : mode === 1 ? .85 : 1.6; if (mode === 1) Snd.fx('step'); if (mode === 0 && Math.random() < .4) rd = -rd; }
+    if (mode === 0) { rx += rd * 74 * dt; walk += dt; if (rx < A) rd = 1; if (rx > B) rd = -1; }
+    if (h.dir === 'left' || h.dir === 'right' || tap) { const was = sel; sel = tap ? tap - 1 : Math.max(0, Math.min(folk.length - 1, sel + (h.dir === 'left' ? -1 : 1))); tap = 0; if (sel !== was) Snd.fx('click'); }
+    const f = folk[sel], s = st[sel], to = f.x + (f.x > 640 ? -58 : 58), near = Math.abs(bx - to) < 14; bx += Math.max(-420 * dt, Math.min(420 * dt, to - bx));
+    const on = (h.hold || down) && near && shy < 0 && !end, seen = mode === 2 && Math.abs(rx - f.x) < REACH;
+    if (on && f.lean && !s.done) { s.n += dt; if (seen) { s.done = 1; leaned = 2; shy = 1.2; cap(f.caught); Snd.fx('creak'); said = t; } else if (s.n > 2.2) { s.done = 1; leaned = 1; cap(f.lean); Snd.fx('creak'); said = t; } }
+    else if (on && !s.done) {
+      if (seen) { caught++; shy = 1.4; s.n = 0; S.hes++; Snd.fx('yun' in Snd ? 'yun' : 'click'); cap(f.cover || o.caught[(caught - 1) % o.caught.length]); said = t; }
+      else { const L = f.lines[s.i]; if (s.n < L.length) { const w = Math.floor(s.n / 5); s.n += dt * 25; show(L, Math.ceil(s.n)); if (Math.floor(s.n / 5) !== w) Snd.note(170 + (sel * 53) % 150 + Math.random() * 24, Snd.now(), .05, .035, 'triangle'); s.wait = 1; } else if ((s.wait -= dt) < 0) { s.n = 0; if (++s.i >= f.lines.length) { s.done = 1; Snd.fx('ok'); said = t; if (f.after) cap(f.after); } } }
+    }
+    const got = st.filter((q, i) => q.done && folk[i].lines).length; head2(end ? o.done : head(got, need));
+    if (got === need) { if (!end) { end = .01; mode = 0; mt = 9; } end += dt; }
+    put2('#wb', (o.sky ? o.sky(got / need, t) : '') + (mode ? E(rx, 262, REACH, 22, '#fff3b0', `opacity="${mode === 1 ? .35 : .8}"`) : '') + G(rx, 252 - (mode ? 0 : Math.abs(Math.sin(walk * 6)) * 3), `<g transform="scale(${rd < 0 && !mode ? -.92 : .92} .92)">${o.watcher(mode)}</g>` + (mode ? G(0, -176, mode === 1 ? T(0, 0, 30, '…', '#3a2430') : C(-13, 0, 11, '#fff') + C(13, 0, 11, '#fff') + C(-13, 2, 5, '#33222b') + C(13, 2, 5, '#33222b')) : '')));
+    put2('#wf', folk.map((q, i) => G(q.x, (q.y || 314) + (i === sel && on && !q.lean ? -2 : 0), `<g transform="scale(${q.s || .9})${i === sel && on ? ' rotate(' + (q.x > 640 ? -3 : 3) + ')' : ''}">${q.art()}</g>` + (st[i].done || end ? '' : G(q.lean ? 0 : 0, q.top || -132, P('M-22-15h44q9 0 9 9v12q0 9-9 9h-14l-8 9-8-9h-14q-9 0-9-9v-12q0-9 9-9z', i === sel ? '#ffd34d' : '#fffaf0') + T(0, 8, q.lean ? 15 : 24, q.lean ? 'lean' : '…', '#3a2430'))))).join('')
+      + G(bx, 326, `<g transform="scale(${f.x > 640 ? 1 : -1} 1) rotate(${on ? -5 : 0})">${hero()}</g>`));
+    if (t - said > 9 && !on && !end) { said = t; cap(`Hold the button to listen. Let go when ${watch} looks up, or go to somebody she isn’t near.`); }
+    return end > 1.8;
+  });
+  removeEventListener('pointerup', up); h.off(); ov.onpointermove = ov.onpointerdown = null; return { caught, leaned };
+}
 // ======== act 2: rooms/act2-a-rooms.js ========
 // Act two in rooms that fill the window. The apartment, the lobby and the courtyard are act one's (see [shared in rooms/act1-*.js),
 for (const k in Kit.Who) Who[k] ||= Kit.Who[k];                                    // people from act one who are still in the photograph
@@ -1293,14 +1324,14 @@ const waits = () => S.p === 9;
 const crowdAt = { gran: 480, oh: 640, mrs: 742, seat: 1010, ri: 1180, jin: 1300, min: 1420 };
 const chairArt = (x, y, k) => seat2(x, y, k);
 function seat2(x, y, k = 1) { return `<g transform="translate(${x} ${y}) scale(${k})">` + E(0, 0, 48, 8, '#0002') + L('M-32-58L-38 0M32-58L38 0M-26-60v52M26-60v52', '#8a5a24', 7) + R(-40, -72, 80, 16, '#c02624', 7) + R(-38, -150, 76, 74, '#dba83c', 12) + R(-29, -141, 58, 58, '#c02624', 8) + P('M0-112l-26-14v28zM0-112l26-14v28z', '#ffd34d') + C(0, -112, 7, '#f2b53a') + '</g>'; }
-addRoom('yard', { w: YW, far: 2010, enter: { lobby: 203, ave: 1960 }, who: { gran: 420, oh: 560, mrs: 664, jin: 1530, min: 1650, get ri() { return S.p === 8 ? 1800 : 1400; } }, stand: { home: 203, pump: 676, banner: 860, tree: 1500, poster: 1790, sights: 1660, hill: 1940, gate: 1960, nabi: 1310, get ri() { return S.p < 4 ? 1310 : S.p === 8 ? 1890 : 1320; }, get min() { return S.p >= 12 ? 760 : 1730; }, gran: 500, oh: 500, mrs: 742, seat: 890, jin: 1465, relics: 420, case1: 700 },
-  marks: { home: [203, 172], gate: [2010, 312], get ri() { return [S.p < 4 ? 1400 : S.p === 8 ? 1800 : 1180, 290]; }, get min() { return S.p >= 12 ? [900, 330] : [1420, 330]; }, gran: [480, 340], oh: [640, 320], mrs: [742, 320], jin: [1300, 250], seat: [1010, 380], relics: [560, 300] },
+addRoom('yard', { w: YW, far: 2010, enter: { lobby: 203, ave: 1960 }, who: { gran: 420, oh: 560, mrs: 664, jin: 1530, min: 1650, get ri() { return S.p === 8 ? 1640 : 1400; } }, stand: { home: 203, pump: 676, banner: 860, tree: 1500, poster: 1790, sights: 1660, hill: 1940, gate: 1960, nabi: 1310, get ri() { return S.p < 4 ? 1310 : S.p === 8 ? 1730 : 1320; }, get min() { return S.p >= 12 ? 760 : 1730; }, gran: 500, oh: 500, mrs: 742, seat: 890, jin: 1465, relics: 420, case1: 700 },
+  marks: { home: [203, 172], gate: [2010, 312], get ri() { return [S.p < 4 ? 1400 : S.p === 8 ? 1640 : 1180, 290]; }, get min() { return S.p >= 12 ? [900, 330] : [1420, 330]; }, gran: [480, 340], oh: [640, 320], mrs: [742, 320], jin: [1300, 250], seat: [1010, 380], relics: [560, 300] },
   draw: S => {
     const p = S.p, f = S.f, n = S.night; let s = wideYard({ ...S, day: 1, f: { pumped: 1 }, later: () => {
       let q = f.leaves ? [[430, 604, 20], [838, 604, -30], [1246, 604, 60], [1654, 604, 10]].map(a => `<g transform="translate(${a[0]} ${a[1]}) rotate(${a[2]}) scale(1.4)">${P('M-13 0q13-14 26 0-13 14-26 0z', '#d98a3a') + L('M-13 0h26', '#a5602a', 1.5)}</g>`).join('') : '';
       if (p >= 9 && p < 12) q += P('M380 566h1360l70 34H310z', '#c02624') + P('M390 571h1340l12 6H378z', '#dba83c');
       q += n ? '' : HS('nabi', 'Nabi the cat', G(p === 9 ? 860 : 1310, p === 9 ? 590 : 574, `<g transform="scale(1.1)">${Who.nabi()}</g>`));
-      if (p < 4 && p >= 2 || p === 8) q += HS('ri', 'Leader Ri', man(p === 8 ? 1800 : 1400, 582, 'ri', 1.12, 1));
+      if (p < 4 && p >= 2 || p === 8) q += HS('ri', 'Leader Ri', man(p === 8 ? 1640 : 1400, 582, 'ri', 1.12, 1));
       if (p >= 9 && p < 12) q += HS('gran', 'Grandma Sun-hee', man(420, 582, 'gran', 1)) + HS('oh', 'Mr. Oh', man(560, 576, 'oh', 1.1)) + HS('mrs', 'Mrs. Oh', man(664, 580, 'mrs', 1.1)) + HS('seat', 'The chair', seat2(812, 586, 1.05)) + HS('ri', 'Leader Ri', man(1400, 578, 'ri', 1.12, 1)) + HS('jin', 'Comrade Jin', man(1530, 580, 'jin', 1.08)) + HS('min', 'Min-ho', man(1650, 586, 'min', 1.1));
       if (p === 13 && n) q += HS('min', 'Min-ho, beside the flowerbed', man(900, 584, 'min', 1.12));
       return q;
@@ -1621,7 +1652,7 @@ X2.practice = async () => {
   S.p = 8; S.next = 'practice'; S.scene = 'yard'; S.bx = 830; save(); render(1);
   await say('ri', 'We’ll practice until he comes. This chair will be playing the Marshal.'); await ask('ri', 'It’s a very good chair. It’s from upstairs. I mean, from above. Any questions for the chair?', ['Welcome, chair!', 'It looks just as I imagined!', 'It’s an honor to stand near it!'], 'The chair can wait. But I’ve got to write down a time.');
   await greetTask(); await say('gran', 'I’ve bowed to that chair before. It had longer legs.'); await say('ri', 'Now the arrival itself. There has been a difficulty with the carpet. The difficulty is its length.');
-  await carpetTask(); S.p = 9; S.next = ''; S.bx = 400; warm(140); Snd.fx('ok'); render(1); await say('ri', 'That was very good. He’ll be here at three. It’s five to.', 'You may talk quietly while you wait, as long as it looks like waiting.'); note('He’ll be here any moment! Talk to your neighbors.');
+  await carpetTask(); S.p = 9; S.next = 'wait'; S.bx = 400; warm(140); Snd.fx('ok'); render(1); save(); await say('ri', 'That was very good. He’ll be here at three. It’s five to.'); await X2.wait();
 };
 X2.visit = async () => {
   S.p = 10; S.next = 'visit'; save(); render(1); const r = await setPiece('act2/guidance'); Object.assign(S.f, { word: r.word, page: r.page, box: 0 }); if (r.page && r.page.length) give('page');
@@ -1717,19 +1748,22 @@ Object.assign(D2, {
   mrs() { return wt('mrs'); }, seat() { return wt('seat'); }, nabi() { Snd.fx('nabi'); note(S.p === 9 ? 'Nabi has walked down the middle of the red carpet. Two people bowed.' : 'Nabi has washed one ear for the occasion.'); }, display() { note('Look at them all! They look exactly as good as they did last year.'); },
   carve() { note('ㅂ'); }
 });
-// the wait: six neighbors in a line, and the afternoon goes by
-const WAIT2 = {
-  async gran() { await say('gran', 'My knees have been welcoming this family since I was your age. We had real flowers. We had to give them back.'); await ask('gran', 'The grandfather didn’t come, that day. Afterwards they told us what he’d said. Do you want to know what he said?', ['I’d love to know!', 'I bet it was wonderful!', 'I already know it by heart!']); await say('gran', '“What a nice courtyard.”', 'Sixty years I’ve wondered how he knew.'); },
-  async jin() { await say('jin', 'Twenty-two years I’ve baked for them. Six a day. That’s forty-eight thousand buns. I’ve had certificates back. They burn well, but they make the bread taste of gratitude.'); await say('jin', 'I said that quietly, didn’t I? One, two, three. Yes. That was quiet.'); },
-  async oh() { await say('oh', 'It’s a lovely view from here. Haven’t we always loved it.'); await ask('oh', 'Is there anything I used to do, on days like this? Any… habits?', ['You used to hum!', 'You always looked after the radio!', 'You always said if it was going to rain!'], 'I only want to be sure I’m still doing it.'); await say('oh', 'Did I? I’ll start. I’ll carry on, I mean.', 'We had a house with a plum tree, before we had always lived here. Please don’t remember that. I’m trying not to.'); },
-  async mrs() { await say('mrs', 'She’s been so good. She hasn’t cried once. I think she’s watching how we do it.', 'I found a razor behind the pipe. I washed it and put it back. I thought, if it was ours, I’d want somebody to wash it.'); },
-  async min() { await say('min', 'I’ve been counting. The sun’s moved four chimneys. The chair hasn’t moved at all.'); await ask('min', 'If he comes when it’s dark, how will he know we’re smiling?', ['He’ll hear it!', 'We’ll smile louder!', 'He’ll be told!']); await say('min', 'My face hurts here and here. I’m going to let this side have a turn off, and then swap.'); },
-  async seat() { const i = await ask('bora', 'Your legs hurt. The chair is right there. Everybody is looking at the gate.', ['Keep standing, joyfully', 'Lean on it a little']); S.f.sit = i; if (i) { Snd.fx('creak'); await say('ri', 'Bora. Is that chair wobbling?', 'Then it was kind of you to hold it up. I’ll put that. “Supported the Marshal.”'); } else await say('ri', 'Good posture, Bora. The chair’s, I mean. Look at it. Do that.'); }
+// the wait: six neighbors in a line, and the afternoon goes by. Leader Ri walks behind them, and looks up.
+X2.wait = async () => {
+  S.p = 9; S.next = 'wait'; S.hr = 0; save(); const wall = R(-1800, -900, 4400, 2400, '#eeb4aa') + [...Array(20)].map((_, i) => R(-1100 + i * 160, 20, 80, 90, '#8fabb5', 0, 'stroke="#fbf1e6" stroke-width="8"')).join('') + R(-1800, 214, 4400, 1200, '#c9bda9') + R(-1800, 280, 4400, 52, '#c02624') + R(-1800, 285, 4400, 5, '#dba83c');
+  const r = await whisperTask([
+    { k: 'gran', x: 66, s: .84, top: -150, art: () => Who.gran(), lines: ['My knees have been welcoming this family since I was your age. We had real flowers. We had to give them back.', 'His grandfather didn’t come, that day. Afterwards they told us what he’d said.', '“What a nice courtyard.” Sixty years I’ve wondered how he knew.'], cover: '“Such a lovely straight gate,” says Grandma, loudly.' },
+    { k: 'oh', x: 196, s: .92, top: -190, art: () => Who.oh(), lines: ['Is there anything I used to do, on days like this? Any… habits? I only want to be sure I’m still doing it.', 'We had a house with a plum tree, before we had always lived here. Please don’t remember that. I’m trying not to.'], cover: '“Haven’t we always loved this view!” says Mr. Oh.' },
+    { k: 'mrs', x: 322, s: .92, top: -190, art: () => Who.mrs(), lines: ['She hasn’t cried once. I think she’s watching how we do it.', 'I found a razor behind the pipe. I washed it and put it back. I thought, if it was ours, I’d want somebody to wash it.'], cover: 'The baby salutes. It might have been wind.' },
+    { k: 'seat', x: 446, y: 312, s: 1.15, top: -112, art: chair2, lean: 'You lean on the chair a little. It doesn’t mind. It’s the only one here who isn’t waiting.', caught: 'Ri: “Is that chair wobbling? Then it was kind of you to hold it up. I’ll put that. ‘Supported the Marshal.’”' },
+    { k: 'min', x: 566, s: 1, top: -158, art: () => Who.min(), lines: ['I’ve been counting. The sun’s moved four chimneys. The chair hasn’t moved at all.', 'If he comes when it’s dark, how will he know we’re smiling?', 'My face hurts here and here. I’m going to let this side have a turn off, and then swap.'], cover: '“I was only breathing,” says Min-ho. “I’ve stopped.”' },
+    { k: 'jin', x: 694, s: .92, top: -210, art: () => Who.jin(), lines: ['Twenty-two years I’ve baked for them. Six a day. That’s forty-eight thousand buns.', 'I’ve had certificates back. They burn well, but they make the bread taste of gratitude.'], cover: '“One, two, three,” says Jin. “I was counting. It’s a hobby.”' }
+  ], { back: wall, first: 0, head: n => ['Five to three', 'Five to three', 'Still five to three', 'Nearly five to three', 'Five to three, for the second hour', 'Five to three, for the third hour'][n] || 'Five to three', start: 'You may talk quietly, as long as it looks like waiting. Hold to listen. Let go when Leader Ri looks up.', watcher: () => Who.ri(1), done: 'That’s the signal!',
+    sky: u => G(-60 + u * 860, -4 + Math.abs(u - .4) * 46, C(0, 0, 34, '#ffd34d', 'opacity=".5"') + C(0, 0, 24, '#ffd34d')) });
+  closeOv(); S.f.sit = r.leaned ? 1 : 0; WAITERS.forEach(k => S.f.talk['_' + k] = 1); S.hr = 1; warm(90); render(1); Snd.fx('phone'); await wait(1400); await say('ri', 'That’s the signal. Stand straight. No, straighter. Mrs. Oh, the baby.'); await X2.visit();
 };
-wt = async function (k) {
-  if (S.p !== 9) return; if (S.f.talk['_' + k]) return note(k === 'seat' ? 'The chair is still being very good.' : 'It is still five to three.'); await WAIT2[k](); S.f.talk['_' + k] = 1; const n = heard().length; warm(15);
-  if (n < WAITERS.length) return note(['', 'It is five to three!', 'It is five to three!', 'It is still five to three!', 'It is nearly five to three!', 'It is five to three, for the third hour!'][n]); S.hr = 1; render(1); Snd.fx('phone'); await wait(1400); await say('ri', 'That’s the signal. Stand straight. No, straighter. Mrs. Oh, the baby.'); await X2.visit();
-};
+const chair2 = () => R(-22, -84, 44, 50, '#c02624', 6, 'stroke="#dba83c" stroke-width="5"') + R(-25, -38, 50, 12, '#dba83c', 3) + R(-22, -26, 6, 28, '#8f5638') + R(16, -26, 6, 28, '#8f5638');
+wt = async function () { if (S.p === 9) await X2.wait(); };
 end = function () {
   Snd.lev('windG', 0, 2); const w = { round: 'Round, by order', quiet: 'Quiet, by order', patient: 'Patient, by order' }[S.f.word] || 'Bread, by order';
   endPage('Act two is complete. Here is what happened.', [['Weather', 'Sunny'], ['The visit', 'Ninety seconds. It will take years to describe'], ['The bucket', 'Historic'], ['Bread', w], ['Abundance', S.warm + '%'], ['Buns baked', '112 of 100'], ['Buns sent up the hill', '6 of 6'], ['Buns unaccounted for', 'Nothing'], ['Vehicles directed', String(S.f.cars ?? 'All of them')], ['Building 14, neighbors lost', 'None, ever'], ['Times you hesitated', S.hes ? `${S.hes}, noted` : '0, noted'], ['Stickers checked', S.peel ? `${S.peel}. Why?` : '0. Good!'], ['The chair', 'Promoted']], 'Act three will be sunny, and you will volunteer for it.', [['Have the same day again', () => title()]]);

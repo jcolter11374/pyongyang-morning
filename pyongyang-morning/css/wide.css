@@ -128,3 +128,4 @@ body.dark .talk .who small{display:none}
 /* the button that A does, marked like the arrows */
 #ov.own .moves button[data-m=a]:not(:has(i))::before{content:"●";color:#d9322e;margin-right:.4em;font-size:.8em}
 #ov.own.still .moves button[data-m=a]:not(:has(i))::before{color:#fff}
+#ov.own.still.dark .moves button.hint{animation:none;background:#6a5a86}

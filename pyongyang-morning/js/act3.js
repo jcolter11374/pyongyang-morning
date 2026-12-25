@@ -1351,6 +1351,37 @@ const BTN = (m, i, t) => `<button data-m="${m}">${i ? `<i>${i}</i>` : ''}${t}</b
 // where the mouse is, in the units of the picture
 const mouse2 = f => { const sv = q2('.scene svg'); ov.onpointermove = ov.onpointerdown = e => { if (e.target.closest('.moves')) return; const m = sv.getScreenCTM(); f((e.clientX - m.e) / m.a, (e.clientY - m.f) / m.d, e.type === 'pointerdown'); }; };
 
+// Talking as a thing to do: a row of people with something to say, and somebody walking behind them who looks up from time to time.
+// Hold to listen, let go while she looks. folk: { k, art, x, y, s, lines, cover }, one of them may be { lean } instead of lines.
+// o: { cls, head, start, back, watcher, by, wx, caught, done }. Returns { caught, leaned }.
+async function whisperTask(folk, o) {
+  const watch = o.by || 'Leader Ri', head = typeof o.head === 'function' ? o.head : () => o.head;
+  page2(head(0), o.back + '<g id="wb"></g><g id="wf"></g>', o.start, BTN('left', '◀', 'Left') + BTN('a', '', 'Hold: listen') + BTN('right', '▶', 'Right')); ov.classList.add('own', 'whisper');
+  const h = hands(), st = folk.map(() => ({ i: 0, n: 0, wait: 0, done: 0 })), need = folk.filter(f => f.lines).length, REACH = 175, A = 40, B = 720;
+  let sel = o.first || 0, bx = folk[sel].x + 56, t = 0, rx = o.wx || 640, rd = -1, mode = 0, mt = 3.4, caught = 0, leaned = 0, shy = 0, said = 0, end = 0, tap = 0, down = 0, walk = 0;
+  mouse2((mx, my, dn) => { if (dn) { let b = 0; folk.forEach((f, i) => { if (Math.abs(f.x - mx) < Math.abs(folk[b].x - mx)) b = i; }); if (b === sel) down = 1; else tap = b + 1; } }); const up = () => down = 0; addEventListener('pointerup', up);
+  const c = q2('.cap'), show = (s, n) => { const a = document.createElement('span'), b = document.createElement('span'); a.textContent = s.slice(0, n); b.textContent = s.slice(n); b.style.opacity = 0; const o2 = document.createElement('span'); o2.append(a, b); c.replaceChildren(o2); };
+  await frames(dt => {
+    h.read(); t += dt; mt -= dt; shy -= dt; if (mt <= 0) { mode = (mode + 1) % 3; mt = mode === 0 ? 2.6 + Math.random() * 2.4 : mode === 1 ? .85 : 1.6; if (mode === 1) Snd.fx('step'); if (mode === 0 && Math.random() < .4) rd = -rd; }
+    if (mode === 0) { rx += rd * 74 * dt; walk += dt; if (rx < A) rd = 1; if (rx > B) rd = -1; }
+    if (h.dir === 'left' || h.dir === 'right' || tap) { const was = sel; sel = tap ? tap - 1 : Math.max(0, Math.min(folk.length - 1, sel + (h.dir === 'left' ? -1 : 1))); tap = 0; if (sel !== was) Snd.fx('click'); }
+    const f = folk[sel], s = st[sel], to = f.x + (f.x > 640 ? -58 : 58), near = Math.abs(bx - to) < 14; bx += Math.max(-420 * dt, Math.min(420 * dt, to - bx));
+    const on = (h.hold || down) && near && shy < 0 && !end, seen = mode === 2 && Math.abs(rx - f.x) < REACH;
+    if (on && f.lean && !s.done) { s.n += dt; if (seen) { s.done = 1; leaned = 2; shy = 1.2; cap(f.caught); Snd.fx('creak'); said = t; } else if (s.n > 2.2) { s.done = 1; leaned = 1; cap(f.lean); Snd.fx('creak'); said = t; } }
+    else if (on && !s.done) {
+      if (seen) { caught++; shy = 1.4; s.n = 0; S.hes++; Snd.fx('yun' in Snd ? 'yun' : 'click'); cap(f.cover || o.caught[(caught - 1) % o.caught.length]); said = t; }
+      else { const L = f.lines[s.i]; if (s.n < L.length) { const w = Math.floor(s.n / 5); s.n += dt * 25; show(L, Math.ceil(s.n)); if (Math.floor(s.n / 5) !== w) Snd.note(170 + (sel * 53) % 150 + Math.random() * 24, Snd.now(), .05, .035, 'triangle'); s.wait = 1; } else if ((s.wait -= dt) < 0) { s.n = 0; if (++s.i >= f.lines.length) { s.done = 1; Snd.fx('ok'); said = t; if (f.after) cap(f.after); } } }
+    }
+    const got = st.filter((q, i) => q.done && folk[i].lines).length; head2(end ? o.done : head(got, need));
+    if (got === need) { if (!end) { end = .01; mode = 0; mt = 9; } end += dt; }
+    put2('#wb', (o.sky ? o.sky(got / need, t) : '') + (mode ? E(rx, 262, REACH, 22, '#fff3b0', `opacity="${mode === 1 ? .35 : .8}"`) : '') + G(rx, 252 - (mode ? 0 : Math.abs(Math.sin(walk * 6)) * 3), `<g transform="scale(${rd < 0 && !mode ? -.92 : .92} .92)">${o.watcher(mode)}</g>` + (mode ? G(0, -176, mode === 1 ? T(0, 0, 30, '…', '#3a2430') : C(-13, 0, 11, '#fff') + C(13, 0, 11, '#fff') + C(-13, 2, 5, '#33222b') + C(13, 2, 5, '#33222b')) : '')));
+    put2('#wf', folk.map((q, i) => G(q.x, (q.y || 314) + (i === sel && on && !q.lean ? -2 : 0), `<g transform="scale(${q.s || .9})${i === sel && on ? ' rotate(' + (q.x > 640 ? -3 : 3) + ')' : ''}">${q.art()}</g>` + (st[i].done || end ? '' : G(q.lean ? 0 : 0, q.top || -132, P('M-22-15h44q9 0 9 9v12q0 9-9 9h-14l-8 9-8-9h-14q-9 0-9-9v-12q0-9 9-9z', i === sel ? '#ffd34d' : '#fffaf0') + T(0, 8, q.lean ? 15 : 24, q.lean ? 'lean' : '…', '#3a2430'))))).join('')
+      + G(bx, 326, `<g transform="scale(${f.x > 640 ? 1 : -1} 1) rotate(${on ? -5 : 0})">${hero()}</g>`));
+    if (t - said > 9 && !on && !end) { said = t; cap(`Hold the button to listen. Let go when ${watch} looks up, or go to somebody she isn’t near.`); }
+    return end > 1.8;
+  });
+  removeEventListener('pointerup', up); h.off(); ov.onpointermove = ov.onpointerdown = null; return { caught, leaned };
+}
 // ======== act 3: rooms/act3-a-rooms.js ========
 // Act three in rooms that fill the window: the schoolyard, the classroom, the embankment and the hill.
 for (const k in Kit.Who) Who[k] ||= Kit.Who[k];
@@ -1691,9 +1722,9 @@ ironTask = async function () {
     h.read(); t += dt; idle3 += dt; if (h.dir === 'left') { sel = (sel + 7) % 8; Snd.fx('click'); } if (h.dir === 'right') { sel = (sel + 1) % 8; Snd.fx('click'); }
     if (h.a && t > .3) { const k = K[sel]; if (k === 'weight') { if (on.has('pot')) cap('The weight is quite happy where it is.'); else { trick = 1; Snd.fx('clank'); cap('The weight is made of iron. It weighs exactly five kilos.'); } } else if (on.has(k)) { on.delete(k); Snd.fx('pop'); cap(k === 'pot' ? 'Hana: “Oh. Are you sure?”' : 'Back off the scale.'); } else { on.add(k); Snd.fx('clank'); cap(line[k]); } idle3 = 0; }
     if (on.size === 6 && !on.has('pot') && !trick && idle3 > 2.6) { idle3 = -8; cap('Everything but the pot comes to three kilos. Min-ho is looking at the other side. “What’s that weight made of?”'); }
-    const w = total(), met = w >= 4.99; tilt += ((trick ? -1 : Math.max(-1, Math.min(1, (5 - w) / 3))) - tilt) * Math.min(1, dt * 5); z = met ? z + dt : 0; head2(`${w.toFixed(1)} of 5 kilos`); const yl = 46 - tilt * 30, yr = 46 + tilt * 30;
+    const w = total(), met = w >= 4.99; tilt += ((trick ? -1 : Math.max(-1, Math.min(1, (5 - w) / 3))) - tilt) * Math.min(1, dt * 5); z = met ? z + dt : 0; head2(`${I[K[sel]][0]} · ${w.toFixed(1)} of 5 kilos`); const yl = 46 - tilt * 30, yr = 46 + tilt * 30;
     put2('#ir', R(374, 10, 12, 196, '#4b5358', 3) + L(`M210 ${yl}L550 ${yr}`, '#4b5358', 10) + L(`M210 ${yl}l-62 100M210 ${yl}l62 100M550 ${yr}l-62 100M550 ${yr}l62 100`, '#6d7478', 2.500) + [...on, ...(trick ? ['weight'] : [])].map((k, i) => G(156 + i % 4 * 36, yl + 100 - (i / 4 | 0) * 30, `<g transform="scale(.85)">${art[k]}</g>`)).join('') + (trick ? '' : G(550, yr + 100, art.weight)) + [[210, yl], [550, yr]].map(([x, y]) => P(`M${x - 84} ${y + 100}h168q-10 24-40 24h-88q-30 0-40-24z`, '#c9a24a')).join('')
-      + K.map((k, i) => { const x = 60 + i * 91, off = on.has(k) || k === 'weight'; return (sel === i ? R(x - 44, 232, 88, 86, '#ffe9a8', 8) : '') + (off ? '' : G(x, 288, `<g transform="scale(${sel === i ? 1.1 : .95})">${art[k]}</g>`)) + (k === 'weight' ? P(`M${x - 8} 284l8-36 8 36z`, '#d9322e', `transform="rotate(-24 ${x} 270)"`) : '') + T(x, 312, 13, I[k][0], '#3a2430'); }).join('') + man(700, 206, 'eunbi', .62) + man(60, 206, 'hana', .7)); return met && z > 1.4;
+      + K.map((k, i) => { const x = 60 + i * 91, off = on.has(k) || k === 'weight'; return (sel === i ? R(x - 44, 232, 88, 86, '#ffe9a8', 8) : '') + (off ? '' : G(x, 288, `<g transform="scale(${sel === i ? 1.1 : .95})">${art[k]}</g>`)) + (k === 'weight' ? P(`M${x - 8} 284l8-36 8 36z`, '#d9322e', `transform="rotate(-24 ${x} 270)"`) : '') + (sel === i ? T(Math.max(90, Math.min(670, x)), 227, 21, I[k][0], '#3a2430') : ''); }).join('') + man(700, 206, 'eunbi', .62) + man(60, 206, 'hana', .7)); return met && z > 1.4;
   });
   h.off(); const r = { pot: on.has('pot'), kg: total() }; Snd.fx('ok'); head2('Target met!'); cap(r.kg > 5.01 ? `Eun-bi: “${r.kg.toFixed(1)} kilos. That’s… is that the…” She looks at the empty side for some time. “Over target.”` : 'Eun-bi: “Five exactly. Thank you, Hana. It’s a very good pot.” Hana is given a medal, to cook in.'); await done2('Voluntarily!'); closeOv(); return r;
 };

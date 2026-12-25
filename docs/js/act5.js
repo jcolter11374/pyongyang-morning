@@ -1262,6 +1262,37 @@ const BTN = (m, i, t) => `<button data-m="${m}">${i ? `<i>${i}</i>` : ''}${t}</b
 // where the mouse is, in the units of the picture
 const mouse2 = f => { const sv = q2('.scene svg'); ov.onpointermove = ov.onpointerdown = e => { if (e.target.closest('.moves')) return; const m = sv.getScreenCTM(); f((e.clientX - m.e) / m.a, (e.clientY - m.f) / m.d, e.type === 'pointerdown'); }; };
 
+// Talking as a thing to do: a row of people with something to say, and somebody walking behind them who looks up from time to time.
+// Hold to listen, let go while she looks. folk: { k, art, x, y, s, lines, cover }, one of them may be { lean } instead of lines.
+// o: { cls, head, start, back, watcher, by, wx, caught, done }. Returns { caught, leaned }.
+async function whisperTask(folk, o) {
+  const watch = o.by || 'Leader Ri', head = typeof o.head === 'function' ? o.head : () => o.head;
+  page2(head(0), o.back + '<g id="wb"></g><g id="wf"></g>', o.start, BTN('left', '◀', 'Left') + BTN('a', '', 'Hold: listen') + BTN('right', '▶', 'Right')); ov.classList.add('own', 'whisper');
+  const h = hands(), st = folk.map(() => ({ i: 0, n: 0, wait: 0, done: 0 })), need = folk.filter(f => f.lines).length, REACH = 175, A = 40, B = 720;
+  let sel = o.first || 0, bx = folk[sel].x + 56, t = 0, rx = o.wx || 640, rd = -1, mode = 0, mt = 3.4, caught = 0, leaned = 0, shy = 0, said = 0, end = 0, tap = 0, down = 0, walk = 0;
+  mouse2((mx, my, dn) => { if (dn) { let b = 0; folk.forEach((f, i) => { if (Math.abs(f.x - mx) < Math.abs(folk[b].x - mx)) b = i; }); if (b === sel) down = 1; else tap = b + 1; } }); const up = () => down = 0; addEventListener('pointerup', up);
+  const c = q2('.cap'), show = (s, n) => { const a = document.createElement('span'), b = document.createElement('span'); a.textContent = s.slice(0, n); b.textContent = s.slice(n); b.style.opacity = 0; const o2 = document.createElement('span'); o2.append(a, b); c.replaceChildren(o2); };
+  await frames(dt => {
+    h.read(); t += dt; mt -= dt; shy -= dt; if (mt <= 0) { mode = (mode + 1) % 3; mt = mode === 0 ? 2.6 + Math.random() * 2.4 : mode === 1 ? .85 : 1.6; if (mode === 1) Snd.fx('step'); if (mode === 0 && Math.random() < .4) rd = -rd; }
+    if (mode === 0) { rx += rd * 74 * dt; walk += dt; if (rx < A) rd = 1; if (rx > B) rd = -1; }
+    if (h.dir === 'left' || h.dir === 'right' || tap) { const was = sel; sel = tap ? tap - 1 : Math.max(0, Math.min(folk.length - 1, sel + (h.dir === 'left' ? -1 : 1))); tap = 0; if (sel !== was) Snd.fx('click'); }
+    const f = folk[sel], s = st[sel], to = f.x + (f.x > 640 ? -58 : 58), near = Math.abs(bx - to) < 14; bx += Math.max(-420 * dt, Math.min(420 * dt, to - bx));
+    const on = (h.hold || down) && near && shy < 0 && !end, seen = mode === 2 && Math.abs(rx - f.x) < REACH;
+    if (on && f.lean && !s.done) { s.n += dt; if (seen) { s.done = 1; leaned = 2; shy = 1.2; cap(f.caught); Snd.fx('creak'); said = t; } else if (s.n > 2.2) { s.done = 1; leaned = 1; cap(f.lean); Snd.fx('creak'); said = t; } }
+    else if (on && !s.done) {
+      if (seen) { caught++; shy = 1.4; s.n = 0; S.hes++; Snd.fx('yun' in Snd ? 'yun' : 'click'); cap(f.cover || o.caught[(caught - 1) % o.caught.length]); said = t; }
+      else { const L = f.lines[s.i]; if (s.n < L.length) { const w = Math.floor(s.n / 5); s.n += dt * 25; show(L, Math.ceil(s.n)); if (Math.floor(s.n / 5) !== w) Snd.note(170 + (sel * 53) % 150 + Math.random() * 24, Snd.now(), .05, .035, 'triangle'); s.wait = 1; } else if ((s.wait -= dt) < 0) { s.n = 0; if (++s.i >= f.lines.length) { s.done = 1; Snd.fx('ok'); said = t; if (f.after) cap(f.after); } } }
+    }
+    const got = st.filter((q, i) => q.done && folk[i].lines).length; head2(end ? o.done : head(got, need));
+    if (got === need) { if (!end) { end = .01; mode = 0; mt = 9; } end += dt; }
+    put2('#wb', (o.sky ? o.sky(got / need, t) : '') + (mode ? E(rx, 262, REACH, 22, '#fff3b0', `opacity="${mode === 1 ? .35 : .8}"`) : '') + G(rx, 252 - (mode ? 0 : Math.abs(Math.sin(walk * 6)) * 3), `<g transform="scale(${rd < 0 && !mode ? -.92 : .92} .92)">${o.watcher(mode)}</g>` + (mode ? G(0, -176, mode === 1 ? T(0, 0, 30, '…', '#3a2430') : C(-13, 0, 11, '#fff') + C(13, 0, 11, '#fff') + C(-13, 2, 5, '#33222b') + C(13, 2, 5, '#33222b')) : '')));
+    put2('#wf', folk.map((q, i) => G(q.x, (q.y || 314) + (i === sel && on && !q.lean ? -2 : 0), `<g transform="scale(${q.s || .9})${i === sel && on ? ' rotate(' + (q.x > 640 ? -3 : 3) + ')' : ''}">${q.art()}</g>` + (st[i].done || end ? '' : G(q.lean ? 0 : 0, q.top || -132, P('M-22-15h44q9 0 9 9v12q0 9-9 9h-14l-8 9-8-9h-14q-9 0-9-9v-12q0-9 9-9z', i === sel ? '#ffd34d' : '#fffaf0') + T(0, 8, q.lean ? 15 : 24, q.lean ? 'lean' : '…', '#3a2430'))))).join('')
+      + G(bx, 326, `<g transform="scale(${f.x > 640 ? 1 : -1} 1) rotate(${on ? -5 : 0})">${hero()}</g>`));
+    if (t - said > 9 && !on && !end) { said = t; cap(`Hold the button to listen. Let go when ${watch} looks up, or go to somebody she isn’t near.`); }
+    return end > 1.8;
+  });
+  removeEventListener('pointerup', up); h.off(); ov.onpointermove = ov.onpointerdown = null; return { caught, leaned };
+}
 // ======== act 5: rooms/act5-a-rooms.js ========
 // Act five in rooms that fill the window. The apartment and the courtyard are act one's (see [shared in rooms/act1-*.js), with this
 // week's stands, camera and telephone in them. The workroom is drawn here.
@@ -1598,10 +1629,9 @@ X.evening = async () => {
   Snd.fx('creak'); S.riIn = 1; render(1); await wait(700);
   await say('ri', 'It’s only me. I’m only putting the chairs back. There weren’t any chairs, so I’m nearly done.', 'I haven’t brought the form.');
   await say('gran', 'You always bring the form.'); await say('ri', '…No. Not tonight. Is it nearly nine?');
-  await say('spk', 'It is nine o’clock, happy residents! The loudspeaker has its own electricity, for emergencies. Please enjoy forty minutes of accordion.'); Snd.lev('statG', .01, 1);
-  await say('ri', 'There. It can’t hear anything over itself. We’ve got until twenty to ten.', ...{ tv: ['Bora said it was the television.', 'I’ve written down “the television”. I don’t know what they’ll do to it.'], me: ['Bora said, “I did.” Just like that. In front of a set that was still switched on.', 'I wrote that you were talking to a card. It’s the best I could do with it.'], min: ['Bora said it was only about the card.', 'It was. That’s what frightens me. It was exactly about the card.'] }[S.f.said] || []);
-  await say('ri', 'There were nine of us in here, and they’ll have it by the morning. Somebody always gets asked how they enjoyed the program.', 'They telephoned today. They asked if Building 14 is cheerful. I said extremely.', 'They asked how I knew.');
-  await say('ri', 'Twenty-six years, and nobody has ever asked me how I knew.');
+  await say('spk', 'It is nine o’clock, happy residents! The loudspeaker has its own electricity, for emergencies. Please enjoy forty minutes of accordion.');
+  const told = { tv: ['Bora said it was the television. I’ve written down “the television”. I don’t know what they’ll do to it.'], me: ['Bora said, “I did.” Just like that. In front of a set that was still switched on.', 'I wrote that you were talking to a card. It’s the best I could do with it.'], min: ['Bora said it was only about the card. It was. That’s what frightens me. It was exactly about the card.'] }[S.f.said] || [];
+  await accordionTask(['There. It can’t hear anything over itself. We’ve got until twenty to ten.', ...told, 'There were nine of us in here, and they’ll have it by the morning. Somebody always gets asked how they enjoyed the program.', 'They telephoned today. They asked if Building 14 is cheerful. I said extremely. They asked how I knew.', 'Twenty-six years, and nobody has ever asked me how I knew.'].map(l => ['ri', l]));
   await ask('ri', 'There’s a new form. I’ve seen the corner of it. It has my name on the top, where the other names go.', ['Perhaps it’s a prize!', 'You’re the most cheerful leader we have!', 'I’m sure it’s a lovely form!'], 'You don’t have to say anything. I wouldn’t, either.');
   await say('ri', 'Yes. That’s what I’d have said. Word for word.', 'I have to wear Number One tomorrow. “Setting an Example.” I’ve been at the mirror since five and I can’t… would you look at it for me, Bora? You’re good at them.');
   note(''); await riSmile(); S.f.grin = 1; S.riFixed = 1; render(1);
@@ -1735,6 +1765,30 @@ async function aerialTask() {
     put2('#ae', s); if (stage > 2) end += dt; return end > 2.4;
   });
   h.off(); ov.onpointermove = ov.onpointerdown = null; await done2('Sit down with everybody'); closeOv(); return { south: south > 3 ? 1 : 0 };
+}
+
+// ---- nine o'clock: the loudspeaker plays the accordion, and can't hear anything over itself ----
+// Leader Ri can only talk while it's loud. Hold to let her, and let go when the tune goes quiet.
+async function accordionTask(lines) {
+  page2('Nine o’clock', R(-1800, -900, 4400, 2400, '#5f8f8a') + [...Array(60)].map((_, k) => T(-800 + (k % 30) * 66, 20 + (k / 30 | 0) * 74 + k % 2 * 30, 15, '☆', '#78a7a1')).join('') + R(-1800, 168, 4400, 72, '#b58583') + R(-1800, 162, 4400, 8, '#e9d3c4') + R(-1800, 236, 4400, 1200, '#9a6e35') + R(-1800, 236, 4400, 8, '#0002') + '<g id="ac"></g>', 'Hold to let Leader Ri talk, while the accordion is loud. Let go before it goes quiet, or it’ll hear her.', BTN('a', '', 'Hold: let her talk'));
+  const mus5 = v => { if (Snd.ctx) Snd.mus.gain.setTargetAtTime(v, Snd.ctx.currentTime, .2); }; mus5(0);
+  ov.classList.add('own', 'accordion'); const h = hands(), TUNE = [0, 4, 7, 12, 7, 4, 2, 5, 9, 14, 9, 5, -1, 2, 7, 11, 7, 2, 0, 4, 7, 4, 0, -5]; let i = 0, n = 0, t = 0, beat = 0, b = 0, loud = 1, mt = 6, vol = 1, shy = 0, pause = 0, heard = 0, end = 0, talk = 0, md = 0;
+  mouse2((x, y, dn) => { if (dn) md = 1; }); const up = () => md = 0; addEventListener('pointerup', up); const c = q2('.cap'), show = (s, k) => { const o2 = document.createElement('span'), a = document.createElement('span'), z = document.createElement('span'); a.textContent = s.slice(0, k); z.textContent = s.slice(k); z.style.opacity = 0; o2.append(a, z); c.replaceChildren(o2); };
+  await frames(dt => {
+    h.read(); t += dt; mt -= dt; shy -= dt; if (mt < 0) { loud = 1 - loud; mt = loud ? 5 + Math.random() * 3 : 1.9 + Math.random(); }
+    const fading = loud && mt < 1.1; vol += ((loud ? fading ? .45 : 1 : .06) - vol) * Math.min(1, dt * 7);
+    if ((beat -= dt) < 0) { beat = .21; const f = 220 * 2 ** (TUNE[b++ % TUNE.length] / 12); Snd.note(f * 2, Snd.now(), .2, .055 * vol, 'sawtooth'); if (b % 3 === 1) Snd.note(f, Snd.now(), .5, .05 * vol, 'square'); }
+    const on = (h.hold || md) && shy < 0 && !end; talk = on;
+    if (on && !loud && mt < 1.9) { heard++; shy = 1.6; n = 0; S.hes++; Snd.fx('click'); cap(['“What a lovely accordion!” says Grandma, straight at it. Leader Ri has stopped with her mouth open.', '“And so many notes!” says Grandma. “Somebody must have counted them.”', 'Grandma coughs until it starts up again. She can keep that up for hours.'][(heard - 1) % 3]); }
+    else if (on) { const [w, L] = lines[i]; if (n < L.length) { n += dt * 26; show(L, Math.ceil(n)); pause = 1; } else if ((pause -= dt) < 0) { n = 0; if (++i >= lines.length) { i = lines.length - 1; end = .01; Snd.fx('ok'); } } }
+    if (end) end += dt; head2(end ? 'Twenty to ten' : !loud ? 'It’s gone quiet' : fading ? 'It’s nearly the end of the verse' : 'The accordion is loud');
+    const who = lines[i][0], w = [...Array(7)].map((_, k) => { const r = 40 + ((t * 70 + k * 40) % 280), a = -.5 + k * .22; return G(256 + Math.cos(a + .5) * r * 1.4, 84 + Math.sin(a) * r * .55, T(0, 0, 34, k % 2 ? '♪' : '♫', '#fff3cd'), '') .replace('<g ', `<g opacity="${(vol * Math.max(0, 1 - r / 320)).toFixed(2)}" `); }).join('');
+    put2('#ac', G(206, 74, `<g transform="scale(${1 + vol * .07 * Math.sin(t * 15)})">${R(-52, -46, 104, 92, '#7d5136', 8) + C(0, 0, 34, '#c9a06a') + [8, 17, 26].map(r => C(0, 0, r, 'none', 'stroke="#7d5136" stroke-width="3"')).join('')}</g>`) + w + (vol < .3 ? G(288, 66, T(0, 0, 40, '?', '#ffd34d')) : '')
+      + R(136, 142, 140, 12, '#0004', 6) + R(136, 142, 140 * vol, 12, vol > .7 ? '#4fb286' : vol > .3 ? '#ffd34d' : '#d9322e', 6)
+      + G(650, 304, `<g transform="scale(.95)">${Who.gran()}</g>`) + G(336, 312, `<g transform="scale(1.02)">${hero()}</g>`) + G(486, 314 - (talk && who === 'ri' ? Math.abs(Math.sin(t * 9)) * 2 : 0), `<g transform="scale(1)${talk && who === 'ri' ? ' rotate(-2)' : ''}">${Who.ri(1)}</g>`) + G(412, 326, R(-74, -30, 148, 10, '#7d5136', 4) + R(-60, -22, 8, 24, '#6b4a34') + R(52, -22, 8, 24, '#6b4a34') + P('M-14-30q-4-16 14-16t14 16z', '#fff8f4') + C(34, -36, 9, '#fff8f4')));
+    return end > 1.4;
+  });
+  removeEventListener('pointerup', up); h.off(); ov.onpointermove = ov.onpointerdown = null; mus5(.5); closeOv(); return heard;
 }
 
 // ======== joined game ========

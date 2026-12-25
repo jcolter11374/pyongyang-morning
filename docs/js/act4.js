@@ -782,17 +782,9 @@ const X = {
     S.scene = 'quiet'; S.dark = true; S.night = true; S.f.candle = 0; S.f.soup = 0; note(''); mute(.2); ['windG', 'rainG', 'statG'].forEach(g => Snd.lev(g, 0)); render(1); $('#panel').innerHTML = ''; await wait(2800);
     await scene(['jang', 'Pull the door to. Keep pulling, until it stops sounding like anything.', 'There.', 'There’s no speaker in here. It’s the only room in the city without one. They built it so that the Marshal could have a rest from the gratitude.'],
       ['cook', 'We have it for ten minutes. Budge up. I brought the quilt, it was only going in the cupboard. It can go to the cupboard by way of here.'], ['doo', 'Nobody sits in the chair, if you don’t mind. I’ve been sitting in chairs all day.'], ['jang', 'Who’s on the gate?'], ['yun', 'The gate.']);
-    const left = QUIET.slice(); let n = 0, last = 0;
-    while (left.length) {
-      const o = left.map(l => l[1]).concat(n >= 3 ? ['(Just sit.)'] : []);
-      const i = await ask('jang', n ? ['', 'What else?', 'Go on. There’s time.', 'You can ask. It doesn’t go anywhere.', 'Anything else?'][n] || 'What else?' : 'You can say things in here, if you’ve got any.', o);
-      if (i >= left.length) break; const t = left.splice(i, 1)[0]; await scene(...t[2]); n++; S.f['q_' + t[0]] = 1;
-      if (n === 2) {
-        await say('cook', 'Here. Eat that while you’re thinking. It isn’t stolen. I’m allowed to taste, and I’m tasting it with your mouth.'); S.f.soup = 1; render(1);
+    const sewn = []; $('#panel').innerHTML = ''; const sit = await sewTask(sewn, 2); if (!sit) { await say('cook', 'Here. Eat that while you’re thinking. It isn’t stolen. I’m allowed to taste, and I’m tasting it with your mouth.'); S.f.soup = 1; render(1);
         const c = talkBox('cook', 'It’s the soup from upstairs, before it went cold.'); c.innerHTML = '<button>Eat</button>'; await press(c.firstChild); $('#panel').innerHTML = ''; await wait(2600);
-        await say('cook', 'When did you last have… no. Don’t tell me. Have the rest.');
-      }
-    }
+        await say('cook', 'When did you last have… no. Don’t tell me. Have the rest.'); S.f.soup = 0; $('#panel').innerHTML = ''; await sewTask(sewn, 9); }
     S.f.soup = 0; render(1); $('#panel').innerHTML = ''; await wait(1800); S.f.candle = 1; render(1); await wait(2200);
     await scene(['shin', 'Look there. Somebody’s got a candle.'], ['jang', 'Which is that?']);
     await ask('jang', 'Is that yours?', ['That’s my grandmother.', 'Third floor. She’s waiting up.', '(Nod.)']);
@@ -1272,6 +1264,37 @@ const BTN = (m, i, t) => `<button data-m="${m}">${i ? `<i>${i}</i>` : ''}${t}</b
 // where the mouse is, in the units of the picture
 const mouse2 = f => { const sv = q2('.scene svg'); ov.onpointermove = ov.onpointerdown = e => { if (e.target.closest('.moves')) return; const m = sv.getScreenCTM(); f((e.clientX - m.e) / m.a, (e.clientY - m.f) / m.d, e.type === 'pointerdown'); }; };
 
+// Talking as a thing to do: a row of people with something to say, and somebody walking behind them who looks up from time to time.
+// Hold to listen, let go while she looks. folk: { k, art, x, y, s, lines, cover }, one of them may be { lean } instead of lines.
+// o: { cls, head, start, back, watcher, by, wx, caught, done }. Returns { caught, leaned }.
+async function whisperTask(folk, o) {
+  const watch = o.by || 'Leader Ri', head = typeof o.head === 'function' ? o.head : () => o.head;
+  page2(head(0), o.back + '<g id="wb"></g><g id="wf"></g>', o.start, BTN('left', '◀', 'Left') + BTN('a', '', 'Hold: listen') + BTN('right', '▶', 'Right')); ov.classList.add('own', 'whisper');
+  const h = hands(), st = folk.map(() => ({ i: 0, n: 0, wait: 0, done: 0 })), need = folk.filter(f => f.lines).length, REACH = 175, A = 40, B = 720;
+  let sel = o.first || 0, bx = folk[sel].x + 56, t = 0, rx = o.wx || 640, rd = -1, mode = 0, mt = 3.4, caught = 0, leaned = 0, shy = 0, said = 0, end = 0, tap = 0, down = 0, walk = 0;
+  mouse2((mx, my, dn) => { if (dn) { let b = 0; folk.forEach((f, i) => { if (Math.abs(f.x - mx) < Math.abs(folk[b].x - mx)) b = i; }); if (b === sel) down = 1; else tap = b + 1; } }); const up = () => down = 0; addEventListener('pointerup', up);
+  const c = q2('.cap'), show = (s, n) => { const a = document.createElement('span'), b = document.createElement('span'); a.textContent = s.slice(0, n); b.textContent = s.slice(n); b.style.opacity = 0; const o2 = document.createElement('span'); o2.append(a, b); c.replaceChildren(o2); };
+  await frames(dt => {
+    h.read(); t += dt; mt -= dt; shy -= dt; if (mt <= 0) { mode = (mode + 1) % 3; mt = mode === 0 ? 2.6 + Math.random() * 2.4 : mode === 1 ? .85 : 1.6; if (mode === 1) Snd.fx('step'); if (mode === 0 && Math.random() < .4) rd = -rd; }
+    if (mode === 0) { rx += rd * 74 * dt; walk += dt; if (rx < A) rd = 1; if (rx > B) rd = -1; }
+    if (h.dir === 'left' || h.dir === 'right' || tap) { const was = sel; sel = tap ? tap - 1 : Math.max(0, Math.min(folk.length - 1, sel + (h.dir === 'left' ? -1 : 1))); tap = 0; if (sel !== was) Snd.fx('click'); }
+    const f = folk[sel], s = st[sel], to = f.x + (f.x > 640 ? -58 : 58), near = Math.abs(bx - to) < 14; bx += Math.max(-420 * dt, Math.min(420 * dt, to - bx));
+    const on = (h.hold || down) && near && shy < 0 && !end, seen = mode === 2 && Math.abs(rx - f.x) < REACH;
+    if (on && f.lean && !s.done) { s.n += dt; if (seen) { s.done = 1; leaned = 2; shy = 1.2; cap(f.caught); Snd.fx('creak'); said = t; } else if (s.n > 2.2) { s.done = 1; leaned = 1; cap(f.lean); Snd.fx('creak'); said = t; } }
+    else if (on && !s.done) {
+      if (seen) { caught++; shy = 1.4; s.n = 0; S.hes++; Snd.fx('yun' in Snd ? 'yun' : 'click'); cap(f.cover || o.caught[(caught - 1) % o.caught.length]); said = t; }
+      else { const L = f.lines[s.i]; if (s.n < L.length) { const w = Math.floor(s.n / 5); s.n += dt * 25; show(L, Math.ceil(s.n)); if (Math.floor(s.n / 5) !== w) Snd.note(170 + (sel * 53) % 150 + Math.random() * 24, Snd.now(), .05, .035, 'triangle'); s.wait = 1; } else if ((s.wait -= dt) < 0) { s.n = 0; if (++s.i >= f.lines.length) { s.done = 1; Snd.fx('ok'); said = t; if (f.after) cap(f.after); } } }
+    }
+    const got = st.filter((q, i) => q.done && folk[i].lines).length; head2(end ? o.done : head(got, need));
+    if (got === need) { if (!end) { end = .01; mode = 0; mt = 9; } end += dt; }
+    put2('#wb', (o.sky ? o.sky(got / need, t) : '') + (mode ? E(rx, 262, REACH, 22, '#fff3b0', `opacity="${mode === 1 ? .35 : .8}"`) : '') + G(rx, 252 - (mode ? 0 : Math.abs(Math.sin(walk * 6)) * 3), `<g transform="scale(${rd < 0 && !mode ? -.92 : .92} .92)">${o.watcher(mode)}</g>` + (mode ? G(0, -176, mode === 1 ? T(0, 0, 30, '…', '#3a2430') : C(-13, 0, 11, '#fff') + C(13, 0, 11, '#fff') + C(-13, 2, 5, '#33222b') + C(13, 2, 5, '#33222b')) : '')));
+    put2('#wf', folk.map((q, i) => G(q.x, (q.y || 314) + (i === sel && on && !q.lean ? -2 : 0), `<g transform="scale(${q.s || .9})${i === sel && on ? ' rotate(' + (q.x > 640 ? -3 : 3) + ')' : ''}">${q.art()}</g>` + (st[i].done || end ? '' : G(q.lean ? 0 : 0, q.top || -132, P('M-22-15h44q9 0 9 9v12q0 9-9 9h-14l-8 9-8-9h-14q-9 0-9-9v-12q0-9 9-9z', i === sel ? '#ffd34d' : '#fffaf0') + T(0, 8, q.lean ? 15 : 24, q.lean ? 'lean' : '…', '#3a2430'))))).join('')
+      + G(bx, 326, `<g transform="scale(${f.x > 640 ? 1 : -1} 1) rotate(${on ? -5 : 0})">${hero()}</g>`));
+    if (t - said > 9 && !on && !end) { said = t; cap(`Hold the button to listen. Let go when ${watch} looks up, or go to somebody she isn’t near.`); }
+    return end > 1.8;
+  });
+  removeEventListener('pointerup', up); h.off(); ov.onpointermove = ov.onpointerdown = null; return { caught, leaned };
+}
 // ======== act 4: rooms/act4-a-rooms.js ========
 // Act four in rooms that fill the window: the foot of the hill, the gate, and the inside of a house that is always about to be lived in.
 // The furniture was drawn for smaller rooms (../pyongyang-morning-act4/js/house.js). piece() lifts one thing out of there and stands it somewhere else.
@@ -1600,12 +1623,12 @@ pillowTask = async function () {
 slipperTask = async function () {
   const slip = (x, y, a, up) => `<g transform="translate(${x} ${y - up}) rotate(${a})">${E(0, up, 34, 12, '#0002') + E(0, -8, 36, 15, '#b5322f') + E(12, -12, 20, 9, '#6d1f22') + L('M-22-18q12 8 24-2', '#f1c95d', 4)}</g>`;
   page2('Walk them in', wall4('#7f9fb5', '#a87843', 236) + R(-1800, 150, 4400, 86, '#5c7a92') + R(-1800, 146, 4400, 7, '#e6bd62') + [-560, 120, 640, 1100].map(x => R(x - 62, 6, 124, 118, '#e6bd62', 4) + R(x - 52, 16, 104, 98, '#c8d6dc') + P(`M${x - 72} 0h52q-4 80-46 130h-6zM${x + 72} 0h-52q4 80 46 130h6z`, '#a63b41')).join('') + E(380, 300, 470, 34, '#9e2f35') + E(380, 300, 452, 27, 'none', 'stroke="#e6bd62" stroke-width="4"') + '<g id="fl">' + [...Array(44)].map((_, i) => R(-900 + i * 60, 262, 56, 5, '#8f6432', 2)).join('') + '</g><g id="wl"></g>', 'He paces at night, thinking of us. Left foot, right foot, and don’t hurry.', LR4('', 'Left foot', 'Right foot')); ov.classList.add('pace'); const h = hands();
-  let n = 0, foot = 0, t = 0, last = -1, x = 380, dir = 1, lift = 0, think = 0, slipd = 0; const thoughts = { 6: ['Stop! He’s thinking about the harvest.', 2.4], 13: ['Stop. He has remembered a bridge.', 2] };
+  let n = 0, foot = 0, t = 0, last = -1, x = 380, dir = 1, lift = 0, think = 0, slipd = 0; const thoughts = { 3: ['Stop! He’s thinking about the harvest. It takes a while, there’s so much of it.', 2.4], 7: ['Stop. He has remembered a bridge.', 2] };
   await frames(dt => {
     h.read(); t += dt; lift = Math.max(0, lift - dt * 2.4); think -= dt; const d = h.dir === 'left' ? 0 : h.dir === 'right' ? 1 : -1;
-    if (d >= 0) { if (think > 0) { Snd.fx('step'); cap('That was a step! In the middle of a thought! It’ll have to be thought again.'); think = 2; } else if (t - last < .42) { Snd.fx('click'); if (slipd++ % 2 === 0) cap('That’s hurrying. He never hurries. Things wait.'); last = t; } else if (d !== foot) { Snd.fx('click'); cap('The same foot twice. That would be a hop.'); } else { foot = 1 - foot; n++; last = t; lift = 1; Snd.fx('step'); x += dir * 34; if (n === 10) { dir = -1; cap('And back again.'); } if (thoughts[n]) { cap(thoughts[n][0]); think = thoughts[n][1]; head2('Think'); } } }
+    if (d >= 0) { if (think > 0) { Snd.fx('step'); cap('That was a step! In the middle of a thought! It’ll have to be thought again.'); think = 2; } else if (t - last < .42) { Snd.fx('click'); if (slipd++ % 2 === 0) cap('That’s hurrying. He never hurries. Things wait.'); last = t; } else if (d !== foot) { Snd.fx('click'); cap('The same foot twice. That would be a hop.'); } else { foot = 1 - foot; n++; last = t; lift = 1; Snd.fx('step'); x += dir * 58; if (n === 5) { dir = -1; cap('And back again.'); } if (thoughts[n]) { cap(thoughts[n][0]); think = thoughts[n][1]; head2('Think'); } } }
     if (think <= 0) head2(foot ? 'Right foot' : 'Left foot'); const a = foot ? 0 : 1;
-    put2('#wl', G(x, 296, (think > 0 ? G(74, -176, E(0, 0, 54, 30, '#fff') + C(-44, 32, 8, '#fff') + (n < 10 ? [0, 1, 2].map(i => L(`M${-18 + i * 18} 16v-30m-6 10l6-10 6 10`, '#c99a3a', 4)).join('') : L('M-34 12q34-40 68 0M-34 12v8M34 12v8M0-8v20', '#77828e', 5))) : '') + `<g transform="translate(0 ${-8 - lift * 5}) scale(${dir} 1)">${maid()}</g>` + slip(-20, 6, 0, a === 0 ? lift * 16 : 0) + slip(24, 14, 0, a === 1 ? lift * 16 : 0))); return n >= 20;
+    put2('#wl', G(x, 296, (think > 0 ? G(74, -176, E(0, 0, 54, 30, '#fff') + C(-44, 32, 8, '#fff') + (n < 5 ? [0, 1, 2].map(i => L(`M${-18 + i * 18} 16v-30m-6 10l6-10 6 10`, '#c99a3a', 4)).join('') : L('M-34 12q34-40 68 0M-34 12v8M34 12v8M0-8v20', '#77828e', 5))) : '') + `<g transform="translate(0 ${-8 - lift * 5}) scale(${dir} 1)">${maid()}</g>` + slip(-20, 6, 0, a === 0 ? lift * 16 : 0) + slip(24, 14, 0, a === 1 ? lift * 16 : 0))); return n >= 10;
   });
   h.off(); Snd.fx('ok'); head2('Step out of them'); cap('Somebody stepped out of these while thinking about a bridge. Mr. Do has tears in his eyes. He says it’s his turn tomorrow.'); await done2('Tiptoe away'); closeOv();
 };
@@ -1732,7 +1755,9 @@ joys = () => {
   if (f.leave) return [j(f.weighed, 'Leave with nothing'), ['Look forward to next time']];
   if (f.hushed) return [['Enjoy the quiet room', 1], j(f.kite, 'Leave the kite where it is'), ['Say goodbye to Housekeeper Jang']];
   if (f.served) return [['Serve dinner', 1], j(f.lamps, 'Light the house by eight')];
-  return [j(f.rice, 'Choose his rice'), j(f.sorted, 'Find a home for the deliveries'), j(f.bath, 'Draw the bath'), ...(f.sorted ? [j(f.carp, 'Retire yesterday’s buns')] : []), j(f.wing, 'Give the quilt to the gift wing'), j(parts().length === 4, `Make it look as if he sleeps here${f.doo && parts().length < 4 ? ` (${parts().length} of 4)` : ''}`), ['Serve dinner']];
+  // what the room she's in needs comes first, because the first thing left is what the corner of the screen says
+  const L = [j(f.rice, 'Choose his rice'), j(f.sorted, 'Find a home for the deliveries'), j(f.bath, 'Draw the bath'), ...(f.sorted ? [j(f.carp, 'Retire yesterday’s buns')] : []), j(f.wing, 'Give the quilt to the gift wing'), j(parts().length === 4, `Make it look as if he sleeps here${f.doo && parts().length < 4 ? ` (${parts().length} of 4)` : ''}`), ['Serve dinner']], here = { room: /sleeps here/, bath: /bath|buns/, pantry: /rice|deliveries/, wing: /quilt/ }[S.scene];
+  return here ? L.filter(l => here.test(l[0])).concat(L.filter(l => !here.test(l[0]))) : L;
 };
 goal = (old => () => {
   const f = S.f, s = S.scene; if (!f.gift || f.leave || f.hushed || S.dark || !['hall', 'pantry'].includes(s)) return old();
@@ -1846,6 +1871,54 @@ end = () => {
   $('#full').innerHTML = `<div id="end"><h1>A perfect visit!</h1><p>Act four is complete. Here is what happened.</p><dl>${rows.map(r => `<div><dt>${r[0]}</dt><dd>${r[1]}</dd></div>`).join('')}</dl><p>Act five has already been rehearsed.</p><button id="re">Have the same day again</button></div>`;
   $('#full').scrollTop = 0; $('#re').onclick = () => title();
 };
+
+// ======== act 4: rooms/act4-d-more.js ========
+// One more thing to do in act four: the quiet room, where they mend the quilt in the dark while they talk.
+// Each patch is something Bora could ask about. Up and down is the needle; every stitch lets somebody say a little more.
+const SEW = { patch: [
+  ['#6b5f86', () => R(-26, -10, 52, 30, '#a99cc4') + P('M-32-10L0-34 32-10z', '#8a5f6c') + [-16, 0, 16].map(x => R(x - 4, -2, 8, 10, '#ffd98a')).join('')],
+  ['#5d6d7e', () => C(0, 4, 22, '#c9783c') + P('M-12-16q12-10 24 0-12 8-24 0z', '#4f7a55') + P('M12-2a12 12 0 0 1 12 12l-6-3-3 5-4-6z', '#5d6d7e')],
+  ['#6e6a58', () => R(-30, -14, 36, 26, '#8e8a72', 3) + R(8, -6, 20, 18, '#a7a288', 3) + C(-16, 16, 7, '#3a3642') + C(16, 16, 7, '#3a3642')],
+  ['#59706a', () => P('M0-22q26 24 24 38h-48q-2-14 24-38z', '#e6e0d2') + R(-10, 2, 20, 14, '#3a4a46', 2)],
+  ['#7a5c68', () => P('M-20-24h40l6 44q-26 8-52 0z', '#cbbfb4') + L('M-28-24h56', '#a4988f', 5) + L('M-6 0h12M-6 6h7', '#7a5c68', 2)],
+  ['#4d5a7c', () => C(0, -4, 17, '#ffd98a') + R(-7, 12, 14, 9, '#a9a3b8', 2) + C(0, -4, 27, '#ffd98a', 'opacity=".2"')]
+], folk: { shin: 120, cook: 250, bora: 380, jang: 510, doo: 640, yun: 760 }, name: { jang: 'Jang', cook: 'Ok-ja', doo: 'Mr. Do', shin: 'Shin', yun: 'Han' } };
+async function sewTask(sewn, till) {
+  const ST = 12, px = i => 65 + i * 126, art = { shin: () => Who.shin(), cook: () => Who.cook(), jang: () => Who.jang(), doo: () => Who.doo(), yun: () => (Who.han || Who.yun)(), bora: () => hero() };
+  page2('', R(-1800, -900, 4400, 2400, '#2f2938') + [...Array(80)].map((_, i) => R(-700 + i % 20 * 110 + (i / 20 | 0) % 2 * 55, -190 + (i / 20 | 0) * 92, 104, 86, '#393145', 16)).join('') + '<g id="qf"></g><g id="qq"></g>', sewn.length ? 'What else?' : 'The quilt has come undone at the patches. You can sew, and you can ask. It doesn’t go anywhere.', '', '0 0 760 330');
+  ov.classList.add('own', 'still', 'dark', 'sew4'); const buttons = () => { q2('.moves').innerHTML = BTN('left', '◀', '') + BTN('up', '▲', 'Needle up') + BTN('down', '▼', 'Needle down') + BTN('right', '▶', '') + (sewn.length >= 3 ? BTN('a', '', 'Just sit') : ''); h.on(); };
+  const h = hands(); buttons(); let sel = QUIET.findIndex(q => !sewn.includes(q[0])), k = 0, up = 1, needle = 0, t = 0, who = '', lines = null, li = 0, shown = 0, goal = 0, hold = 0, rest = 0; const did = sewn.length;
+  const ask4 = () => cap(sewn.includes(QUIET[sel][0]) ? 'That one’s mended.' : `“${QUIET[sel][1]}”`), c = q2('.cap'), put = (s, n) => { const a = document.createElement('span'), b = document.createElement('span'); a.textContent = s.slice(0, n); b.textContent = s.slice(n); b.style.opacity = 0; const o2 = document.createElement('span'); o2.append(a, b); c.replaceChildren(o2); };
+  mouse2((x, y, dn) => { if (!dn || lines) return; const i = Math.round((x - 65) / 126); if (y > 175 && i >= 0 && i < 6) { sel = i; ask4(); } }); let sits = 0;
+  await frames(dt => {
+    h.read(); t += dt; needle += ((up ? 0 : 1) - needle) * Math.min(1, dt * 16);
+    if (!lines) {
+      if (h.dir === 'left' || h.dir === 'right') { let n = sel; do n = (n + (h.dir === 'left' ? 5 : 1)) % 6; while (sewn.includes(QUIET[n]?.[0])); sel = n; ask4(); Snd.fx('click'); }
+      if (h.a && sewn.length >= 3 && t > .5) { sits = 1; return true; }
+      if ((h.dir === 'up' || h.dir === 'down') && t > .5 && !sewn.includes(QUIET[sel][0])) { lines = QUIET[sel][2].flatMap(([w, ...l]) => l.map(x => [w, x])); li = -1; goal = shown = 0; k = 0; hold = 0; up = h.dir === 'up'; }
+    }
+    if (lines) {
+      // a stitch: the needle goes the other way from last time
+      if ((h.dir === 'up' && !up || h.dir === 'down' && up) && hold <= 0) {
+        up = h.dir === 'up'; Snd.note(up ? 330 : 247, Snd.now(), .05, .03, 'sine'); hold = .34; k++;
+        if (li < 0 || goal >= lines[li][1].length) { if (li + 1 >= lines.length) { lines = null; sewn.push(QUIET[sel][0]); S.f['q_' + QUIET[sel][0]] = 1; who = ''; Snd.fx('ok'); k = 0; if (sewn.length === till || sewn.length === QUIET.length) { rest = .01; return false; } buttons(); sel = QUIET.findIndex(q => !sewn.includes(q[0])); cap(['', 'What else?', 'Go on. There’s time.', 'You can ask. It doesn’t go anywhere.', 'Anything else?'][sewn.length] || 'What else?'); return false; } li++; shown = goal = 0; who = lines[li][0]; }
+        goal = Math.min(lines[li][1].length, goal + 24);
+        const L = lines[li][1]; while (goal < L.length && L[goal] !== ' ') goal++;
+      }
+      hold -= dt; if (lines && li >= 0) { shown = Math.min(goal, shown + dt * 46); put(`${SEW.name[who]}: “${lines[li][1]}”`, SEW.name[who].length + 3 + Math.ceil(shown) + (shown >= lines[li][1].length ? 1 : 0)); }
+      q2('.moves').querySelectorAll('button').forEach(b => b.classList.toggle('hint', b.dataset.m === (up ? 'down' : 'up')));
+    }
+    const all = lines ? lines.reduce((a, l) => a + Math.ceil(l[1].length / 24), 0) : 1;
+    put2('#qf', Object.entries(SEW.folk).map(([w, x]) => G(x, 214 + (w === who ? Math.sin(t * 7) * 1.5 : 0), `<g transform="scale(${w === 'bora' ? 1.02 : .98})" opacity="${w === who || w === 'bora' ? 1 : .55}">${art[w]()}</g>`)).join(''));
+    put2('#qq', P('M-700 206q380-32 640-10 120-22 220-6 110 14 220-4 110-16 220 4 100 14 220-6 300-20 700 14v300H-700z', '#463c55') + QUIET.map((q, i) => {
+      const ok = sewn.includes(q[0]), on = i === sel && !rest, n = ok ? ST * 2 + 14 : lines && on ? Math.round(k / all * (ST * 2 + 14)) : 0, X = px(i), Y = 254, w = 104, hh = 92, per = 2 * (w + hh), open = !ok && !(lines && on);
+      const st = [...Array(n)].map((_, j) => { let d = (j + .5) / (ST * 2 + 14) * per, a, b, v = 0; if (d < w) { a = -w / 2 + d; b = -hh / 2; } else if ((d -= w) < hh) { a = w / 2; b = -hh / 2 + d; v = 1; } else if ((d -= hh) < w) { a = w / 2 - d; b = hh / 2; } else { a = -w / 2; b = hh / 2 - (d - w); v = 1; } return v ? L(`M${a - 5} ${b}h10`, '#e9dfe6', 2.500) : L(`M${a} ${b - 5}v10`, '#e9dfe6', 2.500); }).join('');
+      return `<g transform="translate(${X} ${Y}) rotate(${open ? (i % 2 ? 3 : -4) : 0})"><g opacity="${on || ok ? 1 : .6}">${R(-w / 2, -hh / 2, w, hh, SEW.patch[i][0], 5, on ? 'stroke="#ffcf7a" stroke-width="3"' : '')}${SEW.patch[i][1]()}</g>${st}</g>`; }).join('')
+      + (lines ? G(px(sel) + 62, 214 - 26 + needle * 34, L('M0 18V-24', '#dfe3ea', 3) + `<ellipse cx="0" cy="-26" rx="3" ry="5" fill="none" stroke="#dfe3ea" stroke-width="2"/>` + L('M0-28q30-26 54 6', '#e9dfe6', 1.500)) : ''));
+    if (rest) return (rest += dt) > 1.6; return false;
+  });
+  h.off(); ov.onpointermove = ov.onpointerdown = null; closeOv(); return sits;
+}
 
 // ======== joined game ========
 const ownTitle = title, ownEnd = end;
