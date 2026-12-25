@@ -55,3 +55,39 @@ async function accordionTask(lines) {
   });
   removeEventListener('pointerup', up); h.off(); ov.onpointermove = ov.onpointerdown = null; mus5(.5); closeOv(); return heard;
 }
+
+// ---- the telephone can hear whether you're smiling ----
+// The smile sinks by itself. Hold to lift it, and keep it off the top: the voice only goes on while it can hear the right amount.
+async function phoneTask(lines) {
+  page2('Smile, so that they can hear it', R(-1800, -900, 4400, 2400, '#eab0a7') + [-330, -190, -50, 690, 830, 970].map(x => R(x - 6, 24, 92, 122, '#fbf1e6', 4) + R(x, 30, 80, 110, '#bcd6da', 2)).join('') + R(-1800, 270, 4400, 1300, '#c3b8a6') + '<g id="ph"></g>', 'Hold to lift the corners. Let go before it’s too much. They can hear teeth.', BTN('a', '', 'Hold: smile'), '0 8 760 316');
+  ov.classList.add('own', 'phone5'); const h = hands(), tell = telling(lines.map(s => ['Telephone', s]), 40); let v = .35, dv = 0, t = 0, md = 0, end = 0, out = 0, inn = 0, all = 0, said = 0; mouse2((x, y, d) => { if (d) md = 1; }); const up = () => md = 0; addEventListener('pointerup', up);
+  await frames(dt => {
+    h.read(); t += dt; dv += ((h.hold || md ? .62 : -.42) - dv) * Math.min(1, dt * 5); v = near5(v + dv * dt, 0, 1); if (v === 0 || v === 1) dv = 0;
+    const lo = .46, hi = .8, ok = v > lo && v < hi; if (t > 2.5 && !end) { all += dt; if (ok) { inn += dt; out = 0; tell.tick(dt); if (tell.pull() && tell.over) { end = .01; Snd.fx('ok'); } else if (tell.shown < tell.goal && (t * 14 | 0) !== said) { said = t * 14 | 0; if (said % 2) Snd.note(300 + Math.random() * 60, Snd.now(), .04, .02, 'square'); } } else { out += dt; if (out > .9 && out - dt <= .9) { Snd.fx('click'); cap(v < lo ? ['“You have stopped smiling. We heard it go.”', '“Is there something the matter with the line? It sounds like a face.”'][S.hes++ % 2] : ['“That is too much. What have you heard?”', '“That was nearly a laugh. Who is there with you?”'][S.hes++ % 2]); } } }
+    if (end) end += dt; head2(end ? 'They’ve hung up' : ok ? 'They can hear it' : v < .5 ? 'They can’t hear it' : 'They can hear too much');
+    const m = { c: v * 11, k: 2 + v * 6, e: v > hi ? 8 : 2 }, col = ok ? '#4fb286' : '#d9322e';
+    put2('#ph', `<g data-v="${v.toFixed(3)}"></g>` + R(150, 30, 96, 140, '#4b3a34', 10) + R(162, 76, 72, 80, '#6a544b', 6) + C(198, 116, 26, '#e9dfd2') + C(198, 116, 9, '#4b3a34') + [0, 1, 2, 3, 4, 5, 6].map(i => C(198 + Math.cos(i * .8 - .6) * 18, 116 + Math.sin(i * .8 - .6) * 18, 3, '#6a544b')).join('') + L(`M198 170Q210 262 ${330} 226`, '#2a2222', 5)
+      + G(392, 480, `<g transform="scale(2.35)">${hero()}</g>`) + E(392, 240, 27, 14, '#f5cfb1') + (v > hi ? P(`M372 234q20 ${8 + v * 30} 40 0z`, '#a5333a') + P('M375 235h34l-2 5h-30z', '#fff') : L(`M374 ${240 - (v - .4) * 12}Q392 ${240 + (v - .4) * 40} 410 ${240 - (v - .4) * 12}`, '#33222b', 4.500)) + L('M322 178q-16 34 6 58', '#2a2222', 17) + C(320, 176, 15, '#2a2222') + C(334, 238, 15, '#2a2222')
+      + R(560, 30, 40, 226, '#fffaf0', 20) + R(566, 256 - hi * 226, 28, (hi - lo) * 226, '#4fb286', 6, 'opacity=".55"') + C(580, 246 - v * 206, 17, col, 'stroke="#fff" stroke-width="4"') + T(638, 60, 17, 'too much', '#8c4a42') + T(634, 256 - (hi + lo) / 2 * 226 + 6, 19, 'gladly', '#2f7f5f') + T(630, 244, 17, 'silence', '#8c4a42'));
+    return end > 1.4;
+  });
+  removeEventListener('pointerup', up); h.off(); ov.onpointermove = ov.onpointerdown = null; closeOv(); S.f.phone = Math.round(inn / Math.max(.1, all) * 100);
+}
+
+// ---- stars, which nobody has ordered ----
+// Look about in the dark. Wherever Bora looks for a moment a star comes out, and Comrade Jin counts it, and says a bit more.
+async function starTask(lines) {
+  page2('', '<defs><radialGradient id="gz"><stop stop-color="#5d5f9a" stop-opacity=".75"/><stop offset="1" stop-color="#5d5f9a" stop-opacity="0"/></radialGradient></defs>' + R(-1800, -900, 4400, 2400, '#0d0e22') + '<g id="sr"></g>', 'Look about. They come out if you look at them for a moment.', BTN('left', '◀', '') + BTN('up', '▲', '') + BTN('down', '▼', '') + BTN('right', '▶', ''), '0 0 760 324');
+  ov.classList.add('own', 'still', 'dark', 'stars5'); const h = hands(), tell = telling(lines, 44), found = []; let x = 380, y = 120, to = null, t = 0, gap = 0, end = 0, n = 0, last = [380, 120]; mouse2((mx, my) => { to = [mx, my]; });
+  const make = () => { let b; for (let i = 0; i < 30; i++) { b = [70 + Math.random() * 620, 34 + Math.random() * 150]; if (Math.hypot(b[0] - last[0], b[1] - last[1]) > 130 && !(b[0] > 220 && b[0] < 520 && b[1] > 118) && found.every(f => Math.hypot(f[0] - b[0], f[1] - b[1]) > 44)) break; } return { x: b[0], y: b[1], v: 0 }; }; let near = [make(), make()];
+  await frames(dt => {
+    h.read(); t += dt; tell.tick(dt); if (h.x || h.y) to = null; let vx = h.x, vy = h.y; if (to) { const d = Math.hypot(to[0] - x, to[1] - y); if (d > 6) { vx = (to[0] - x) / d; vy = (to[1] - y) / d; } } x = near5(x + vx * 260 * dt, 30, 730); y = near5(y + vy * 240 * dt, 16, 206);
+    for (const s of near) if (!end && Math.hypot(s.x - x, s.y - y) < 40) { s.v += dt * 1.7; if (s.v >= 1 && tell.ready() && t > 1.4) { s.got = 1; found.push([s.x, s.y]); last = [s.x, s.y]; n++; Snd.note([523, 587, 659, 784, 880][n % 5], Snd.now(), .5, .03, 'sine'); tell.pull(); if (tell.over) { end = .01; Snd.fx('ok'); } } else s.v = Math.min(1, s.v); } else s.v = Math.max(0, s.v - dt * .5);
+    near = near.map(s => s.got ? make() : s); if (end) end += dt;
+    const tw = (a, b, k, r = 4) => `<g opacity="${k.toFixed(2)}">${C(a, b, r * 3.4, '#cfd6ff', 'opacity=".16"') + P(`M${a} ${b - r * 2}l${r * .5} ${r * 1.5} ${r * 1.5} ${r * .5}-${r * 1.5} ${r * .5}-${r * .5} ${r * 1.5}-${r * .5}-${r * 1.5}-${r * 1.5}-${r * .5} ${r * 1.5}-${r * .5}z`, '#fffbe6')}</g>`;
+    put2('#sr', `<g data-gx="${x}" data-gy="${y}"></g>` + near.map(s => `<g data-st="1" data-sx="${s.x}" data-sy="${s.y}"></g>`).join('') + `<circle cx="${x}" cy="${y}" r="92" fill="url(#gz)"/>` + found.map(([a, b], i) => tw(a, b, .75 + .25 * Math.sin(t * 2 + i * 1.7), 4 + i % 3)).join('') + near.map(s => tw(s.x, s.y, .16 + .1 * Math.sin(t * 3 + s.x) + s.v * .75, 3 + s.v * 2.5)).join('') + (end ? [...Array(60)].map((_, i) => C(20 + i * 197.3 % 720, 14 + i * 61.8 % 200, i % 4 ? 1.5 : 2.5, '#fff', `opacity="${Math.min(.8, end * .6)}"`)).join('') : '')
+      + P('M-1800 236h1900v-26h90v26h520v-40h110v40h1900v900H-1800z', '#070814') + `<g opacity=".72">` + G(300, 322, `<g transform="scale(.95)">${Who.jin(1)}</g>`) + G(440, 324, `<g transform="scale(1)">${hero()}</g>`) + '</g>' + (n ? T(600, 300, 34, 42 + n, '#8f93c9') : ''));
+    return end > 2.4;
+  });
+  h.off(); ov.onpointermove = ov.onpointerdown = null; closeOv(); S.f.starsSeen = 42 + n;
+}

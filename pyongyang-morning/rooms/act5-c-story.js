@@ -97,9 +97,7 @@ Object.assign(D, {
   async tel() {
     if (S.dark || S.step !== 'tel7') return D5.tel(); S.ring = 0; render(1);
     await say('tel', 'Building 14. Is Leader Ri smiling?'); await ask('tel', 'We ask because we can see that they are.', ['Enormously!', 'You can see every tooth!', 'They haven’t stopped since last night!'], 'Hello? We can hear you deciding.');
-    await say('tel', 'And who is this? Is this the child who went up the hill?', 'We have all your certificates. We have your family’s class background, back to a great-grandfather. It’s good. It can be corrected.');
-    await ask('tel', 'Then you are a reliable child. We would like this week’s form done by you.', ['What an honor!', 'I’ve always wanted a form!', 'I’ll use my best pencil!'], 'It is not really a question. It only goes up at the end.');
-    await say('tel', 'Leader Ri usually does it. But Leader Ri is in it.', 'There is a page about a boy. Last night, during the tooth, he said something. We already know what it was.', 'We would like to see whether anybody tells us.'); Snd.fx('click'); await wait(700);
+    await phoneTask(['And who is this? Is this the child who went up the hill?', 'We have all your certificates, and your family’s class background, back to a great-grandfather. It’s good. It can be corrected.', 'Then you are a reliable child. We would like this week’s form done by you.', 'Leader Ri usually does it. But Leader Ri is in it.', 'There is a page about a boy. Last night, during the tooth, he said something. We already know what it was.', 'We would like to see whether anybody tells us.']); render(1); Snd.fx('click'); await wait(700);
     await say('ri', 'They’ve asked for you.', 'No, don’t explain. I know what they sound like when they’ve decided.', 'Here. It’s a good form. I’ve kept it very neat. You’ll find there’s a word that fits every box, and it’s always the same word.');
     give('form'); Snd.fx('ok'); S.step = 'smile7'; note('You have been given the form! Before you begin, the camera would like to look at you.');
   },
