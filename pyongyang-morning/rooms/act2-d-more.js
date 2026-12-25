@@ -1,0 +1,78 @@
+// Two more things to play before he comes: hair in accordance with the socialist lifestyle, and saving what matters from a fire.
+
+// ---- hair ----
+// Every head has a line, and every hair has to stop between it and the scalp. The clippers go round the head, and in and out.
+async function hairTask() {
+  const HEADS = [
+    { id: 'oh', name: 'Mr. Oh', line: 34, skin: '#f0c7a2', c: '#33262a', len: i => 46 + (i * 37) % 30, first: 'Five centimeters is socialist. Anything longer is eating the food that was meant for the brain.', end: 'Mr. Oh looks just as he does on the card.' },
+    { id: 'jin', name: 'Comrade Jin', line: 48, skin: '#e3b18d', c: '#8d8788', len: i => i % 5 === 2 ? 74 + i % 3 * 9 : 5, few: 1, first: 'Over fifty, a man may have seven centimeters, to go over the top. Jin has six hairs, and all of them have applied.', end: 'All six, within the limit. “I’d have liked to be asked,” says Jin.' },
+    { id: 'min', name: 'Min-ho', line: 34, skin: '#f5cfb1', c: '#2d2028', len: i => 42 + (i * 53) % 26, tuft: 1, first: 'Min-ho has a piece that stands up. Leader Ri would like it to sit down, or to stand for something.', end: 'It has stayed down for a whole second. Leader Ri has written “stays down”.' }
+  ];
+  let short = 0;
+  for (const o of HEADS) {
+    page2(o.name, R(-1800, -900, 4400, 2400, '#a9d2cf') + [...Array(30)].map((_, i) => L(`M${-700 + i * 76}-900V252M-1800 ${-780 + i * 76}H2600`, '#fff', 2, 'opacity=".3"')).join('') + R(-1800, 252, 4400, 1300, '#8d7a6a') + R(-1800, 252, 4400, 8, '#0002') + G(622, 128, R(-74, -92, 148, 118, '#fffaf0', 5) + T(0, -64, 15, 'Approved', '#d9322e') + [0, 1, 2, 3, 4, 5].map(i => G(-46 + i % 3 * 46, -26 + (i / 3 | 0) * 42, C(0, 0, 13, '#f0c7a2') + P('M-14-2q0-15 14-15t14 15q-14-7-28 0z', '#33262a'))).join('')) + '<g id="hd"></g>', o.first, BTN('left', '◀', 'Round') + BTN('down', '▼', 'Closer') + BTN('up', '▲', 'Away') + BTN('right', '▶', 'Round'));
+    ov.classList.add('own', 'hair'); const h = hands(), N = 29, H0 = 82, cx = 330, cy = 176, hair = [...Array(N)].map((_, i) => ({ a: (-200 + i * 220 / (N - 1)) * Math.PI / 180, l: o.few && i % 5 !== 2 ? 0 : o.len(i), v: 0 })), bits = []; let ang = -Math.PI * 1.1, rad = 86, t = 0, ok = 0, up = 0, hum = 0, mxy = null, spring = 0;
+    mouse2((x, y) => { mxy = [x, y]; }); const tuft = o.tuft ? hair[14] : null; if (tuft) tuft.l = 78;
+    await frames(dt => {
+      h.read(); t += dt; if (h.x || h.y) { mxy = null; ang += h.x * 1.55 * dt; rad += -h.y * 62 * dt; } else if (mxy) { let a = Math.atan2(mxy[1] - cy, mxy[0] - cx); if (a > Math.PI * .3) a -= Math.PI * 2; ang += Math.max(-2.4 * dt, Math.min(2.4 * dt, a - ang)); const r = Math.hypot(mxy[0] - cx, mxy[1] - cy) - H0; rad += Math.max(-90 * dt, Math.min(90 * dt, r - rad)); }
+      ang = Math.max(-Math.PI * 1.13, Math.min(Math.PI * .13, ang)); rad = Math.max(6, Math.min(96, rad)); let cut = 0; const nod = o.id === 'oh' && t > 4 ? 15 * Math.sin(t * 2.4) * Math.max(0, Math.sin(t * .8)) : 0; if (nod > 9 && !h.nod) { h.nod = 1; cap('Mr. Oh agrees with the loudspeaker, so he nods. Mind the clippers while he’s agreeing.'); }
+      hair.forEach(q => { if (q.l && Math.abs(q.a - ang) < .085 && q.l > rad - nod * Math.sin(ang)) { const rad5 = Math.max(4, rad - nod * Math.sin(ang)); if (q.l - rad5 > .6) cut = 1; if (bits.length < 60 && q.l - rad5 > 2) bits.push({ x: cx + Math.cos(q.a) * (H0 + q.l), y: cy + Math.sin(q.a) * (H0 + q.l), v: 0, s: Math.random() * 90 - 45, l: Math.min(18, q.l - rad5) }); q.l = rad5; if (q.l < 15 && !q.s) { q.s = 1; short++; if (!h.sh) { h.sh = 1; cap('That bit’s rather short. Short is a style, and styles are Western. Leader Ri has colored it in.'); } } } });
+      hum -= dt; if (cut && hum < 0) { hum = .09; Snd.clap(.05); }
+      if (tuft && tuft.l <= o.line && spring < 2 && !up) up = t; if (up && t - up > 1.1) { up = 0; spring++; tuft.l = 66; Snd.fx('peel'); cap(spring === 1 ? 'It has got up again. It isn’t political. It’s just hair.' : 'Again! It must have a very good diet.'); }
+      for (const b of bits) { b.v += 420 * dt; b.y += b.v * dt; b.x += b.s * dt; } while (bits.length && bits[0].y > 330) bits.shift();
+      const left = hair.filter(q => q.l > o.line + 1).length; head2(left ? `${o.name}: ${left} too long` : `${o.name}, according to the lifestyle`); ok = left || up ? 0 : ok + dt; if (t > 14 && left && !h.t1) { h.t1 = 1; cap('The dotted line is the limit. Bring the clippers in to the line, and go once round.'); }
+      const tip = [cx + Math.cos(ang) * (H0 + rad), cy + Math.sin(ang) * (H0 + rad)], deg = ang * 180 / Math.PI, arc = r => { const p = a => `${(cx + Math.cos(a) * r).toFixed(1)} ${(cy + Math.sin(a) * r).toFixed(1)}`; return `M${p(-Math.PI * 1.11)}A${r} ${r} 0 1 1 ${p(Math.PI * .11)}`; };
+      put2('#hd', P(`M${cx - 128} 420q0-150 128-150t128 150z`, '#fffaf0') + `<g transform="translate(0 ${nod.toFixed(1)})">` + R(cx - 24, 236, 48, 44, o.skin) + hair.filter(q => q.l).map(q => L(`M${(cx + Math.cos(q.a) * 60).toFixed(1)} ${(cy + Math.sin(q.a) * 60).toFixed(1)}L${(cx + Math.cos(q.a) * (H0 + q.l)).toFixed(1)} ${(cy + Math.sin(q.a) * (H0 + q.l)).toFixed(1)}`, q.s ? '#5b4a50' : o.c, o.few ? 5 : 19, 'stroke-linecap="round"')).join('') + C(cx, cy, H0 - 2, o.skin) + (o.few ? '' : P(`M${cx - 81} ${cy - 6}q8-78 81-78t81 78q-26-30-81-30t-81 30z`, o.c)) + C(cx - 82, cy + 14, 13, o.skin) + C(cx + 82, cy + 14, 13, o.skin) + E(cx - 28, cy + 6, 6, 9, '#33222b') + E(cx + 28, cy + 6, 6, 9, '#33222b') + (o.id === 'oh' ? C(cx - 28, cy + 6, 21, 'none', 'stroke="#33262a" stroke-width="4"') + C(cx + 28, cy + 6, 21, 'none', 'stroke="#33262a" stroke-width="4"') + L(`M${cx - 7} ${cy + 6}h14`, '#33262a', 4) : '') + E(cx - 48, cy + 32, 13, 8, '#ef9a86', 'opacity=".5"') + E(cx + 48, cy + 32, 13, 8, '#ef9a86', 'opacity=".5"') + L(`M${cx - 20} ${cy + 40}q20 ${ok ? 16 : 4} 40 0`, '#8c3a3a', 5)
+        + L(arc(H0 + o.line), '#d9322e', 4, 'stroke-dasharray="3 11" stroke-linecap="round"') + '</g>' + bits.map(b => L(`M${b.x} ${b.y}l${b.l * .5} ${b.l * .7}`, o.c, 4)).join('') + `<g transform="translate(${tip[0]} ${tip[1]}) rotate(${deg})">${P('M0-19h12v38H0z', '#c9c9d1') + [-14, -7, 0, 7, 14].map(q => L(`M0 ${q}h-7`, '#8d8797', 3)).join('') + R(12, -15, 74, 30, '#3f6d6a', 9) + R(28, -6, 34, 12, '#e8d38c', 4)}</g>`);
+      return ok > .7;
+    });
+    h.off(); ov.onpointermove = ov.onpointerdown = null; Snd.fx('ok'); cap(o.end); await done2(o.id === 'min' ? 'Nobody looks Western' : 'Next head, please'); closeOv();
+  }
+  return short;
+}
+
+// ---- the drill ----
+// Three portraits, held above everything, along a landing and down the stairs. Whatever isn't a portrait can be on fire.
+async function drillTask() {
+  const LONG = 1980, FOLK = [[330, 'gran', '“I’ll bring myself,” says Grandma. “Don’t you worry about me. Is he straight?”'], [640, 'mrs', '“Is there anybody for the baby?” “There’s a list,” says Leader Ri. “She’s on the back.”'], [980, 'oh', '“I’ve got the chair!” says Mr. Oh. “Nobody wants the chair,” says Leader Ri. He puts it back in the fire.'], [1320, 'nabi', 'Nabi is saving herself. She has always been a formalist.'], [1660, 'ri', '“Higher!” says Leader Ri. “Imagine that it’s real! No, don’t imagine that. Just higher.”']];
+  const step = x => x < 760 ? 0 : x < 1000 ? (x - 760) * .42 : x < 1400 ? 101 : x < 1640 ? 101 + (x - 1400) * .42 : 202;
+  page2('Save what matters', '<g id="dl"></g>', 'This is a drill. The building is on fire, in a practice way. First the portraits. Whichever way they lean, step under them.', BTN('left', '◀', 'Step left') + BTN('right', '▶', 'Step right'));
+  ov.classList.add('own', 'drill'); const h = hands(); let x = 90, v = 0, a = .05, w = 0, t = 0, falls = 0, hold = 0, cam = 0, face = 1, best = 0, up = 0, mx = 0; const said = {};
+  const ptr = e => { const m = q2('.scene svg').getScreenCTM(); mx = Math.max(-1, Math.min(1, ((e.clientX - m.e) / m.a - 380) / 150)); }; ov.onpointerdown = e => { if (!e.target.closest('.moves')) ptr(e); }; ov.onpointermove = e => { if (e.buttons && !e.target.closest('.moves')) ptr(e); }; const rel = () => mx = 0; addEventListener('pointerup', rel);
+  const flame = (fx, fy, k, i) => G(fx, fy, `<g transform="scale(${k} ${(k * (1 + Math.sin(t * 7 + i * 2) * .09)).toFixed(3)})">${P('M-34 0q-14-38 12-66 4 16 14 18-4-34 14-52 8 34 24 48 16 24 4 52z', '#ff8a3d') + P('M-16 0q-6-22 8-36 8 10 12 8 12 14 6 28z', '#ffd34d') + smile(-2, -14, .7) + R(-2, 0, 5, 20, '#a87a38')}</g>`);
+  await frames(dt => {
+    h.read(); t += dt; const go5 = h.x || mx; if (hold > 0) { hold -= dt; a += (0 - a) * Math.min(1, dt * 7); w = 0; v = 0; }
+    else {
+      v += (44 + go5 * 74 - v) * Math.min(1, dt * 7); const st = (x > 760 && x < 1000 || x > 1400 && x < 1640) && Math.abs(v) > 14 ? Math.sin(x * .16) * .5 : 0; w += (2.5 * a - 1.15 * go5 + st * .7 + Math.sin(t * 1.1) * .16) * dt; w *= 1 - .25 * dt; a += w * dt; x = Math.max(60, x + v * dt); if (Math.abs(v) > 8) face = v > 0 ? 1 : -1; best = Math.max(best, x);
+      if (Math.abs(a) > .82) { falls++; hold = 1.7; Snd.fx('ri'); a = Math.sign(a) * .82; x = Math.max(60, x - 40); cap(['Caught, by the corner. The floor will have to be criticized.', 'The Dear Leader leaned on the Great Leader. It has been put down as affection.', 'Caught! Nobody saw. Everybody saw. Nobody will say.'][(falls - 1) % 3]); }
+    }
+    for (const f of FOLK) if (!said[f[1]] && x > f[0] - 90 && hold <= 0) { said[f[1]] = 1; cap(f[2]); }
+    cam += (x - 330 - cam) * Math.min(1, dt * 6); const cy = step(x), dy = y => y - cy * .999, FL = 292; head2(`The portraits: ${Math.max(0, Math.round((LONG - x) / 40))} m to safety`);
+    const wallB = [...Array(18)].map((_, i) => { const wx = i * 170 - 260; return R(wx + 40, step(wx + 80) + 92, 74, 130, i % 3 ? '#94623f' : '#3f6d6a', 3) + C(wx + 102, step(wx + 80) + 160, 4, '#e8c867'); }).join('');
+    const pts = []; for (let q = -900; q <= LONG + 1100; q += 20) pts.push(`${q} ${(step(Math.round(q / 40) * 40) + FL - 52).toFixed(1)}`);
+    const stairs = `M-900 1400L${pts.join('L')}V1400z`;
+    const fr = Leaders.ids.map((id, i) => R(-37, -96 - i * 98, 74, 94, '#8a5a24', 3) + R(-33, -92 - i * 98, 66, 86, '#dba83c', 2) + Leaders.svg(id, 58, 78, -29, -88 - i * 98)).join('');
+    put2('#dl', R(-1800, -900, 4400, 2400, '#e7c7a4') + `<g transform="translate(${-cam} ${26 - cy})">${wallB + P(stairs, '#a9968c') + L(`M-900 ${FL - 52}L${pts.join('L')}`, '#fff', 4, 'opacity=".5"') + [180, 520, 860, 1180, 1520, 1800].map((q, i) => flame(q, step(q) + 236, 1.05, i)).join('') + G(LONG + 70, step(LONG) + 240, R(-60, -200, 130, 200, '#bfe3ee', 4) + T(5, -170, 20, 'Safety', '#d9322e'))
+      + FOLK.map(f => G(f[0] + 34, step(f[0]) + 246, `<g transform="scale(${f[1] === 'nabi' ? 1.1 : .98})">${Who[f[1]]()}</g>`)).join('')}</g>` + G(x - cam, 288, `<g transform="scale(${face} 1)">${hero()}</g>` + L(`M-16-70L${-12 + a * 10}-${116}M18-70L${14 + a * 10}-${116}`, '#fffaf0', 11) + `<g transform="translate(0 -114) rotate(${(a * 57.3).toFixed(2)}) scale(.47)">${R(-52, -4, 104, 9, '#6d4a2e', 3) + fr}</g>`));
+    return x >= LONG;
+  });
+  h.off(); removeEventListener('pointerup', rel); ov.onpointermove = ov.onpointerdown = null; Snd.fx('ok'); head2('Everybody is safe'); cap(falls ? `All three of them, with ${falls === 1 ? 'one small lean' : falls + ' small leans'}. The residents may come down now, if they’d like to.` : 'All three of them, and never a tilt. The residents may come down now, if they’d like to.'); await done2('What a relief'); closeOv(); return falls;
+}
+
+// ---- where they go in the day ----
+const out2 = D2.out; D2.out = async function () {
+  if (S.p === 2 && !S.f.drill) {
+    Snd.fx('spk'); await say('spk', 'This is a drill, happy residents! If there is ever a fire, the US imperialists will have started it. Please save what is most precious to you. It has been chosen for you.');
+    await ask('mrs', 'What do we take? We’ve only just… we’ve always known what to take.', ['The portraits!', 'Whatever’s highest on the wall!', 'Follow me!'], 'I had my hand on the baby. I expect that comes after.');
+    S.f.leans = await drillTask(); S.f.drill = 1; warm(40); render(1); await say('oh', 'We were very quick. I’ve timed it. If it had been real, there’d have been nothing left but them.'); save();
+  }
+  return out2();
+};
+const practice2 = X2.practice; X2.practice = async () => {
+  if (!S.f.hair) {
+    S.p = 8; S.next = 'practice'; S.scene = 'yard'; S.bx = 830; save(); render(1);
+    await say('ri', 'First, hair. It’s been on the television. “Let us trim our hair in accordance with the socialist lifestyle.” Here are the clippers.', 'It isn’t so that you’ll look like him. Nobody may look like him. It’s so that you’ll look like each other.');
+    S.f.short = await hairTask(); S.f.hair = 1; warm(40); save(); render(1); await say('gran', 'They used to do that with a bowl. You got to eat out of it afterwards.');
+  }
+  return practice2();
+};

@@ -75,7 +75,7 @@ const C = (x, y, r, f, e = '') => `<circle cx="${x}" cy="${y}" r="${r}" fill="${
 const E = (x, y, a, b, f, e = '') => `<ellipse cx="${x}" cy="${y}" rx="${a}" ry="${b}" fill="${f}" ${e}/>`;
 const G = (x, y, s, e = '') => `<g transform="translate(${x} ${y})" ${e}>${s}</g>`;
 const T = (x, y, s, t, f, e = '') => `<text x="${x}" y="${y}" font-size="${s}" fill="${f}" text-anchor="middle" font-family="Jua,sans-serif" ${e}>${t}</text>`;
-const HS = (id, label, s) => `<g class="hs" data-h="${id}" tabindex="0" role="button" aria-label="${label}"><title>${label}</title><g class="a">${s}</g></g>`;
+let HS = (id, label, s) => `<g class="hs" data-h="${id}" tabindex="0" role="button" aria-label="${label}"><title>${label}</title><g class="a">${s}</g></g>`;
 
 const face = (y, r, mood = 0) => E(-r * .38, y, 3, 4, '#33222b') + E(r * .38, y, 3, 4, '#33222b')
   + E(-r * .6, y + r * .38, 5.5, 3.5, '#e58f86', 'opacity=".7"') + E(r * .6, y + r * .38, 5.5, 3.5, '#e58f86', 'opacity=".7"')
@@ -342,7 +342,7 @@ const lan = (k, x, y, S, s = 1) => `<g transform="translate(${x} ${y}) scale(${s
 const glow = '<radialGradient id="gl"><stop stop-color="#ffcf7a" stop-opacity=".6"/><stop offset="1" stop-color="#ffcf7a" stop-opacity="0"/></radialGradient>';
 
 // ---- what is really there ----
-const FAR = [[64, 300], [210, 322], [402, 290], [566, 334], [142, 352], [480, 356], [640, 300], [300, 338], [690, 352], [34, 344], [530, 296], [250, 300]];
+const LIT_FAR = [[64, 300], [210, 322], [402, 290], [566, 334], [142, 352], [480, 356], [640, 300], [300, 338], [690, 352], [34, 344], [530, 296], [250, 300]];
 function realSky(S, id = 'rs') {
   const st = [...Array(80)].map((_, i) => C((i * 137.5) % 1000, (i * 61.8) % 235, i % 7 ? 1.1 : 1.9, '#fff', `opacity="${.35 + i % 5 * .12}"`)).join('');
   let s = `<defs>${glow}<linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#11122a"/><stop offset="1" stop-color="#37345e"/></linearGradient></defs>` + R(0, 0, 1000, 440, `url(#${id})`) + (S.dark || S.f.noDrop ? st : `<g opacity=".25">${st}</g>`);
@@ -350,7 +350,7 @@ function realSky(S, id = 'rs') {
   s += P('M700 400q90-150 200-160t140 60v140H700z', '#1b1a35');
   s += G(880, 236, C(0, 0, 90, '#ffd977', 'opacity=".13"') + R(-36, -16, 72, 36, '#ffe9ae') + P('M-43-16L0-38 43-16z', '#f3c65c') + [-26, -9, 9, 26].map(x => R(x - 3, -11, 6, 28, '#ffc83d')).join(''));
   [[0, 280, 90], [98, 306, 80], [186, 284, 74], [268, 316, 96], [372, 270, 74], [454, 312, 86], [548, 286, 70], [626, 320, 100], [734, 346, 90], [832, 360, 120], [958, 340, 60]].forEach(([x, y, w], i) => { s += R(x, y, w, 440 - y, i % 2 ? '#1c1b34' : '#201f3b'); for (let a = 0; a < Math.floor((w - 12) / 16); a++) for (let b = 0; b < 6; b++) s += R(x + 9 + a * 16, y + 12 + b * 17, 7, 9, '#15142a'); });
-  FAR.slice(0, S.far || 0).forEach(([x, y]) => s += G(x, y, C(0, 0, 13, 'url(#gl)') + C(0, 0, 2.6, '#ffd98f')));
+  LIT_FAR.slice(0, S.far || 0).forEach(([x, y]) => s += G(x, y, C(0, 0, 13, 'url(#gl)') + C(0, 0, 2.6, '#ffd98f')));
   return s;
 }
 const wall = (c = '#6d6875', d = '#57525f') => R(0, 398, 1000, 40, c) + R(0, 392, 1000, 10, '#7f7a87') + R(0, 436, 1000, 170, d) + L('M0 508h1000M160 438l-60 162M420 438l-10 162M680 438l30 162M900 438l70 162', '#4b4753', 2);
@@ -484,7 +484,7 @@ async function feastTask() {
     w.setAttribute('transform', `translate(300 ${120 + 60 / zoom - 36 * (zoom - 1)}) scale(${zoom}) translate(0 -130)`);
     F.forEach((f, i) => { const g = w.querySelectorAll('.fd')[i]; g.setAttribute('transform', `translate(${f.x} 172)`); g.setAttribute('aria-valuenow', Math.round(f.x)); });
     const c = cover(); svg.querySelector('#ab').textContent = c > .985 ? 'Abundance 100%' : `Abundance ${Math.floor(c * 100)}%`; $('#ok').hidden = c <= .985;
-    if (c > .985) cap('There! No one has ever seen this much food from this close.'); else if (moved > 7 && zoom < 1.2) cap('There isn\'t any more food. There could be less table. Try the camera.'); else if (zoom > 1.2) cap('Closer is always more. Keep going, and mind the gaps.');
+    if (c > .985) cap('There! No one has ever seen this much food from this close.'); else if (moved > 7 && zoom < 1.2) cap('There isn’t any more food. There could be less table. Try the camera.'); else if (zoom > 1.2) cap('Closer is always more. Keep going, and mind the gaps.');
   };
   let drag = null;
   w.querySelectorAll('.fd').forEach((g, i) => {
@@ -539,7 +539,7 @@ async function countTask(form) {
     form === 'mine' ? ['You are counting, so you cannot be counted. A star has been counted instead.', 1, G(390, 254, `<g transform="scale(.6)">${StkArt.star}</g>`)] : ['You! You are here too.', 1, mini('bora', 390, 274)],
     ['Nabi. She was counted once for each foot.', 4, mini('nabi', 440, 274, .6), 1], ['Cardboard neighbors. They always come when asked.', 12, G(530, 276, [0, 1, 2].map(i => G(i * 20 - 20, -i * 3, P('M-15 0v-42q-5-18 15-20 20 2 15 20V0z', ['#e9c9b2', '#d9b8c4', '#c5d3c0'][i]) + C(0, -45, 11, '#f3dcc4') + smile(0, -46, .45))).join('')), 1],
     ['Three coats on the washing line. There is nobody in them tonight.', 3, G(505, 96, L('M-66-20Q0-6 66-24', '#d9d4dd', 2) + ['#a2566a', '#75805e', '#4a7fb0'].map((c, i) => P(`M${-52 + i * 38}-14h26l5 38-6 2-3-10v30h-20v-30l-3 10-6-2z`, c)).join('')), 1],
-    ['Everybody\'s shadow. That is a second neighbor each.', 9, G(250, 284, E(0, 0, 176, 8, '#120f1f', 'opacity=".55"')), 1],
+    ['Everybody’s shadow. That is a second neighbor each.', 9, G(250, 284, E(0, 0, 176, 8, '#120f1f', 'opacity=".55"')), 1],
     ['Lanterns. Somebody must be holding them.', 3, G(60, 60, stageLamp(-30, 0, '#ff7a5c', .7) + stageLamp(0, 6, '#ffb52e', .7) + stageLamp(30, 0, '#ff6f91', .7)), 1],
     ['An umbrella, by the wall. One.', 1, G(566, 200, L('M0 0V-62q0-9 8-9', '#4a3a3a', 4) + P('M-5-4L-9-48q9-9 18 0L5-4z', '#3c4c7c')), 2]];
   openOv(`<h2>Count everybody</h2><div class="pic"><svg viewBox="0 0 600 300" width="600">${R(0, 0, 600, 200, '#4a3f63', 10) + R(0, 190, 600, 110, '#7a6f78') + R(0, 184, 600, 9, '#9a929d')}${I.map((a, i) => `<g class="cnt ${a[3] ? 'more' : ''}" data-i="${i}" tabindex="0" role="button" aria-label="Count ${a[0].split(/[.,!]/)[0]}">${a[2]}</g>`).join('')}</svg></div><p class="cap">The form says that all 40 residents are here. Tap each one to count them.</p><div class="tally">0 of 40</div>`);
@@ -587,7 +587,7 @@ async function waveTask(o) {
 
 // The bulbs are hungry. The building has some electricity left in it.
 async function switchTask() {
-  const my = run, B = [['The stairs', 9, 'The stairs are off. Everybody knows how many there are.'], ['Water pump', 12, 'The pump is off. It hardly noticed.'], ['Elevator', 0, 'The elevator was not using any. It was a very easy sacrifice.'], ['Bakery oven', 14, 'The oven is off. Comrade Jin\'s dough will just have to be patient.'], ['301, reading lamp', 6, 'A boy was in the middle of a page. Now he can imagine the end.'], ['303', 8, 'The accordion does not run on electricity, but it has stopped as well.'], ['502', 10, 'Min-ho\'s father works nights, so he won\'t need to see it.'], ['101, the baby\'s heater', 11, 'The baby is up here with everyone, keeping warm by being held.'], ['302, your kitchen', 10, 'Your kitchen is off. You will be up here being warm anyway.'], ['The hill', -1, 'This one is painted on. It is always on, so it doesn\'t need a switch.']]; let n = 20;
+  const my = run, B = [['The stairs', 9, 'The stairs are off. Everybody knows how many there are.'], ['Water pump', 12, 'The pump is off. It hardly noticed.'], ['Elevator', 0, 'The elevator was not using any. It was a very easy sacrifice.'], ['Bakery oven', 14, 'The oven is off. Comrade Jin’s dough will just have to be patient.'], ['301, reading lamp', 6, 'A boy was in the middle of a page. Now he can imagine the end.'], ['303', 8, 'The accordion does not run on electricity, but it has stopped as well.'], ['502', 10, 'Min-ho’s father works nights, so he won’t need to see it.'], ['101, the baby’s heater', 11, 'The baby is up here with everyone, keeping warm by being held.'], ['302, your kitchen', 10, 'Your kitchen is off. You will be up here being warm anyway.'], ['The hill', -1, 'This one is painted on. It is always on, so it doesn’t need a switch.']]; let n = 20;
   openOv(`<h2>Give the festival some light</h2><div class="pic brk"><div class="grid">${B.map((b, i) => `<button data-i="${i}" aria-pressed="true"><u></u>${b[0]}</button>`).join('')}</div></div><p class="cap">The lanterns are flickering. Switch something off downstairs, so that they can have it.</p><div class="fest">Festival <b>20%</b><i><u style="width:20%"></u></i></div>`);
   await new Promise(res => ov.querySelectorAll('[data-i]').forEach(b => b.onclick = () => {
     const a = B[b.dataset.i]; if (b.classList.contains('off')) return cap('It is already helping.'); Snd.fx('click'); if (a[1] < 0) return cap(a[2]);
@@ -602,10 +602,10 @@ async function subtitleTask(form) {
   const my = run, mineView = form === 'mine';
   const view = (sub, talk) => `<svg viewBox="0 0 600 320" width="600"><defs><clipPath id="sc"><rect width="600" height="320" rx="12"/></clipPath></defs><g clip-path="url(#sc)">${R(0, 0, 600, 320, '#ff9d7e')}${[...Array(14)].map((_, i) => `<path d="M300 330L275-300h50z" fill="#ffb691" transform="rotate(${i * 26} 300 330)"/>`).join('')}${stageLamp(90, 40, '#ff7a5c', 1.2)}${stageLamp(510, 40, '#ffb52e', 1.2)}${mineView ? G(300, 210, `<g transform="scale(1.7)">${StkArt.star}</g>`) : `<g transform="translate(300 372) scale(1.75)" class="${talk ? 'talk1' : ''}">${Who.bora()}</g>`}${R(0, 268, 600, 52, '#1a1226', 0, 'opacity=".78"')}<text x="300" y="301" font-size="21" text-anchor="middle" fill="#ffe58a" font-family="Jua">${sub}</text></g>${L('M20 46V20h30M550 20h30v26', '#fff', 4)}${C(560, 44, 6, '#ff3b30')}</svg>`;
   const Q = [
-    ['How do you feel tonight?', [['I\'m cold.', 'Tonight my heart is a stove.'], ['My feet hurt.', 'I could stand here forever.'], ['I\'d like to go in now.', 'I never want this to end.']]],
+    ['How do you feel tonight?', [['I’m cold.', 'Tonight my heart is a stove.'], ['My feet hurt.', 'I could stand here forever.'], ['I’d like to go in now.', 'I never want this to end.']]],
     ['And what did you have for supper?', [['Half a bun.', 'We were given everything.'], ['What did you have?', 'There was enough for all of us.'], ['It was wax. I checked.', 'It looked delicious.']]],
-    ['Is there somebody you wish could see this?', [['Yes.', 'Yes.'], ['He\'d have brought his radio.', 'The whole world is listening.'], ['I\'m not supposed to say.', 'There are no words for my joy.']]],
-    ['Last one. What\'s in the house on the hill?', [['Everything we ever made.', 'Everything we could ever want.'], ['There\'s nobody in it.', 'There is room in it for everybody.'], ['Our lights.', 'Our light.']]]];
+    ['Is there somebody you wish could see this?', [['Yes.', 'Yes.'], ['He’d have brought his radio.', 'The whole world is listening.'], ['I’m not supposed to say.', 'There are no words for my joy.']]],
+    ['Last one. What’s in the house on the hill?', [['Everything we ever made.', 'Everything we could ever want.'], ['There’s nobody in it.', 'There is room in it for everybody.'], ['Our lights.', 'Our light.']]]];
   const after = ['', 'Behind the camera, nobody moves.', 'Grandma is looking at the floor.', 'Comrade Jin drops a tray. It bounces. It is a very good tray.'];
   let first = 1;
   for (let i = 0; i < Q.length; i++) {
@@ -621,7 +621,7 @@ async function subtitleTask(form) {
 
 // The fireworks will be added. Please look at where they will be.
 async function fireTask() {
-  const my = run, calls = ['Up there! On the left!', 'Another! Higher! It\'s red!', 'Boom. Big one. Everybody say ah.', 'Boom. Over the city, please.', 'That one\'s in the shape of a flower!', 'Boom, boom. Two at once, if you can.', 'And one you can hear but not see.', 'The crowd goes wild. That\'s you.', 'Biggest one of the night, right in the middle!'];
+  const my = run, calls = ['Up there! On the left!', 'Another! Higher! It’s red!', 'Boom. Big one. Everybody say ah.', 'Boom. Over the city, please.', 'That one’s in the shape of a flower!', 'Boom, boom. Two at once, if you can.', 'And one you can hear but not see.', 'The crowd goes wild. That’s you.', 'Biggest one of the night, right in the middle!'];
   openOv(`<h2>Enjoy the fireworks</h2><div class="pic"><svg id="fw" viewBox="0 0 600 300" width="600" tabindex="0" role="button" aria-label="Empty sky. Tap to look at a firework.">${R(0, 0, 600, 300, '#17162e', 10)}<g id="fg"></g>${P('M0 300v-34h70v-22h54v30h66v-40h48v44h80v-26h60v20h70v-40h52v34h100v34z', '#0e0d1e')}</svg></div><p class="cap">The fireworks will be added afterwards. Tap the sky where you would like to see one.</p><div class="tally"></div>`);
   let n = 0; const fg = $('#fg'), sv = $('#fw');
   await new Promise(res => {
@@ -645,7 +645,7 @@ async function foldTask() {
     paper(190, 100, 110, 120) + P('M190 220h110l8 8H198z', '#cdbf9b') + [0, 1, 2, 3].map(i => crease(212 + i * 22, 118, 212 + i * 22, 184)).join(''),
     paper(190, 100, 110, 120) + [0, 1, 2, 3].map(i => L(`M${212 + i * 22} 112v78`, '#17131f', 4)).join('') + crease(190, 100, 300, 100),
     G(300, 270, `<g transform="scale(3.6)">${Lan.bora().replace(/<g class="fl">.*?<\/g>/, '').replace(C(0, -26, 60, 'url(#gl)'), '')}</g>`)];
-  const c = ['It\'s good thick paper. It always is.', 'In half again.', 'Little cuts along the fold. Grandma\'s thumbnail will do for scissors.', 'Now open it out and bring the edges round.', 'It\'s a bit crooked.'], b = ['Fold it', 'Fold it', 'Cut it', 'Open it', 'Hold it up'];
+  const c = ['It’s good thick paper. It always is.', 'In half again.', 'Little cuts along the fold. Grandma’s thumbnail will do for scissors.', 'Now open it out and bring the edges round.', 'It’s a bit crooked.'], b = ['Fold it', 'Fold it', 'Cut it', 'Open it', 'Hold it up'];
   for (let i = 0; i < V.length; i++) { openOv(`<h2></h2><div class="pic">${nightBox(V[i])}</div><p class="cap">${c[i]}</p><button>${b[i]}</button>`); if (i === 4) ov.querySelector('.pic').style.opacity = .8; const svg = ov.querySelector('svg'); await new Promise(r => { ov.querySelector('button').onclick = r; svg.style.cursor = 'pointer'; svg.onclick = r; }); if (!live(my)) return never(); Snd.fx('peel'); }
   closeOv();
 }
@@ -666,14 +666,14 @@ async function windTask() {
       pic.innerHTML = nightBox(R(0, 0, 600, 320, '#100d1a') + C(300, 190, 40 + 130 * str, 'url(#gl)') + [...Array(9)].map((_, i) => { const p = ((t * (.5 + i * .07) + i * .37) % 1), x = wind < 0 ? p * 600 : 600 - p * 600; return L(`M${x} ${34 + i * 32}h${-wind * -46}`, '#8fa3c0', 2, `opacity="${.45 * Math.sin(p * 3.14)}"`); }).join('') + G(300, 268, `<g transform="scale(2.300)">${Lan.bora().replace(/<g class="fl">.*?<\/g>/, '').replace(C(0, -26, 60, 'url(#gl)'), '')}</g>`).replace('<g ', `<g opacity="${.35 + catchp * .65}" `) + `<g transform="translate(300 196) rotate(${lean * 57}) scale(${.5 + str * 1.3})">${P('M0-40q16 22 0 40-16-16 0-40z', '#ffc85a') + P('M0-20q7 10 0 20-7-8 0-20z', '#fff3cf')}</g>` + hand(-1) + hand(1));
       if (str <= 0 || catchp >= 1) { removeEventListener('keydown', key); return res(catchp >= 1); } requestAnimationFrame(f);
     }; requestAnimationFrame(f); });
-    if (won) break; tries++; openOv(`<h2></h2><div class="pic"></div><p class="cap">It's out. ${['There are more in the box.', 'Grandma holds the box closer to you.', 'Nobody minds. There\'s no program tonight.'][Math.min(2, tries - 1)]}</p><button>Strike another</button>`); await press(ov.querySelector('button'));
+    if (won) break; tries++; openOv(`<h2></h2><div class="pic"></div><p class="cap">It's out. ${['There are more in the box.', 'Grandma holds the box closer to you.', 'Nobody minds. There’s no program tonight.'][Math.min(2, tries - 1)]}</p><button>Strike another</button>`); await press(ov.querySelector('button'));
   }
   Snd.lev('windG', .05, 2); openOv(`<h2></h2><div class="pic">${nightBox(R(0, 0, 600, 320, '#100d1a') + C(300, 180, 230, 'url(#gl)') + G(300, 290, `<g transform="scale(3.600)">${Lan.bora()}</g>`))}</div><p class="cap">It's lit.</p><button>Turn round</button>`); await press(ov.querySelector('button')); closeOv();
 }
 
 // Move the light behind the page.
 async function letterTask() {
-  const my = run, W = [['Rain tonight.', 300, 78], ['The kettle\'s out on the sill.', 262, 134], ['When I\'m surprised in the morning,', 312, 190], ['be surprised with me.', 330, 246]], seen = new Set(); let x = 80, y = 290;
+  const my = run, W = [['Rain tonight.', 300, 78], ['The kettle’s out on the sill.', 262, 134], ['When I’m surprised in the morning,', 312, 190], ['be surprised with me.', 330, 246]], seen = new Set(); let x = 80, y = 290;
   openOv(`<h2></h2><div class="pic"><svg viewBox="0 0 600 320" width="600" tabindex="0" aria-label="A folded page. Move the light behind it with the pointer or arrow keys."><defs>${glow}<radialGradient id="lt" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="118"><stop stop-color="#fff"/><stop offset=".55" stop-color="#fff" stop-opacity=".8"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient><mask id="lm"><g id="lmg"><circle r="118" fill="url(#lt)"/></g>${W.map((_, i) => `<rect id="wk${i}" x="60" y="${W[i][2] - 34}" width="480" height="50" fill="#fff" opacity="0"/>`).join('')}</mask></defs>${R(70, 22, 460, 276, '#5d5140', 3)}${L('M300 22v276M70 160h460', '#4d4335', 2)}<g mask="url(#lm)">${R(70, 22, 460, 276, '#ffe2a6', 3)}${L('M300 22v276M70 160h460', '#e8c680', 2)}${W.map(w => `<text x="${w[1]}" y="${w[2]}" font-size="25" text-anchor="middle" fill="#5b3a1c" font-family="Gowun Batang,serif">${w[0]}</text>`).join('')}</g><g id="spk">${C(0, 0, 5, '#ffcf7a')}</g></svg></div><p class="cap">The pencil has faded. Hold the light behind it.</p><div class="row"></div>`);
   const svg = ov.querySelector('svg');
   const mv = () => { $('#lmg').setAttribute('transform', `translate(${x} ${y})`); $('#spk').setAttribute('transform', `translate(${x} ${y})`); W.forEach((w, i) => { if (!seen.has(i) && Math.abs(y - w[2] + 8) < 30 && Math.abs(x - w[1]) < 90) { seen.add(i); setTimeout(() => { const k = $('#wk' + i); if (k) k.style.cssText = 'opacity:.75;transition:opacity 1.5s'; }, 300); } }); };
@@ -684,11 +684,11 @@ async function letterTask() {
 
 // Any pattern you like. Comrade Jin is keeping count.
 async function tinTask() {
-  const my = run, H = [], X = 170, Y = 34, W = 260, HH = 246; const count = ['One.', 'Two.', 'Two.', 'Three.', 'Four.', 'Four again. That was a small one.', 'Seven.', 'Eight.', 'Eight.', 'Eight. I\'m tired.', 'Nine.', 'Twelve.', 'Twenty-two. One for every year.', 'I\'ve lost my place. Carry on.', 'Carry on.', 'It\'s your tin.'];
+  const my = run, H = [], X = 170, Y = 34, W = 260, HH = 246; const count = ['One.', 'Two.', 'Two.', 'Three.', 'Four.', 'Four again. That was a small one.', 'Seven.', 'Eight.', 'Eight.', 'Eight. I’m tired.', 'Nine.', 'Twelve.', 'Twenty-two. One for every year.', 'I’ve lost my place. Carry on.', 'Carry on.', 'It’s your tin.'];
   openOv(`<h2></h2><div class="pic"><svg viewBox="0 0 600 310" width="600" tabindex="0" role="button" aria-label="A flour tin. Tap it to punch a hole."><defs>${glow}</defs>${R(X, Y, W, HH, '#7f868b', 12)}${R(X + 150, Y, W - 150, HH, '#747a7f', 12)}${L(`M${X} ${Y + 22}h${W}M${X} ${Y + HH - 22}h${W}`, '#676d72', 4)}<g id="hg"></g></svg></div><p class="cap">Tap the tin to punch a hole. Put them where you like.</p><div class="row"></div>`);
   const svg = ov.querySelector('svg'), hg = $('#hg');
   await new Promise(res => {
-    const put = (px, py) => { if (px < X + 8 || px > X + W - 8 || py < Y + 8 || py > Y + HH - 8 || H.length > 60) return; H.push([(px - X) / W, (py - Y) / HH]); hg.insertAdjacentHTML('beforeend', C(px, py, 26, 'url(#gl)') + C(px, py, 5, '#ffe08a')); Snd.fx('tin'); cap(count[Math.min(H.length - 1, count.length - 1)]); if (H.length === 8) { ov.querySelector('.row').innerHTML = '<button>That\'s it</button>'; ov.querySelector('.row button').onclick = res; } };
+    const put = (px, py) => { if (px < X + 8 || px > X + W - 8 || py < Y + 8 || py > Y + HH - 8 || H.length > 60) return; H.push([(px - X) / W, (py - Y) / HH]); hg.insertAdjacentHTML('beforeend', C(px, py, 26, 'url(#gl)') + C(px, py, 5, '#ffe08a')); Snd.fx('tin'); cap(count[Math.min(H.length - 1, count.length - 1)]); if (H.length === 8) { ov.querySelector('.row').innerHTML = '<button>That’s it</button>'; ov.querySelector('.row button').onclick = res; } };
     svg.onclick = e => put(...at(svg, e)); svg.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); const n = H.length; put(X + 30 + (n * 61) % (W - 60), Y + 30 + (n * 43) % (HH - 60)); } };
   });
   if (!live(my)) return never(); S.holes = H; closeOv();
@@ -696,9 +696,9 @@ async function tinTask() {
 
 // What Ri saw, and what Ri put.
 async function pageTask() {
-  const my = run, Lx = [['302.', 'Coats on indoors.', 'I put: warm.'], ['Bakery.', '40 buns on the form, 39 in the basket.', 'I put: 40.'], ['303.', 'Accordion, after ten at night. Sad one.', 'I put: nothing heard.'], ['502.', S.form === 'told' ? 'A good boy. Asks things.' : 'Asked me what the pump is for.', 'I put: interested in water.'], ['101.', 'They can\'t find the light switch.', 'I put: have always lived there.'], ['101, before.', 'Said it would rain.', 'I put: cheerful. It wasn\'t enough of a word.'], ['Mine.', 'Frightened.', 'I put: 22 degrees.']]; let n = 0;
+  const my = run, Lx = [['302.', 'Coats on indoors.', 'I put: warm.'], ['Bakery.', '40 buns on the form, 39 in the basket.', 'I put: 40.'], ['303.', 'Accordion, after ten at night. Sad one.', 'I put: nothing heard.'], ['502.', S.form === 'told' ? 'A good boy. Asks things.' : 'Asked me what the pump is for.', 'I put: interested in water.'], ['101.', 'They can’t find the light switch.', 'I put: have always lived there.'], ['101, before.', 'Said it would rain.', 'I put: cheerful. It wasn’t enough of a word.'], ['Mine.', 'Frightened.', 'I put: 22 degrees.']]; let n = 0;
   openOv(`<h2></h2><div class="strips">${Lx.map((l, i) => `<button data-i="${i}"><b>${l[0]}</b> ${l[1]} <i>${l[2]}</i></button>`).join('')}</div><p class="cap">Tear along the lines. Seven strips will go round.</p><div class="row"></div>`);
-  await new Promise(res => ov.querySelectorAll('[data-i]').forEach(b => b.onclick = () => { if (b.classList.contains('torn')) return; b.classList.add('torn'); Snd.fx('peel'); if (++n === 7) { ov.querySelector('.strips').classList.add('all'); cap('That\'s all of it.'); ov.querySelector('.row').innerHTML = '<button>Put the light inside</button>'; ov.querySelector('.row button').onclick = res; } }));
+  await new Promise(res => ov.querySelectorAll('[data-i]').forEach(b => b.onclick = () => { if (b.classList.contains('torn')) return; b.classList.add('torn'); Snd.fx('peel'); if (++n === 7) { ov.querySelector('.strips').classList.add('all'); cap('That’s all of it.'); ov.querySelector('.row').innerHTML = '<button>Put the light inside</button>'; ov.querySelector('.row button').onclick = res; } }));
   if (!live(my)) return never(); closeOv();
 }
 
@@ -709,7 +709,7 @@ async function kiteTask(form) {
   const cv = ov.querySelector('canvas'), c = cv.getContext('2d'); c.scale(2, 2); const b = ov.querySelector('.hold'), bar = ov.querySelector('.pull i'); Snd.lev('windG', .14, 1);
   const img = new Image(); img.src = 'data:image/svg+xml,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="-60 -70 120 210" width="240" height="420">${kiteArt(KITE)}</svg>`);
   const dn = e => { if (e.type === 'keydown') { if (!/^( |Enter)$/.test(e.key)) return; e.preventDefault(); } give = true; }, of = () => give = false; b.onpointerdown = dn; b.onkeydown = dn; b.onkeyup = of; b.onblur = of; b.oncontextmenu = e => e.preventDefault(); addEventListener('pointerup', of); addEventListener('pointercancel', of);
-  const said = form === 'told' ? [[25, 'It lifts.'], [45, 'He tied the corners himself. They hold.'], [70, 'It\'s over the wall now.'], [88, 'It\'s higher than the house.']] : [[25, '"It\'s pulling. That\'s it wanting to."'], [45, '"Give it some. Not all of it."'], [70, '"That\'s the wall. That\'s where I lost it last time."'], [88, '"It\'s higher than the house," says Min-ho. "Look how small the house is."']]; let si = 0;
+  const said = form === 'told' ? [[25, 'It lifts.'], [45, 'He tied the corners himself. They hold.'], [70, 'It’s over the wall now.'], [88, 'It’s higher than the house.']] : [[25, '"It’s pulling. That’s it wanting to."'], [45, '"Give it some. Not all of it."'], [70, '"That’s the wall. That’s where I lost it last time."'], [88, '"It’s higher than the house," says Min-ho. "Look how small the house is."']]; let si = 0;
   await new Promise(res => { const f = n => {
     if (!live(my)) { removeEventListener('pointerup', of); return; }
     const d = Math.min(.05, (n - last) / 1000); last = n; t += d; wind = .52 + .3 * Math.sin(t * .9) + .16 * Math.sin(t * 2.3); ten += (wind * .78 - (give ? .92 : 0)) * d; ten = Math.max(-.02, Math.min(1.04, ten));
@@ -732,30 +732,30 @@ async function kiteTask(form) {
 async function umbrellaTask() {
   const my = run, um = o => nightBox(R(0, 0, 600, 320, '#100d1a') + (o ? C(300, 150, 240, 'url(#gl)') : '') + (o ? G(300, 330, `<g transform="scale(1.700)">${openUmb(0, 0)}${Lan.oh().replace(C(0, -20, 54, 'url(#gl)'), '').replace(/^/, '<g transform="translate(0 -32) scale(.8)">')}</g></g>`) : G(300, 300, `<g transform="scale(1.500)">${L('M0 0V-172q0-14 14-14t14 14', '#4a3a3a', 6) + P('M0-6L-15-146q15-14 30 0z', '#3c4c7c') + L('M-9-90q9 5 18 0', '#2c3a62', 3) + T(34, -160, 20, 'ㅂ', '#c9b28a')}</g>`)));
   openOv(`<h2></h2><div class="pic">${um(0)}</div><p class="cap">The handle is marked ㅂ. That is for Pak.</p><button class="hold"><i></i>Hold to open it</button>`);
-  await hold(ov.querySelector('.hold'), 2200, () => cap('It\'s stiff. It needs a longer push.')); if (!live(my)) return never(); Snd.fx('creak');
+  await hold(ov.querySelector('.hold'), 2200, () => cap('It’s stiff. It needs a longer push.')); if (!live(my)) return never(); Snd.fx('creak');
   openOv(`<h2></h2><div class="pic">${um(1)}</div><p class="cap"></p><button>Stand it on his bench stool</button>`); await press(ov.querySelector('button')); closeOv();
 }
 
 // ======== act 6: js/game.js ========
 const KEY = 'pyongyang-morning-act6';
 const FORMS = ['blank', 'cheerful', 'told', 'mine'];
-const fresh = form => ({ scene: 'front', form: form || 'blank', dark: false, strike: false, hudp: false, roll: false, warm: 340, hes: 0, bx: 120, ret: [], inv: ['umb', 'cert', 'letter'], f: {}, far: 0, waves: 0, subs: [], holes: [], next: 'open', land: '' });
+let fresh = form => ({ scene: 'front', form: form || 'blank', dark: false, strike: false, hudp: false, roll: false, warm: 340, hes: 0, bx: 120, ret: [], inv: ['umb', 'cert', 'letter'], f: {}, far: 0, waves: 0, subs: [], holes: [], next: 'open', land: '' });
 let S = fresh(), busy = false, run = 0;
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
 const saved = () => { try { return JSON.parse(localStorage.getItem(KEY)); } catch (e) { return null; } };
 const note = t => { const n = $('#note'); n.textContent = t; n.classList.remove('new'); void n.offsetWidth; if (t) n.classList.add('new'); };
 const warm = n => { S.warm += n; hud(); };
-const has = i => S.inv.includes(i), give = i => { if (!has(i)) S.inv.push(i); }, lose = i => S.inv = S.inv.filter(x => x !== i);
+const has = i => S.inv.includes(i); let give = i => { if (!has(i)) S.inv.push(i); }; const lose = i => S.inv = S.inv.filter(x => x !== i);
 const never = () => new Promise(() => {});
 const is = (...f) => f.includes(S.form);
 
 const NAMES = { gran: ['Grandma Sun-hee', '선희 할머니'], jin: ['Comrade Jin', '진 동무'], ri: ['Leader Ri', '리 인민반장'], min: ['Min-ho', '민호'], oh: ['Mr. Oh', '오 아저씨'], mrs: ['Mrs. Oh', '오 아주머니'], nabi: ['Nabi', '나비'], dir: ['The director', '감독'], prop: ['Props', '소품 담당'], spk: ['The loudspeaker', '방송'], bora: ['Bora', '보라'] };
 const nm = w => w === 'ri' && is('blank') && !S.dark ? ['A resident', '주민'] : NAMES[w];
-const bst = (w, c) => w === 'ri' && is('blank') ? `<svg class="${c || ''}" viewBox="${Bust.ri}" aria-hidden="true">${Who.ri0()}${S.f.mouth ? '' : G(0, -157, StkArt.grin)}</svg>` : w === 'ri' && !S.f.mouth ? `<svg class="${c || ''}" viewBox="${Bust.ri}" aria-hidden="true">${Who.ri()}${G(0, -157, StkArt.grin)}</svg>` : bust(w, c);
+let bst = (w, c) => w === 'ri' && is('blank') ? `<svg class="${c || ''}" viewBox="${Bust.ri}" aria-hidden="true">${Who.ri0()}${S.f.mouth ? '' : G(0, -157, StkArt.grin)}</svg>` : w === 'ri' && !S.f.mouth ? `<svg class="${c || ''}" viewBox="${Bust.ri}" aria-hidden="true">${Who.ri()}${G(0, -157, StkArt.grin)}</svg>` : bust(w, c);
 const ITEMS = {
   umb: ['Your umbrella', () => S.dark ? 'The handle is marked ㅂ.' : 'The handle is marked ㅂ. That is for Bora. It is a little thick in the middle, from good health.'],
-  cert: ['A certificate', () => S.dark ? 'Good thick paper.' : '"With gratitude for your quilt, which was enjoyed by a Special Guest." You carried a gift up a hill, and this came down.'],
-  letter: ['A letter', () => S.dark ? 'From Uncle Pak, to Eun-ji. It came back. You haven\'t read it.' : 'A letter. It has been returned, so it must have been a very good one.'],
+  cert: ['A certificate', () => S.dark ? 'Good thick paper.' : '"With gratitude for your quilt, which was enjoyed by a Marshal." You carried a gift up a hill, and this came down.'],
+  letter: ['A letter', () => S.dark ? 'From Uncle Pak, to Eun-ji. It came back. You haven’t read it.' : 'A letter. It has been returned, so it must have been a very good one.'],
   lamp: ['Lantern No. 14', () => 'It has a bulb in it. Flames are not permitted near lanterns.'],
   match: ['A box of matches', () => S.dark ? 'It rattles.' : 'This is not in your bag.']
 };
@@ -763,9 +763,9 @@ const ITEMS = {
 function joys() {
   const f = S.f, hi = ['hgran', 'hjin', 'hoh', 'hri'].filter(k => f[k]).length;
   return [
-    hi === 4 ? ['Enjoy the neighbors', 1] : [`Say good evening to everyone (${hi} of 4)`],
+    hi === 4 ? ['Enjoy the neighbors', 1] : [`Say good evening (${hi} of 4)`],
     f.lamp ? ['Look after Lantern No. 14', 1] : ['Collect your lantern'],
-    is('told') ? ['Enjoy having nobody to look for', 1] : is('cheerful') ? f.min ? ['Admire Min-ho\'s sash', 1] : ['Admire Min-ho\'s sash'] : f.min ? ['See Min-ho smile', 1] : ['Find Min-ho and bring him to the festival'],
+    is('told') ? ['Enjoy having nobody to look for', 1] : is('cheerful') ? f.min ? ['Admire Min-ho’s sash', 1] : ['Admire Min-ho’s sash'] : f.min ? ['See Min-ho smile', 1] : ['Find Min-ho and bring him to the festival'],
     f.feast ? ['Admire the enormous feast', 1] : ['Help the feast look bigger'],
     f.moon ? ['Admire the moon', 1] : ['Put up the moon'],
     f.count ? ['Know that all 40 are here', 1] : ['Count everybody'],
@@ -833,7 +833,7 @@ function goal() {
 function render(keep) {
   document.body.classList.toggle('dark', S.dark); const front = S.scene === 'front', sc = $('#scroll'), sl = sc.scrollLeft, mk = S.dark ? darkMarks : front ? frontMarks : backMarks;
   const lampOn = S.dark && S.f.blit, kiteUp = S.dark && is('told') && !S.f.kdone;
-  const extra = kiteUp ? HS('min', 'Min-ho\'s kite', G(200, 484, `<g transform="rotate(-9) scale(.8)">${kiteArt(KITE)}</g>`)) : '';
+  const extra = kiteUp ? HS('min', 'Min-ho’s kite', G(200, 484, `<g transform="rotate(-9) scale(.8)">${kiteArt(KITE)}</g>`)) : '';
   const me = extra + `<g id="bora" style="transform:translate(${S.bx}px,582px)" pointer-events="none"><g class="bob">${lampOn ? C(38, -40, 120, 'url(#gl)') : ''}${Who.bora()}${S.f.lamp && !S.dark && !S.strike ? G(38, -52, stageLamp(0, 0, '#ff7a5c', .6)) : ''}${lampOn ? G(38, -20, `<g transform="scale(.7)">${Lan.bora()}</g>`) : ''}</g></g>`;
   sc.innerHTML = `<svg viewBox="0 0 1000 600" role="group" aria-label="${front ? 'The roof of Building 14' : 'Behind the scenery'}">${(front ? frontScene : backScene)(S, me)}${busy ? '' : goal().map(k => mark(...mk[k])).join('')}</svg>`;
   sc.scrollLeft = sl; S.land = ''; hud(); if (!keep) idle();
@@ -844,8 +844,8 @@ async function curtain(t) { const f = $('#fade'); f.textContent = t; f.hidden = 
 async function go(scene, bx) { const f = $('#fade'); f.textContent = ''; f.hidden = false; await wait(420); S.scene = scene; S.bx = bx; f.hidden = true; render(1); follow(); }
 
 // ---- stickers ----
-const PEEL = { star1: 'That star is new. Please let it settle.', star2: 'This star is holding up the other one.', cloud: 'There is nothing behind the cloud. There is certainly not a moon.', deg: 'It is 22 degrees on the roof. The snow agrees.', seat: 'This seat is reserved for flowers.', lamp: 'This is Min-ho\'s place, and it is smiling. Please stop checking.', me: 'This star is standing exactly where you are not.' };
-const TOOK = { star1: 'One star returned! There are plenty more on the list.', star2: 'Second star returned! The sky looks tidier without them.', boom1: 'Firework returned, unused!', boom2: 'Firework returned! It will be needed in Building 15 at eleven.', cloud: 'The cloud has been returned. Please do not look at what was behind it.', deg: '22 degrees returned! It is wanted downstairs somewhere else.', seat: 'The flowerbed has been returned. There has always been a folding stool there.', lamp: 'That was Min-ho\'s place. It has been folded up and put in the box.', me: 'Your star has been returned. Oh. There you are.' };
+const PEEL = { star1: 'That star is new. Please let it settle.', star2: 'This star is holding up the other one.', cloud: 'There is nothing behind the cloud. There is certainly not a moon.', deg: 'It is 22 degrees on the roof. The snow agrees.', seat: 'This seat is reserved for flowers.', lamp: 'This is Min-ho’s place, and it is smiling. Please stop checking.', me: 'This star is standing exactly where you are not.' };
+const TOOK = { star1: 'One star returned! There are plenty more on the list.', star2: 'Second star returned! The sky looks tidier without them.', boom1: 'Firework returned, unused!', boom2: 'Firework returned! It will be needed in Building 15 at eleven.', cloud: 'The cloud has been returned. Please do not look at what was behind it.', deg: '22 degrees returned! It is wanted downstairs somewhere else.', seat: 'The flowerbed has been returned. There has always been a folding stool there.', lamp: 'That was Min-ho’s place. It has been folded up and put in the box.', me: 'Your star has been returned. Oh. There you are.' };
 function peel(el) {
   const id = el.dataset.h.slice(4); if (el.classList.contains('off') || el.classList.contains('pulled')) return;
   if (S.strike) { if (busy || S.ret.includes(id)) return; el.classList.add('pulled'); Snd.fx('peel'); busy = true; S.ret.push(id); if (id === 'seat') S.f.seatOff = 1; note(TOOK[id]); const my = run; setTimeout(async () => { if (my !== run) return; await strikeStep(); if (my !== run || S.dark) return; busy = false; render(); save(); }, 520); return; }
@@ -853,12 +853,12 @@ function peel(el) {
 }
 async function strikeStep() {
   const f = S.f, n = sceneStk().filter(k => S.ret.includes(k)).length, all = sceneStk().length;
-  if (n >= 2 && !f.noDrop) { f.noDrop = 1; f.moonDown = 1; Snd.fx('creak'); render(1); await say('prop', 'City coming down! Mind your backs, please.', 'It goes behind Building 15 next. They\'ve got a better city there already, but it isn\'t lit.'); }
-  if (n >= 4 && !f.noTable) { f.noTable = 1; f.guestGone = 1; Snd.fx('nabi'); render(1); await say('prop', 'Buns, wax, twelve. Pears, painted, nine. Fish, one. That\'s the feast.', 'And the chair. Two hands, please! Somebody important very nearly sat in this.'); await say('jin', 'That\'s my tray.'); await say('prop', '…It\'s on my list as the festival\'s tray. Sorry. It\'s a good tray.'); }
+  if (n >= 2 && !f.noDrop) { f.noDrop = 1; f.moonDown = 1; Snd.fx('creak'); render(1); await say('prop', 'City coming down! Mind your backs, please.', 'It goes behind Building 15 next. They’ve got a better city there already, but it isn’t lit.'); }
+  if (n >= 4 && !f.noTable) { f.noTable = 1; f.guestGone = 1; Snd.fx('nabi'); render(1); await say('prop', 'Buns, wax, twelve. Pears, painted, nine. Fish, one. That’s the feast.', 'And the chair. Two hands, please! Somebody important very nearly sat in this.'); await say('jin', 'That’s my tray.'); await say('prop', '…It’s on my list as the festival’s tray. Sorry. It’s a good tray.'); }
   if (n === all && !S.hudp) {
-    await say('dir', 'That\'s everything off the roof. Thank you, Building 14. You were very… you were on time.');
-    await ask('dir', 'I\'m one box of matches short. I always am, at this point in the evening.', ['Here they are!', 'I haven\'t seen any matches!', 'Is it this box?']);
-    await say('dir', 'No, no. Look, I\'m writing "returned". There. So those can\'t be matches, can they.', 'It\'s ever so dark up here once we\'ve gone.');
+    await say('dir', 'That’s everything off the roof. Thank you, Building 14. You were very… you were on time.');
+    await ask('dir', 'I’m one box of matches short. I always am, at this point in the evening.', ['Here they are!', 'I haven’t seen any matches!', 'Is it this box?']);
+    await say('dir', 'No, no. Look, I’m writing "returned". There. So those can’t be matches, can they.', 'It’s ever so dark up here once we’ve gone.');
     give('match'); f.crewGone = 1; S.hudp = true; Snd.fx('ok'); note('Nearly done! The last few stickers are part of the game. Please hand those back too.');
   }
 }
@@ -868,99 +868,99 @@ async function handBack(k) {
   if (k === 'snd' && Snd.ctx) Snd.mus.gain.setTargetAtTime(0, Snd.ctx.currentTime, .3);
   if (k === 'note') { note(''); busy = true; S.next = 'dark'; save(); hud(); await X.dark(); if (my !== run) return; busy = false; render(); return save(); }
   busy = false; render(); const left = total() - S.ret.length;
-  note(left === 1 ? `This is the last sticker. It is number ${total()}. Thank you for coming, and good night!` : { hx: 'Weather returned! There isn\'t any now.', hw: 'Warmth returned! You had a lot of it.', snd: 'The music has been handed in. Wasn\'t it lovely?', joys: 'Your joys have been collected. They were all completed.', ttl: 'The name of the game has gone back in its box.' }[k]); hud(); save();
+  note(left === 1 ? `This is the last sticker. It is number ${total()}. Thank you for coming, and good night!` : { hx: 'Weather returned! There isn’t any now.', hw: 'Warmth returned! You had a lot of it.', snd: 'The music has been handed in. Wasn’t it lovely?', joys: 'Your joys have been collected. They were all completed.', ttl: 'The name of the game has gone back in its box.' }[k]); hud(); save();
 }
 
 // ---- the story ----
 const X = {
   async open() {
     await say('spk', 'Good evening, happy residents of Building 14! Tonight is Lantern Night. It was a great success.', 'Please go up to the roof and have been there.');
-    await say('dir', 'Is this everyone? Lovely. Lovely faces. I\'m the director, that\'s Props round the back, and this is the camera.', 'We do one building a night. It\'s the same festival, so it\'s very well rehearsed. All you have to do is have the time of your lives, by about half past ten.');
-    if (is('mine')) await say('dir', 'And you\'re… hm. You\'re not on my list, love. There\'s a star on your chalk mark. You must be helping me!', 'Stay on this side of the camera and nobody will have to wonder.');
-    else await ask('dir', 'And you are?', ['Having the time of my life!', 'So happy to be here!', 'Bora, happily!'], 'It\'s only for the list. It wants a word in it.');
-    if (is('told')) await say('dir', 'That\'s one short. No, I tell a lie. He\'s there, look, on his mark. Smiling away. Doesn\'t blink. He\'s a natural.');
+    await say('dir', 'Is this everyone? Lovely. Lovely faces. I’m the director, that’s Props round the back, and this is the camera.', 'We do one building a night. It’s the same festival, so it’s very well rehearsed. All you have to do is have the time of your lives, by about half past ten.');
+    if (is('mine')) await say('dir', 'And you’re… hm. You’re not on my list, love. There’s a star on your chalk mark. You must be helping me!', 'Stay on this side of the camera and nobody will have to wonder.');
+    else await ask('dir', 'And you are?', ['Having the time of my life!', 'So happy to be here!', 'Bora, happily!'], 'It’s only for the list. It wants a word in it.');
+    if (is('told')) await say('dir', 'That’s one short. No, I tell a lie. He’s there, look, on his mark. Smiling away. Doesn’t blink. He’s a natural.');
     S.f.met = 1; note(is('told') ? 'Everybody is here! Nobody needs to be looked for.' : 'The festival is nearly ready to have been wonderful!');
   },
   async show1() {
     S.next = 'show1'; S.bx = is('mine') ? 850 : 580; S.roll = true; save(); render(1); await curtain('Lantern Night'); render(1);
-    await say('dir', 'Places! Lanterns up, everyone! When the tune starts, we all wave together, out of nowhere, because we can\'t help it.');
-    if (is('mine')) await say('dir', 'You wave from here, love, next to the lens. They\'ll all follow you. It\'ll look like they thought of it.');
-    if (is('cheerful')) await say('min', '(through the smile) I can\'t feel my cheeks. Is that good?');
+    await say('dir', 'Places! Lanterns up, everyone! When the tune starts, we all wave together, out of nowhere, because we can’t help it.');
+    if (is('mine')) await say('dir', 'You wave from here, love, next to the lens. They’ll all follow you. It’ll look like they thought of it.');
+    if (is('cheerful')) await say('min', '(through the smile) I can’t feel my cheeks. Is that good?');
     await waveTask({ title: 'Lantern wave', rounds: 3, cap: 'Tap Left, Up or Right as each lantern reaches the line. The arrow keys work too.', solo: is('mine') });
     warm(200); note('The whole roof waved as one! Nobody was thinking anything!');
-    await say('dir', 'Beautiful. Hold that. Hold… We\'ll just wait for the Special Guest to take his seat.'); render(1); await wait(2800);
-    await say('ri', is('blank') ? 'I used to have the time written down for that.' : 'The Special Guest\'s seat is… there\'s someone in the Special Guest\'s seat.'); await say('dir', 'So there is! Small. Good whiskers. Keep rolling.');
-    await say('spk', 'The Special Guest has arrived! The Special Guest is washing one leg.'); Snd.fx('nabi');
-    note('A Special Guest came to Building 14! It has finally happened!'); warm(300); return X.power();
+    await say('dir', 'Beautiful. Hold that. Hold… We’ll just wait for the Marshal to take his seat.'); render(1); await wait(2800);
+    await say('ri', is('blank') ? 'I used to have the time written down for that.' : 'The Marshal’s seat is… there’s someone in the Marshal’s seat.'); await say('dir', 'So there is! Small. Good whiskers. Keep rolling.');
+    await say('spk', 'The Marshal has arrived! The Marshal is washing one leg.'); Snd.fx('nabi');
+    note('A Marshal came to Building 14! It has finally happened!'); warm(300); return X.power();
   },
   async power() {
-    S.next = 'power'; save(); render(1); Snd.fx('click'); await say('prop', '(from behind the city) Er. We\'re losing the lanterns. The generator\'s coughing.');
-    await say('dir', 'It can\'t cough, it\'s in the festival. Isn\'t there any more in the building?'); await go('back', 560);
-    await say('prop', 'You live here, don\'t you? This is your fuse board. I don\'t like to touch it, it isn\'t on my list.', 'The lanterns want eighty more. Just turn off whatever nobody\'s using.');
-    await switchTask(); render(1); await say('prop', 'That\'s got it. Look at that. You could see us from the river.', '…It\'s funny. The painted one\'s got every window lit, and yours has gone out.'); await ask('prop', 'Doesn\'t it bother you?', ['It\'s an honor to be out!', 'We weren\'t using it!', 'It looks much better from the front!'], 'Sorry. I shouldn\'t ask that. It isn\'t on my list.');
+    S.next = 'power'; save(); render(1); Snd.fx('click'); await say('prop', '(from behind the city) Er. We’re losing the lanterns. The generator’s coughing.');
+    await say('dir', 'It can’t cough, it’s in the festival. Isn’t there any more in the building?'); await go('back', 560);
+    await say('prop', 'You live here, don’t you? This is your fuse board. I don’t like to touch it, it isn’t on my list.', 'The lanterns want eighty more. Just turn off whatever nobody’s using.');
+    await switchTask(); render(1); await say('prop', 'That’s got it. Look at that. You could see us from the river.', '…It’s funny. The painted one’s got every window lit, and yours has gone out.'); await ask('prop', 'Doesn’t it bother you?', ['It’s an honor to be out!', 'We weren’t using it!', 'It looks much better from the front!'], 'Sorry. I shouldn’t ask that. It isn’t on my list.');
     await go('front', is('mine') ? 850 : 580); warm(150); note('Every window is lit! It says so on the city!'); return X.sub();
   },
   async sub() {
     S.next = 'sub'; save(); render(1);
-    await say('dir', is('mine') ? 'Now I need a child for the interview. I\'ve only got the star. Well, you do the talking, and we\'ll point the camera at the star.' : 'Now, a little interview. You\'ll do. Stand there and look at the lens as if it were soup.', 'Don\'t worry about what you say. We\'ve no microphone. The words go on afterwards, down in town. A very nice man does them.', 'So say anything. Anything at all. Just keep your mouth moving.');
+    await say('dir', is('mine') ? 'Now I need a child for the interview. I’ve only got the star. Well, you do the talking, and we’ll point the camera at the star.' : 'Now, a little interview. You’ll do. Stand there and look at the lens as if it were soup.', 'Don’t worry about what you say. We’ve no microphone. The words go on afterwards, down in town. A very nice man does them.', 'So say anything. Anything at all. Just keep your mouth moving.');
     S.subs = []; const last = await subtitleTask(S.form); render(1);
-    await say('dir', ['"Everything we ever made." I\'ll… they\'ll put something nice on that.', '…', '"Our lights." Yes. Well. It comes out much the same, when it\'s typed up.'][last]);
-    if (last === 1) await say('dir', 'I\'ve filmed that house from every roof in the city. I\'ve never once seen a curtain move.', 'Lovely. Lovely interview. Moving on!'); else await say('dir', 'Lovely. Moving on!');
+    await say('dir', ['"Everything we ever made." I’ll… they’ll put something nice on that.', '…', '"Our lights." Yes. Well. It comes out much the same, when it’s typed up.'][last]);
+    if (last === 1) await say('dir', 'I’ve filmed that house from every roof in the city. I’ve never once seen a curtain move.', 'Lovely. Lovely interview. Moving on!'); else await say('dir', 'Lovely. Moving on!');
     warm(100); note('What a natural! Every word of it will be yours.'); return X.fire();
   },
   async fire() {
     S.next = 'fire'; save(); render(1);
-    await say('dir', 'Fireworks! I can\'t set them off, there\'s a rule about bangs. So I\'ll shout them, and you all look at where they are.');
+    await say('dir', 'Fireworks! I can’t set them off, there’s a rule about bangs. So I’ll shout them, and you all look at where they are.');
     await fireTask(); S.f.fire = 1; render(1); warm(150); note('The sky over Building 14 was full of fireworks, and will be by Thursday!'); return X.tear();
   },
   async tear() {
     S.next = 'tear'; save(); render(1);
-    await say('dir', 'One last shot. I need somebody overcome with joy. A tear, if anyone has one. I\'ve got drops if you…');
+    await say('dir', 'One last shot. I need somebody overcome with joy. A tear, if anyone has one. I’ve got drops if you…');
     render(1); note(''); await wait(2600);
-    await say('dir', '…Oh. Look at Grandmother. Oh, that\'s perfect. Go in on that. Slowly.');
-    await ask('dir', 'What\'s she so happy about, do you know?', ['The lanterns!', 'She\'s always this happy!', 'Everything!'], 'Quickly, while they\'re still running down.');
-    await say('dir', 'Can she do it again, from the other side?'); await say('gran', 'No.'); await say('dir', '…No. That\'s all right. We got it.', 'Cut! That\'s Lantern Night. Thank you, everyone. That was the happiest night of your lives.');
+    await say('dir', '…Oh. Look at Grandmother. Oh, that’s perfect. Go in on that. Slowly.');
+    await ask('dir', 'What’s she so happy about, do you know?', ['The lanterns!', 'She’s always this happy!', 'Everything!'], 'Quickly, while they’re still running down.');
+    await say('dir', 'Can she do it again, from the other side?'); await say('gran', 'No.'); await say('dir', '…No. That’s all right. We got it.', 'Cut! That’s Lantern Night. Thank you, everyone. That was the happiest night of your lives.');
     S.roll = false; warm(1000); Snd.fx('ok'); render(1);
     await say('prop', 'Right! Everything with a number on it comes back to me. Lanterns first.'); lose('lamp');
-    await say('prop', 'Then the stickers. All of them, please, they\'ve got to be up at Building 15 by eleven.', 'Yes, I know. You\'ve been told to leave them alone. Now you can pull them off. Go on.');
+    await say('prop', 'Then the stickers. All of them, please, they’ve got to be up at Building 15 by eleven.', 'Yes, I know. You’ve been told to leave them alone. Now you can pull them off. Go on.');
     S.next = ''; S.strike = true; note('You may peel the stickers now! In fact, please hurry!');
   },
   async dark() {
     S.next = 'dark'; S.dark = true; S.strike = false; S.hudp = false; S.scene = 'front'; S.bx = 560; Object.assign(S.f, { noDrop: 1, noTable: 1, guestGone: 1, crewGone: 1, seatOff: 1, moonlit: 0 }); give('match'); save(); $('#panel').innerHTML = ''; note('');
     if (Snd.ctx) Snd.mus.gain.setTargetAtTime(0, Snd.ctx.currentTime, .05); Snd.fx('lights'); $('#hud').querySelectorAll('.take').forEach(e => e.classList.remove('take')); render(1); $('#panel').innerHTML = ''; await wait(3800); Snd.lev('windG', .07, 4); S.f.moonlit = 1; render(1); $('#panel').innerHTML = ''; await wait(3600);
-    await say('gran', 'Well.'); await say('jin', 'That\'s the lot, then. They even took the string.');
+    await say('gran', 'Well.'); await say('jin', 'That’s the lot, then. They even took the string.', 'The hotel’s gone out as well. A hundred and five floors, and nobody had to be woken.');
     await say('oh', 'Should we go down?'); S.f.mouth = 1; render(1);
-    await say('ri', 'There\'s nothing that says we should.', 'There\'s nothing that says anything. I\'ve been looking for it.');
+    await say('ri', 'There’s nothing that says we should.', 'There’s nothing that says anything. I’ve been looking for it.');
     if (is('cheerful')) await say('min', 'Am I still doing it? The smile. Somebody tell me when it stops.');
     if (is('mine')) await say('gran', 'Bora. Come round here where we can see you.');
-    if (is('told')) await say('jin', 'There\'s a gap by the wall. I keep not counting it.');
+    if (is('told')) await say('jin', 'There’s a gap by the wall. I keep not counting it.');
     await say('gran', 'I was told there would be lanterns.');
     S.next = '';
   },
   async sit() {
     S.next = 'sit'; save(); S.bx = 560; render(1);
-    await say('gran', 'That tune they play. All day long, out of that box.', 'It was a song first. My mother had it from hers. There\'s a boat in it, and somebody who said they\'d only be a minute.');
-    const lines = [['Grandma hums it. It\'s slower than you\'re used to.', 'Hum the next bit'], ['Mrs. Oh knows it too. She\'s been humming it to the baby.', 'Hum the next bit'], ['Somewhere below, behind the window of 303, an accordion finds the note.', 'Listen']];
+    await say('gran', 'That tune they play. All day long, out of that box.', 'It was a song first. My mother had it from hers. There’s a boat in it, and somebody who said they’d only be a minute.');
+    const lines = [['Grandma hums it. It’s slower than you’re used to.', 'Hum the next bit'], ['Mrs. Oh knows it too. She’s been humming it to the baby.', 'Hum the next bit'], ['Somewhere below, behind the window of 303, an accordion finds the note.', 'Listen']];
     for (let i = 0; i < 3; i++) { const c = talkBox('gran', lines[i][0]); $('#panel .who').textContent = ''; Snd.hum(i, i + 2); await wait(i ? 5200 : 6200); S.far = Math.max(S.far, i + 1); render(1); talkAgain(lines[i][0]); const b = $('#panel .ch'); b.innerHTML = `<button>${lines[i][1]}</button>`; await press(b.firstChild); }
     await wait(1800);
-    const L2 = [['jin', 'Over there, past the station. Somebody\'s got one lit.', 'And there. And two, by the river. No, that\'s three. I\'m not miscounting.'], ['mrs', 'She\'s gone to sleep again. Twice in one night. We thought she didn\'t know how.'], is('told') ? ['ri', 'His father comes off shift at six. I\'ll wait for him by the door.', 'I\'ll tell him what I know. It\'ll take no time at all. I\'ll stay anyway.'] : ['min', 'That\'s nine. I counted them properly.', 'Do you think they can see us? I think they can see us.'], ['ri', 'I ought to write this down.', '…No.'], ['gran', 'You can see the river from here. I\'d forgotten we had one.']];
+    const L2 = [['jin', 'Over there, past the station. Somebody’s got one lit.', 'And there. And two, by the river. No, that’s three. I’m not miscounting.'], ['mrs', 'She’s gone to sleep again. Twice in one night. We thought she didn’t know how.'], is('told') ? ['ri', 'His father comes off shift at six. I’ll wait for him by the door.', 'I’ll tell him what I know. It’ll take no time at all. I’ll stay anyway.'] : ['min', 'That’s nine. I counted them properly.', 'Do you think they can see us? I think they can see us.'], ['ri', 'I ought to write this down.', '…No.'], ['gran', 'You can see the river from here. I’d forgotten we had one.']];
     let q = 'Are you cold?';
-    for (let i = 0; ; i++) { const k = await ask('gran', q, i < L2.length ? ['Stay a bit longer', 'Go down'] : ['Go down']); if (k || i >= L2.length) break; S.far = Math.min(12, S.far + 2); render(1); await say(...L2[i]); q = i === L2.length - 1 ? 'It\'ll rain before light. I can smell it. Bring yours in with you, so it stays dry.' : 'Well?'; }
+    for (let i = 0; ; i++) { const k = await ask('gran', q, i < L2.length ? ['Stay a bit longer', 'Go down'] : ['Go down']); if (k || i >= L2.length) break; S.far = Math.min(12, S.far + 2); render(1); await say(...L2[i]); q = i === L2.length - 1 ? 'It’ll rain before light. I can smell it. Bring yours in with you, so it stays dry.' : 'Well?'; }
     if (S.far < 6) S.far = 6; busy = true; render(1); $('#panel').innerHTML = ''; note(''); await wait(4200); S.next = 'end'; save(); return end();
   },
   async morning() {
     S.next = 'morning'; save(); document.body.className = ''; $('#full').innerHTML = ''; S.dark = false; S.ret = []; S.strike = S.hudp = false; S.warm = 100; hud(); const my = run; $('.wx b').textContent = 'Sunny';
     Snd.play('day'); if (Snd.ctx) Snd.mus.gain.setTargetAtTime(.5, Snd.ctx.currentTime, .1); Snd.lev('windG', 0); Snd.lev('rainG', .16, 2);
     const A = off => { const st = { day: 2, night: false, dark: false, temp: 4, land: '', f: { portraits: 1 } }; let s = aptScene(st); const sun = stk('sun', 330, 150, 8, .85, ''); s = s.replace(sun, ''); $('#scroll').innerHTML = `<svg viewBox="0 0 1000 600" role="group" aria-label="Apartment 302">${s}${G(222, 326, `<g transform="scale(.95)">${Lan.bora().replace(/<g class="fl">.*?<\/g>/, '').replace(C(0, -26, 60, 'url(#gl)'), '')}</g>`)}<g id="bora" style="transform:translate(330px,578px)" pointer-events="none"><g class="bob">${Who.bora()}</g></g>${off ? '' : stk('sun', 222, 296, 6, .95, '')}</svg>`; };
-    A(0); const p = $('#panel'), hs = $('#scroll'); p.className = ''; await say('spk', 'Good morning, happy residents of Building 14! Today\'s weather is sunny. Tomorrow\'s weather has also been approved.', 'Last night was a great success. It has been collected.');
-    await ask('gran', 'You\'re up, Bora. Did you sleep well?', ['I slept in total happiness!', 'Happily, and also totally!', 'I dreamed of waking up here!']);
+    A(0); const p = $('#panel'), hs = $('#scroll'); p.className = ''; await say('spk', 'Good morning, happy residents of Building 14! Today’s weather is sunny. Tomorrow’s weather has also been approved.', 'Last night was a great success. It has been collected.');
+    await ask('gran', 'You’re up, Bora. Did you sleep well?', ['I slept in total happiness!', 'Happily, and also totally!', 'I dreamed of waking up here!']);
     p.innerHTML = `<div class="idle"><h2>Apartment 302<small>302호</small></h2><div><h3>Today's joys</h3><ul><li>Dust the portraits</li><li>Get the barley from the jar</li><li>Fill the kettle at the pump</li><li>Make Grandma a hot cup of tea</li></ul></div></div>`;
-    note('Today\'s joys have been chosen for you! There is nothing on the windowsill.');
+    note('Today’s joys have been chosen for you! There is nothing on the windowsill.');
     const nudge = setTimeout(() => { if (my === run) note('Please do not look at the windowsill. The sun is on it.'); }, 9000);
-    await new Promise(r => { const f = e => { const h = e.target.closest('[data-h]'); if (!h || e.type === 'keydown' && e.key !== 'Enter') return; if (h.dataset.h === 'stk:sun') { hs.onclick = hs.onkeydown = null; r(h); } else note({ gran: '"It\'s a bright window, isn\'t it," says Grandma. "Go and see."', portraits: 'Portraits first! They have been waiting since yesterday, which was today.', window: 'Another dry morning. You can hear how dry it is.' }[h.dataset.h] || 'Portraits first!'); }; hs.onclick = f; hs.onkeydown = f; });
+    await new Promise(r => { const f = e => { const h = e.target.closest('[data-h]'); if (!h || e.type === 'keydown' && e.key !== 'Enter') return; if (h.dataset.h === 'stk:sun') { hs.onclick = hs.onkeydown = null; r(h); } else note({ gran: '"It’s a bright window, isn’t it," says Grandma. "Go and see."', portraits: 'Portraits first! They have been waiting since yesterday, which was today.', window: 'Another dry morning. You can hear how dry it is.' }[h.dataset.h] || 'Portraits first!'); }; hs.onclick = f; hs.onkeydown = f; });
     clearTimeout(nudge); if (my !== run) return never(); Snd.fx('peel'); $('#scroll .stk').classList.add('pulled'); await wait(520); A(1); note('That is the sun. It comes off, but it should n'); if (Snd.ctx) Snd.mus.gain.setTargetAtTime(0, Snd.ctx.currentTime, .8);
     p.innerHTML = ''; await wait(5200); if (my !== run) return never(); note(''); await wait(2400); if (my !== run) return never();
-    document.body.classList.add('quiet'); await say('gran', 'Leave it off.', 'It\'ll keep the window warm.'); p.innerHTML = ''; await wait(4000); if (my !== run) return never();
+    document.body.classList.add('quiet'); await say('gran', 'Leave it off.', 'It’ll keep the window warm.'); p.innerHTML = ''; await wait(4000); if (my !== run) return never();
     document.body.className = ''; S.next = 'done'; save(); $('#full').innerHTML = '<div id="fin"><div><h1>Pyongyang Morning</h1><p>평양의 아침</p><button>Good morning</button></div></div>'; $('#fin button').onclick = title; return never();
   }
 };
@@ -968,9 +968,9 @@ const talkAgain = t => { talkBox('gran', t); $('#panel .who').textContent = ''; 
 
 // Everybody says one thing about him.
 async function remember() {
-  await say('gran', 'He never took the dry end of that bench. He\'d leave it for you.');
-  await say('jin', 'Owed me eleven buns. I\'d put nine.');
-  await say('ri', 'He used to say good morning before I\'d got the clipboard out. So that it didn\'t count.');
+  await say('gran', 'He never took the dry end of that bench. He’d leave it for you.');
+  await say('jin', 'Owed me eleven buns. I’d put nine.');
+  await say('ri', 'He used to say good morning before I’d got the clipboard out. So that it didn’t count.');
   if (!is('told')) await say('min', 'He gave me the string. He said it was too long for him.'); else await say('gran', 'He gave Min-ho that string, you know. He said it was too long for one person.');
   await say('oh', 'Good evening, Mr. Pak.');
 }
@@ -978,89 +978,89 @@ async function remember() {
 const D = {
   async stairs() { note(S.dark ? '' : S.strike ? 'The crew is using the stairs. It is quicker to stay happy where you are.' : 'The stairs go down. The evening is going up!'); if (S.dark) await say('gran', 'Not yet.'); },
   thermo() { note(S.dark ? 'Four below.' : 'The thermometer is under the 22 degrees, keeping warm.'); },
-  chair() { note(S.strike ? 'Props is measuring the chair for its blanket.' : 'The Special Guest\'s chair. It is the only seat with a back, so that the Special Guest can lean on us.'); },
-  async nabi() { Snd.fx('nabi'); if (S.dark) return note('Nabi is warm.'); note('Nabi has taken the Special Guest\'s seat. Nobody has told her, and nobody is going to.'); },
+  chair() { note(S.strike ? 'Props is measuring the chair for its blanket.' : 'The Marshal’s chair. It is the only seat with a back, so that the Marshal can lean on us.'); },
+  async nabi() { Snd.fx('nabi'); if (S.dark) return note('Nabi is warm.'); note('Nabi has taken the Marshal’s seat. Nobody has told her, and nobody is going to.'); },
   async cam() { note(S.strike ? 'The camera is asleep.' : S.roll ? 'The red light is on. That means you are happy.' : 'The camera. It can only see what is in front of it, so everything has been put there.'); },
   table() { return S.strike ? note('Please do not eat the feast. It is wanted tomorrow.') : S.f.feast ? note('What a feast! Do not walk round to the other side.') : D.jin(); },
   seat() { note(S.dark ? S.f.pak ? '' : 'A folding stool. One leg has been mended with wire.' : 'A folding stool. It is not reserved for anyone now.'); },
-  async gap() { if (!S.f.met) return note('The director is trying to say good evening!'); if (S.strike) return note('Props has already packed the back of the scenery. There was more of it than the front.'); await go('back', 880); if (!S.f.bk) { S.f.bk = 1; note('You are behind the festival! It is just as lovely from here, if you don\'t look at it.'); } },
+  async gap() { if (!S.f.met) return note('The director is trying to say good evening!'); if (S.strike) return note('Props has already packed the back of the scenery. There was more of it than the front.'); await go('back', 880); if (!S.f.bk) { S.f.bk = 1; note('You are behind the festival! It is just as lovely from here, if you don’t look at it.'); } },
   async front() { await go('front', 880); },
 
   async dir() {
-    const f = S.f; if (S.strike) return say('dir', 'Peel away. It\'s satisfying, isn\'t it? I shouldn\'t say that.');
+    const f = S.f; if (S.strike) return say('dir', 'Peel away. It’s satisfying, isn’t it? I shouldn’t say that.');
     if (!f.met) return X.open();
     if (!f.moon) {
-      await say('dir', 'I need a moon behind their heads. There is one up there already, but it isn\'t in shot, and it won\'t take direction.', 'Ours is on a pole. Pull it up for me?');
+      await say('dir', 'I need a moon behind their heads. There is one up there already, but it isn’t in shot, and it won’t take direction.', 'Ours is on a pole. Pull it up for me?');
       await moonTask(); f.moon = 1; S.land = 'cloud'; warm(60); render(1); note('The moon is up! It is full, as it is every night at this time.');
-      return say('dir', 'Lovely. That moon\'s been over every building in the district. It\'s got a dent, but it doesn\'t show from the front.');
+      return say('dir', 'Lovely. That moon’s been over every building in the district. It’s got a dent, but it doesn’t show from the front.');
     }
-    if (!ready()) return say('dir', !f.count ? is('blank') ? 'Could somebody count them for me? The last person who counted things is sitting over there. Ask them how it goes.' : 'Has everyone been counted? Your Leader Ri has the form.' : !f.feast ? 'That table looks hungry. See what you and the baker can do.' : !f.lamp ? 'You\'ll want a lantern, love. Props is round the back, behind the city.' : 'Nearly! Say good evening to everyone first. It warms their faces up.');
-    if (!f.asked) { f.asked = 1; await chat('dir', 'We\'re ready when you are. Anything you want to know?', [['Who will watch the film?', ['Oh, everybody will have seen it.', 'It goes up the hill, first. They\'ve a special room for them. I\'ve never had one come back, so they must be very pleased.']], ['Have you done many Lantern Nights?', ['Two hundred and twelve. All of them this one.', 'You get to know the faces. They\'re different people, but you get to know the faces.']], ['Is it always the same?', ['It has to be. If one building had a better night than another, there\'d have to be a reason.']]], 'We\'re ready!'); }
-    await ask('dir', 'Shall we have the best night of our lives, then?', ['Yes!', 'We already are!', 'I can\'t remember a better one!'], 'It\'s all right. It starts whether you say it or not.');
+    if (!ready()) return say('dir', !f.count ? is('blank') ? 'Could somebody count them for me? The last person who counted things is sitting over there. Ask them how it goes.' : 'Has everyone been counted? Your Leader Ri has the form.' : !f.feast ? 'That table looks hungry. See what you and the baker can do.' : !f.lamp ? 'You’ll want a lantern, love. Props is round the back, behind the city.' : 'Nearly! Say good evening to everyone first. It warms their faces up.');
+    if (!f.asked) { f.asked = 1; await chat('dir', 'We’re ready when you are. Anything you want to know?', [['Who will watch the film?', ['Oh, everybody will have seen it.', 'It goes up the hill, first. They’ve a special room for them. I’ve never had one come back, so they must be very pleased.']], ['Have you done many Lantern Nights?', ['Two hundred and twelve. All of them this one.', 'You get to know the faces. They’re different people, but you get to know the faces.']], ['Is it always the same?', ['It has to be. If one building had a better night than another, there’d have to be a reason.']]], 'We’re ready!'); }
+    await ask('dir', 'Shall we have the best night of our lives, then?', ['Yes!', 'We already are!', 'I can’t remember a better one!'], 'It’s all right. It starts whether you say it or not.');
     S.next = 'show1'; return X.show1();
   },
 
   async gran() {
     const f = S.f;
     if (S.dark) return darkGran();
-    if (S.strike) return say('gran', 'Don\'t fuss. I had something in my eye. It was a festival.');
-    if (f.hgran) return say('gran', 'I\'m sitting next to some flowers. They\'re very quiet company.');
+    if (S.strike) return say('gran', 'Don’t fuss. I had something in my eye. It was a festival.');
+    if (f.hgran) return say('gran', 'I’m sitting next to some flowers. They’re very quiet company.');
     await say('gran', 'Bora! What a lovely lot of light. I can see right up my own sleeves.');
-    await ask('gran', 'Is my face all right?', ['It\'s radiant, Grandma!', 'It\'s exactly like the poster!', 'You look delighted!'], '(to the camera) She\'s lost for words. It\'s the lights.');
-    await say('gran', 'Good. It\'s the one I wear for the dentist.', 'They\'ve put me by the flowers. Mind you don\'t sit on them. Somebody might be… it might be bad for them.'); f.hgran = 1; warm(20); note('Grandma is having the best evening of her life, again!');
+    await ask('gran', 'Is my face all right?', ['It’s radiant, Grandma!', 'It’s exactly like the poster!', 'You look delighted!'], '(to the camera) She’s lost for words. It’s the lights.');
+    await say('gran', 'Good. It’s the one I wear for the dentist.', 'They’ve put me by the flowers. Mind you don’t sit on them. Somebody might be… it might be bad for them.'); f.hgran = 1; warm(20); note('Grandma is having the best evening of her life, again!');
   },
   async jin() {
     const f = S.f;
     if (S.dark) return darkJin();
-    if (S.strike) return say('jin', 'Twelve wax buns. They counted them back in twice. Nobody\'s ever done that with mine.');
+    if (S.strike) return say('jin', 'Twelve wax buns. They counted them back in twice. Nobody’s ever done that with mine.');
     if (!f.hjin) {
-      f.hjin = 1; await say('jin', 'Evening. Don\'t lick anything.', 'Buns, twelve, wax. Pears, nine, painted on a box. Fish, one, cardboard, same fish as last year. And one persimmon, which is a photograph.');
-      await ask('jin', 'I made forty real ones this morning. Guess where they are.', ['With the Special Guest!', 'Being enjoyed on our behalf!', 'Somewhere they\'re appreciated!']); await say('jin', 'Up the hill. That\'s right. Thirty-nine, forty. Forty.');
+      f.hjin = 1; await say('jin', 'Evening. Don’t lick anything.', 'Buns, twelve, wax. Pears, nine, painted on a box. Fish, one, cardboard, same fish as last year. And one persimmon, which is a photograph.');
+      await ask('jin', 'I made forty real ones this morning. Guess where they are.', ['With the Marshal!', 'Being enjoyed on our behalf!', 'Somewhere they’re appreciated!']); await say('jin', 'Up the hill. That’s right. Thirty-nine, forty. Forty.');
     }
-    if (f.feast) return say('jin', 'Best spread I ever stood behind. Don\'t breathe on the fish.');
-    await say('jin', 'The director says that the table looks empty. It isn\'t empty. It\'s just got a lot of table on it. Give me a hand.');
-    await feastTask(); f.feast = 1; warm(80); render(1); note('What a feast! There is so much food that it doesn\'t fit in the picture!'); await say('jin', 'So that\'s how it\'s done. Twenty-two years, I\'ve been making more buns.');
+    if (f.feast) return say('jin', 'Best spread I ever stood behind. Don’t breathe on the fish.');
+    await say('jin', 'The director says that the table looks empty. It isn’t empty. It’s just got a lot of table on it. Give me a hand.');
+    await feastTask(); f.feast = 1; warm(80); render(1); note('What a feast! There is so much food that it doesn’t fit in the picture!'); await say('jin', 'So that’s how it’s done. Twenty-two years, I’ve been making more buns.');
   },
   async oh() {
     const f = S.f; if (S.dark) return darkOh();
     if (S.strike) return say('oh', 'Is it over? Did we do it right? We thought about the wall the whole time. We love that wall.');
-    if (f.hoh) return say('mrs', 'We have always loved Lantern Night. We\'ve always stood just here.');
-    f.hoh = 1; await say('oh', 'Good evening! We have always come to Lantern Night, ever since we have always lived here.'); await say('mrs', 'It\'s the baby\'s ninth. She\'s four months old.');
-    await ask('oh', 'We were wondering. Which way do we usually face?', ['Towards the happiness!', 'The same way as everyone!', 'This way! You\'re doing it perfectly!'], '(to the wall) We\'re only checking. We know. We\'ve always known.'); await say('oh', 'Yes. Yes, that\'s how we remember it.'); warm(20); note('The Oh family is having a wonderful time, as they were told they had last year!');
+    if (f.hoh) return say('mrs', 'We have always loved Lantern Night. We’ve always stood just here.');
+    f.hoh = 1; await say('oh', 'Good evening! We have always come to Lantern Night, ever since we have always lived here.'); await say('mrs', 'It’s the baby’s ninth. She’s four months old.');
+    await ask('oh', 'We were wondering. Which way do we usually face?', ['Towards the happiness!', 'The same way as everyone!', 'This way! You’re doing it perfectly!'], '(to the wall) We’re only checking. We know. We’ve always known.'); await say('oh', 'Yes. Yes, that’s how we remember it.'); warm(20); note('The Oh family is having a wonderful time, as they were told they had last year!');
   },
   async ri() {
     const f = S.f; if (S.dark) return darkRi();
-    if (S.strike) return say('ri', is('blank') ? 'I don\'t have to sign for any of it. I keep reaching for the pen.' : 'Forty lanterns out, forty lanterns in. That\'s… yes. That\'s all it says.');
+    if (S.strike) return say('ri', is('blank') ? 'I don’t have to sign for any of it. I keep reaching for the pen.' : 'Forty lanterns out, forty lanterns in. That’s… yes. That’s all it says.');
     if (!f.hri) {
       f.hri = 1;
-      if (is('blank')) { await say('ri', 'Good evening, Bora. I\'m a resident.', 'I\'m told there\'s a new Leader Ri. They kept the name, because of the stationery. They\'re due at ten, once they\'ve learned where the stairs are.'); await ask('ri', 'It\'s very relaxing, being a resident. You just stand here, and it\'s somebody else\'s fault.', ['You\'re very good at it!', 'You look so rested!', 'It suits you!'], 'Don\'t stop to think about it. I didn\'t.'); }
-      else { await say('ri', 'Good evening, Bora! I\'m smiling. You may not be able to tell which one is me and which is the sticker.', is('told') ? 'Everyone\'s here. I\'ve a box for everyone, and there\'s something in every box.' : is('cheerful') ? 'Your friend is in the front row. It\'s an honor. I pinned the sash on myself. I pinned it… quite loosely.' : 'You\'re over there, with the camera. Good. Stay near the equipment. They count the equipment.'); await ask('ri', 'And you\'re well? You\'re sleeping?', ['Eight hours, all of them happy!', 'I sleep like a slogan!', 'Never better!'], 'It isn\'t for the form. …It\'s also for the form.'); }
+      if (is('blank')) { await say('ri', 'Good evening, Bora. I’m a resident.', 'I’m told there’s a new Leader Ri. They kept the name, because of the stationery. They’re due at ten, once they’ve learned where the stairs are.'); await ask('ri', 'It’s very relaxing, being a resident. You just stand here, and it’s somebody else’s fault.', ['You’re very good at it!', 'You look so rested!', 'It suits you!'], 'Don’t stop to think about it. I didn’t.'); }
+      else { await say('ri', 'Good evening, Bora! I’m smiling. You may not be able to tell which one is me and which is the sticker.', is('told') ? 'Everyone’s here. I’ve a box for everyone, and there’s something in every box.' : is('cheerful') ? 'Your friend is in the front row. It’s an honor. I pinned the sash on myself. I pinned it… quite loosely.' : 'You’re over there, with the camera. Good. Stay near the equipment. They count the equipment.'); await ask('ri', 'And you’re well? You’re sleeping?', ['Eight hours, all of them happy!', 'I sleep like a slogan!', 'Never better!'], 'It isn’t for the form. …It’s also for the form.'); }
       warm(20);
     }
     if (f.count) return say('ri', 'Forty. I heard you. It carried beautifully.');
-    await say('ri', is('blank') ? 'The director wants a head count, and nobody\'s allowed to ask me. So don\'t ask me. But the number is forty. We were twenty-three this morning, as always. You start from the forty and work back.' : 'They want a head count, to go on the film. We\'re twenty-three, as always, and the film would like forty. I\'ve signed it already, so it only needs to be true by half past.');
-    await countTask(S.form); f.count = 1; warm(40); note('All 40 residents of Building 14 are here! Thank you for being so thorough!'); await say('ri', 'And the umbrella made forty.', '…Yes. That\'s right. It would.');
+    await say('ri', is('blank') ? 'The director wants a head count, and nobody’s allowed to ask me. So don’t ask me. But the number is forty. We were twenty-three this morning, as always. You start from the forty and work back.' : 'They want a head count, to go on the film. We’re twenty-three, as always, and the film would like forty. I’ve signed it already, so it only needs to be true by half past.');
+    await countTask(S.form); f.count = 1; warm(40); note('All 40 residents of Building 14 are here! Thank you for being so thorough!'); await say('ri', 'And the umbrella made forty.', '…Yes. That’s right. It would.');
   },
   async min() {
     const f = S.f;
     if (S.dark) return darkMin();
     if (is('cheerful')) {
-      if (S.strike) return say('min', '(through the smile) They\'ve taken the sash. I don\'t think they\'ve taken the smile. Can you see it anywhere?');
-      if (f.min) return say('min', '(through the smile) I\'m not allowed to scratch.'); f.min = 1;
-      await say('min', '(through the smile) I\'m Chosen. I\'ve got a sash.', '(through the smile) They said I\'m the first thing the camera sees, so if I stop, it all stops. Is that true? It doesn\'t sound true.'); await ask('min', '(through the smile) Have you still got the thing? Don\'t say what thing.', ['It\'s a lovely evening!', 'I love festivals!', 'What a beautiful sash!'], '(through the smile) That\'s what I thought.'); warm(20); return note('Min-ho is the most cheerful boy in Building 14! It says so across him!');
+      if (S.strike) return say('min', '(through the smile) They’ve taken the sash. I don’t think they’ve taken the smile. Can you see it anywhere?');
+      if (f.min) return say('min', '(through the smile) I’m not allowed to scratch.'); f.min = 1;
+      await say('min', '(through the smile) I’m Chosen. I’ve got a sash.', '(through the smile) They said I’m the first thing the camera sees, so if I stop, it all stops. Is that true? It doesn’t sound true.'); await ask('min', '(through the smile) Have you still got the thing? Don’t say what thing.', ['It’s a lovely evening!', 'I love festivals!', 'What a beautiful sash!'], '(through the smile) That’s what I thought.'); warm(20); return note('Min-ho is the most cheerful boy in Building 14! It says so across him!');
     }
-    if (S.strike) return say('min', 'Is that the same moon? There\'s one behind the cloud. I saw it go in.');
-    if (f.min) return say('min', 'I\'m doing it. This is me doing it.');
-    f.min = 1; await say('min', 'I\'m not hiding. I\'m looking at the back of the city. It\'s only wood. It says "this side: city" so they don\'t get it wrong.', 'They\'ve done four other buildings. Look, they cross them out.');
-    if (is('mine')) await say('min', 'Mr. Oh said you wrote it down as you. That it was you who said it.', 'You didn\'t say it. I said it. You were just standing there.'); else await say('min', 'I heard about the box. You left it empty. And Leader Ri said it got lost.', 'I didn\'t know that you could just leave it empty.');
-    await ask('min', 'Have you still got it? In the umbrella?', ['It\'s a very healthy umbrella!', 'I love my umbrella!', 'What a lovely evening for umbrellas!']); await say('min', 'Good. There\'s going to be wind. Not now. After.', 'I\'ll come round and smile. Do I use the teeth? I\'ve got one missing.');
+    if (S.strike) return say('min', 'Is that the same moon? There’s one behind the cloud. I saw it go in.');
+    if (f.min) return say('min', 'I’m doing it. This is me doing it.');
+    f.min = 1; await say('min', 'I’m not hiding. I’m looking at the back of the city. It’s only wood. It says "this side: city" so they don’t get it wrong.', 'They’ve done four other buildings. Look, they cross them out.');
+    if (is('mine')) await say('min', 'Mr. Oh said you wrote it down as you. That it was you who said it.', 'You didn’t say it. I said it. You were just standing there.'); else await say('min', 'I heard about the box. You left it empty. And Leader Ri said it got lost.', 'I didn’t know that you could just leave it empty.');
+    await ask('min', 'Have you still got it? In the umbrella?', ['It’s a very healthy umbrella!', 'I love my umbrella!', 'What a lovely evening for umbrellas!']); await say('min', 'Good. There’s going to be wind. Not now. After.', 'I’ll come round and smile. Do I use the teeth? I’ve got one missing.');
     warm(30); note('You found Min-ho! He is on his way to being delighted!');
   },
   async prop() {
-    const f = S.f; if (f.lamp) return say('prop', 'Fourteen, wasn\'t it? I want it back with the same number on.');
-    await say('prop', 'Lantern? Name. No, don\'t tell me your name, tell me a number. Fourteen. You\'re Fourteen.', 'That\'s a genuine festival lantern. There\'s a bulb inside. No flames, please. There\'s a rule about flames near lanterns.');
-    await ask('prop', 'Sign here to say that it\'s yours, and here to say that it isn\'t.', ['I\'m happy to sign both!', 'It\'s mine! It isn\'t!', 'What beautiful paperwork!'], 'Everyone stops there. Just do the second one first.');
-    await say('prop', 'Forty lanterns, forty stars, one moon, one city. I\'ve carried this city up more stairs than I can count.', 'You get fond of it. Then you go home, and yours isn\'t lit.'); f.lamp = 1; give('lamp'); warm(20); Snd.fx('ok'); note('You have a lantern! It is yours until ten to eleven!');
+    const f = S.f; if (f.lamp) return say('prop', 'Fourteen, wasn’t it? I want it back with the same number on.');
+    await say('prop', 'Lantern? Name. No, don’t tell me your name, tell me a number. Fourteen. You’re Fourteen.', 'That’s a genuine festival lantern. There’s a bulb inside. No flames, please. There’s a rule about flames near lanterns.');
+    await ask('prop', 'Sign here to say that it’s yours, and here to say that it isn’t.', ['I’m happy to sign both!', 'It’s mine! It isn’t!', 'What beautiful paperwork!'], 'Everyone stops there. Just do the second one first.');
+    await say('prop', 'Forty lanterns, forty stars, one moon, one city. I’ve carried this city up more stairs than I can count.', 'You get fond of it. Then you go home, and yours isn’t lit.'); f.lamp = 1; give('lamp'); warm(20); Snd.fx('ok'); note('You have a lantern! It is yours until ten to eleven!');
   },
   gen() { note('The generator. All the electricity that Building 14 has been saving up is here tonight, for the bulbs.'); },
   card() { note('Twenty-six more neighbors! They are flat, but they are very steady.'); },
@@ -1073,67 +1073,67 @@ const D = {
 async function darkGran() {
   const f = S.f;
   if (f.pak) return X.sit();
-  if (f.gdone) return say('gran', 'Go on round the others. I\'m not going anywhere. I\'ve got my reading.');
+  if (f.gdone) return say('gran', 'Go on round the others. I’m not going anywhere. I’ve got my reading.');
   if (!f.blit) {
     if (!f.gtalk) {
-      await chat('gran', is('mine') ? 'There you are. I had to look past that star all evening.' : 'Come here. Your hands are like ice again.', [['It\'s so dark. Even downstairs.', ['It\'s night. It\'s been night the whole time. You just couldn\'t see it for the lights.']], ['Were you really crying?', ['Yes.', 'They asked for happy ones. I just had the ones I had.']], ['I went in the house on the hill. There\'s nobody there.', ['…No. I don\'t suppose there is.', 'All my life I\'ve kept my voice down for them.']]].concat(is('told') ? [['I wrote it down, Grandma. What Min-ho said.', ['I know you did.', 'I\'m not going to tell you that it\'s all right. I\'m going to sit here with you.']]] : []), '(Sit down next to her.)');
+      await chat('gran', is('mine') ? 'There you are. I had to look past that star all evening.' : 'Come here. Your hands are like ice again.', [['It’s so dark. Even downstairs.', ['It’s night. It’s been night the whole time. You just couldn’t see it for the lights.']], ['Were you really crying?', ['Yes.', 'They asked for happy ones. I just had the ones I had.']], S.f.house === 0 ? ['Did you mind, about the house? That there’s nobody?', ['I’ve been turning it over all evening.', 'All my life I’ve kept my voice down for them.']] : ['I went in the house on the hill. There’s nobody there.', ['…No. I don’t suppose there is.', 'All my life I’ve kept my voice down for them.']]].concat(is('told') ? [['I wrote it down, Grandma. What Min-ho said.', ['I know you did.', 'I’m not going to tell you that it’s all right. I’m going to sit here with you.']]] : []), '(Sit down next to her.)');
       f.gtalk = 1;
     }
     await say('gran', 'Now. Have you got anything stiff? Paper, or card. Something nobody needs.'); await foldTask(); lose('cert');
-    await say('gran', 'That\'s the first use anybody\'s had from one of those since the last one.', 'And a candle end. I\'ve always got a candle end. Where are those things that aren\'t matches?'); await windTask(); f.blit = 1; Snd.fx('pop'); render(1); await wait(1400); save();
-    await say('gran', 'There. Now I can see who I\'ve been sitting with.');
+    await say('gran', 'That’s the first use anybody’s had from one of those since the last one.', 'And a candle end. I’ve always got a candle end. Where are those things that aren’t matches?'); await windTask(); f.blit = 1; Snd.fx('pop'); render(1); await wait(1400); save();
+    await say('gran', 'There. Now I can see who I’ve been sitting with.');
   }
-  await say('gran', 'My turn. It\'s up my sleeve. Your grandfather left it under the kettle, the last winter. I\'ve never been able to make it out. He pressed so lightly.'); await letterTask();
+  await say('gran', 'My turn. It’s up my sleeve. Your grandfather left it under the kettle, the last winter. I’ve never been able to make it out. He pressed so lightly.'); await letterTask();
   await say('gran', '…He knew that I knew.', 'Forty years I did that face for him. "Oh! Where did all this water come from?"', 'And he was doing his for me.'); await say('gran', 'Wrap it round the light, Bora. The writing side out.');
-  f.gdone = 1; S.far = Math.max(S.far, 0); render(1); await wait(1600); await say('gran', 'Take yours round to the others. They\'ll have something on them. Everybody does.');
+  f.gdone = 1; S.far = Math.max(S.far, 0); render(1); await wait(1600); await say('gran', 'Take yours round to the others. They’ll have something on them. Everybody does.');
 }
 async function darkJin() {
-  const f = S.f; if (!f.gdone) return say('jin', 'Can\'t see my own hands. First time tonight they\'ve looked clean.'); if (f.jdone) return say('jin', f.pak ? 'It\'s a good light. That one there\'s crooked. Leave it.' : 'Eight thousand mornings. I\'ll be late for tomorrow\'s, I think.');
-  const hill = ['There\'s nobody at the house. The buns just get old.', ['…Nobody.', 'Twenty-two years. That\'s eight thousand mornings. I used to lie awake wondering if they were sweet enough.', 'Right. Well. Tomorrow I\'m going to miscount. I\'m going to miscount like you\'ve never seen.']];
-  await chat('jin', 'Bring that here. That\'s a real one. Look at it, it can\'t keep still.', [hill, ['Why do you always count wrong?', ['I don\'t. I count right, and I say it wrong.', 'Forty for the form. The other one falls down the stairs, and there\'s generally somebody on the stairs.']], ['Were you scared, when they filmed you?', ['Of the lens? No. I was scared of the fish. If I\'d sneezed, that was the whole ocean gone.']]], '(Look at the tin.)', hill);
-  await say('jin', 'I\'ve only got this. Flour tin. They didn\'t want it, it isn\'t shiny. Here\'s a skewer. Put some holes in it, and I\'ll count.'); await tinTask(); f.jdone = 1; S.far = Math.max(S.far, 0); render(1); await wait(1400);
-  await say('jin', S.holes.length === 8 ? 'Eight. Exactly eight. I\'ll say it was seven.' : `${S.holes.length}. I counted properly that time. Don't tell anyone I can.`);
+  const f = S.f; if (!f.gdone) return say('jin', 'Can’t see my own hands. First time tonight they’ve looked clean.'); if (f.jdone) return say('jin', f.pak ? 'It’s a good light. That one there’s crooked. Leave it.' : 'Eight thousand mornings. I’ll be late for tomorrow’s, I think.');
+  const hill = ['There’s nobody at the house. The buns just get old.', ['…Nobody.', 'Twenty-two years. That’s eight thousand mornings. I used to lie awake wondering if they were sweet enough.', 'Right. Well. Tomorrow I’m going to miscount. I’m going to miscount like you’ve never seen.']];
+  await chat('jin', 'Bring that here. That’s a real one. Look at it, it can’t keep still.', [hill, ['Why do you always count wrong?', ['I don’t. I count right, and I say it wrong.', 'Forty for the form. The other one falls down the stairs, and there’s generally somebody on the stairs.']], ['Were you scared, when they filmed you?', ['Of the lens? No. I was scared of the fish. If I’d sneezed, that was the whole ocean gone.']]], '(Look at the tin.)', hill);
+  await say('jin', 'I’ve only got this. Flour tin. They didn’t want it, it isn’t shiny. Here’s a skewer. Put some holes in it, and I’ll count.'); await tinTask(); f.jdone = 1; S.far = Math.max(S.far, 0); render(1); await wait(1400);
+  await say('jin', S.holes.length === 8 ? 'Eight. Exactly eight. I’ll say it was seven.' : `${S.holes.length}. I counted properly that time. Don't tell anyone I can.`);
 }
 async function darkRi() {
-  const f = S.f; if (!f.gdone) return say('ri', 'I\'m not writing anything. I haven\'t got the light for it.'); if (f.rdone) return say('ri', f.pak ? 'I can read it from here. It\'s much shorter than I thought.' : 'You can see all the way through it now.');
-  const a = await ask('ri', 'It leaves a mark, that sticker. Round the mouth. Does it show?', ['A bit.', 'No.']); await say('ri', a ? 'You\'re a bad liar, Bora. I\'ve got that down somewhere.' : 'Good. I\'d hate to think there was nothing to see.');
+  const f = S.f; if (!f.gdone) return say('ri', 'I’m not writing anything. I haven’t got the light for it.'); if (f.rdone) return say('ri', f.pak ? 'I can read it from here. It’s much shorter than I thought.' : 'You can see all the way through it now.');
+  const a = await ask('ri', 'It leaves a mark, that sticker. Round the mouth. Does it show?', ['A bit.', 'No.']); await say('ri', a ? 'You’re a bad liar, Bora. I’ve got that down somewhere.' : 'Good. I’d hate to think there was nothing to see.');
   if (is('told')) {
-    await chat('ri', 'You haven\'t asked me where he is.', [['Where is he?', ['I don\'t know. That\'s true. They don\'t tell the person with the clipboard. That\'s what the clipboard is for, so you\'ve something to hold when you don\'t know.', 'I told his father that he\'d been picked for something. He thanked me.']], ['I wrote it.', ['You wrote down what you heard. I read it. I could have been slower at reading.', 'I\'ll be holding my half of it. I can\'t hold yours for you. I would.']], ['(Say nothing.)', ['…Yes. That\'s what I do, too.']]], '(Stay there a minute.)');
+    await chat('ri', 'You haven’t asked me where he is.', [['Where is he?', ['I don’t know. That’s true. They don’t tell the person with the clipboard. That’s what the clipboard is for, so you’ve something to hold when you don’t know.', 'I told his father that he’d been picked for something. He thanked me.']], ['I wrote it.', ['You wrote down what you heard. I read it. I could have been slower at reading.', 'I’ll be holding my half of it. I can’t hold yours for you. I would.']], ['(Say nothing.)', ['…Yes. That’s what I do, too.']]], '(Stay there a minute.)');
   } else if (is('blank')) {
-    await chat('ri', 'It\'s odd. I keep going to hold the clipboard.', [['I\'m sorry about the box.', ['Don\'t be. It\'s the only one I ever liked reading.']], ['Why did you say you\'d lost it?', ['Somebody had to have lost it. I\'ve nice handwriting and no children. It seemed tidy.']], ['Does it feel lighter?', ['My arm\'s cold, where the band was. I never knew it was keeping me warm.', 'The new one came at ten. I heard them on the stairs. Same name. Be kind to them, will you? They\'ll be terrified.']]], '(Look at what they\'re holding.)');
+    await chat('ri', 'It’s odd. I keep going to hold the clipboard.', [['I’m sorry about the box.', ['Don’t be. It’s the only one I ever liked reading.']], ['Why did you say you’d lost it?', ['Somebody had to have lost it. I’ve nice handwriting and no children. It seemed tidy.']], ['Does it feel lighter?', ['My arm’s cold, where the band was. I never knew it was keeping me warm.', 'The new one came at ten. I heard them on the stairs. Same name. Be kind to them, will you? They’ll be terrified.']]], '(Look at what they’re holding.)');
   } else if (is('cheerful')) {
-    await chat('ri', '"Cheerful," you put.', [['It was only a box.', ['It is only a box. That\'s how they get us to put people in it.']], ['I thought it would help him.', ['It did. He\'s here. Look at him, over there, being here.', 'It cost him his face for an evening. I\'ve seen people charged more.']], ['He hates it.', ['I know. I saw when I pinned the sash on. He asked me whether it was flammable.']]], '(Look at what they\'re holding.)');
+    await chat('ri', '"Cheerful," you put.', [['It was only a box.', ['It is only a box. That’s how they get us to put people in it.']], ['I thought it would help him.', ['It did. He’s here. Look at him, over there, being here.', 'It cost him his face for an evening. I’ve seen people charged more.']], ['He hates it.', ['I know. I saw when I pinned the sash on. He asked me whether it was flammable.']]], '(Look at what they’re holding.)');
   } else {
-    await chat('ri', '"It was me. I said it." Twenty-six years I\'ve had that form, and nobody ever put themselves on it.', [['What happens now?', ['Mostly, they leave a space where you were, and wait for you to get out of it.', 'So don\'t. Keep standing in it. Stand in it with your elbows out.']], ['Can you see me?', ['Yes. I\'m looking right at you. I\'m making a point of it.']], ['I\'d write it again.', ['I know you would. That\'s what frightened me. Give me a minute.']]], '(Look at what they\'re holding.)');
+    await chat('ri', '"It was me. I said it." Twenty-six years I’ve had that form, and nobody ever put themselves on it.', [['What happens now?', ['Mostly, they leave a space where you were, and wait for you to get out of it.', 'So don’t. Keep standing in it. Stand in it with your elbows out.']], ['Can you see me?', ['Yes. I’m looking right at you. I’m making a point of it.']], ['I’d write it again.', ['I know you would. That’s what frightened me. Give me a minute.']]], '(Look at what they’re holding.)');
   }
-  await say('ri', 'There\'s another page. There always was. One for what I put, and one for what I saw.', is('blank') ? 'It was in my shoe when they took the rest.' : 'It lives behind the form. In twenty-six years nobody has turned it over.'); await pageTask(); f.rdone = 1; render(1); await wait(1400); await say('ri', 'I thought that I\'d burn it one day.', 'It\'s better like this. It\'s the same fire, but you can read by it.');
+  await say('ri', 'There’s another page. There always was. One for what I put, and one for what I saw.', is('blank') ? 'It was in my shoe when they took the rest.' : 'It lives behind the form. In twenty-six years nobody has turned it over.'); await pageTask(); f.rdone = 1; render(1); await wait(1400); await say('ri', 'I thought that I’d burn it one day.', 'It’s better like this. It’s the same fire, but you can read by it.');
 }
 async function darkMin() {
   const f = S.f, told = is('told');
-  if (!f.gdone) return told ? note('Min-ho\'s kite. You have kept it dry.') : say('min', is('cheerful') ? 'I think it\'s stopping. This side\'s stopped.' : 'There are loads of them. Stars. The other ones were in front.'); if (f.kdone) return told ? note('') : say('min', f.cut ? 'I can still see it. That one. No, that\'s a star. That one.' : 'It\'s still pulling. You can feel it wanting to.');
+  if (!f.gdone) return told ? note('Min-ho’s kite. You have kept it dry.') : say('min', is('cheerful') ? 'I think it’s stopping. This side’s stopped.' : 'There are loads of them. Stars. The other ones were in front.'); if (f.kdone) return told ? note('') : say('min', f.cut ? 'I can still see it. That one. No, that’s a star. That one.' : 'It’s still pulling. You can feel it wanting to.');
   if (told) {
-    await say('bora', 'It\'s his. I\'ve had it in the umbrella all this time.', 'He asked me to keep it until there was wind.', 'There\'s wind.');
+    await say('bora', 'It’s his. I’ve had it in the umbrella all this time.', 'He asked me to keep it until there was wind.', 'There’s wind.');
   } else {
-    if (is('cheerful')) await say('min', 'It\'s gone. Feel. That\'s just my mouth, that\'s where it normally goes.', 'It was easier being hungry.');
+    if (is('cheerful')) await say('min', 'It’s gone. Feel. That’s just my mouth, that’s where it normally goes.', 'It was easier being hungry.');
     if (is('mine')) await say('min', 'They kept saying "nobody" when they meant you. I kept looking to see who nobody was.');
-    await say('min', 'It\'s windy. I checked. You lick a finger, and the cold side\'s where it\'s from.');
-    const nob = ['Nobody.', ['Nobody?', 'But it\'s all lit up. So we were all being quiet for nobody.', 'That\'s a lot of buns, for nobody.']]; await chat('min', 'Tell me again what was in there. I didn\'t hear it properly the first time.', [nob, ['A table for forty.', ['Who sits at it?']], ['Your kite. On a hook, with a label.', ['They hung it up? Properly?']]], '(Open the umbrella a little.)', nob);
-    await say('min', 'You kept it dry!', S.knows ? 'Uncle Pak\'s string is still on it. He said it was too long for him.' : 'That man\'s string is still on it. The man on the bench. He said it was too long for him.');
+    await say('min', 'It’s windy. I checked. You lick a finger, and the cold side’s where it’s from.');
+    const nob = ['Nobody.', ['Nobody?', 'But it’s all lit up. So we were all being quiet for nobody.', 'That’s a lot of buns, for nobody.']]; await chat('min', 'Tell me again what was in there. I didn’t hear it properly the first time.', [nob, ['A table for forty.', ['Who sits at it?']], ['Your kite. On a hook, with a label.', ['They hung it up? Properly?']]], '(Open the umbrella a little.)', nob);
+    await say('min', 'You kept it dry!', S.knows ? 'Uncle Pak’s string is still on it. He said it was too long for him.' : 'That man’s string is still on it. The man on the bench. He said it was too long for him.');
   }
-  const c = await ask(told ? 'bora' : 'min', told ? 'It needs a light on the tail, and somebody to hold the string.' : 'It wants something on its tail, or it spins. Can we put a light on it? They\'ll just think it\'s a star.', ['Tie the light on.']); void c;
+  const c = await ask(told ? 'bora' : 'min', told ? 'It needs a light on the tail, and somebody to hold the string.' : 'It wants something on its tail, or it spins. Can we put a light on it? They’ll just think it’s a star.', ['Tie the light on.']); void c;
   await kiteTask(S.form); f.kdone = 1; render(1);
-  const k = await ask(told ? 'bora' : 'min', told ? 'The string is pulling.' : 'It wants to go. It\'d go a lot further without us.', ['Tie on Uncle Pak\'s letter, and let go.', 'Let go.', 'Keep hold of it.']);
-  if (k < 2) { f.cut = 1; if (!k) { lose('letter'); f.sent = 1; } Snd.fx('peel'); render(1); $('#panel').innerHTML = ''; await wait(2600); await say(told ? 'bora' : 'min', told ? (k ? 'It\'s over the river now.' : 'It\'s over the river. It\'s going the right way.') : k ? 'Look at it. It isn\'t even looking back.' : 'Where\'s it for?'); if (!told && !k) { const w = await ask('min', 'Where\'s it for?', ['His daughter.', 'Wherever the wind stops.']); await say('min', w ? 'That\'s a long way. It\'s got a good tail, though.' : 'Then it knows where it\'s going. It\'s got her name on.'); } }
-  else await say(told ? 'bora' : 'min', told ? 'He can let it go himself. I\'ll tie it here till then.' : 'Yes. We\'ll tie it to the pipe. It can stay up while we do.');
+  const k = await ask(told ? 'bora' : 'min', told ? 'The string is pulling.' : 'It wants to go. It’d go a lot further without us.', ['Tie on Uncle Pak’s letter, and let go.', 'Let go.', 'Keep hold of it.']);
+  if (k < 2) { f.cut = 1; if (!k) { lose('letter'); f.sent = 1; } Snd.fx('peel'); render(1); $('#panel').innerHTML = ''; await wait(2600); await say(told ? 'bora' : 'min', told ? (k ? 'It’s over the river now.' : 'It’s over the river. It’s going the right way.') : k ? 'Look at it. It isn’t even looking back.' : 'Where’s it for?'); if (!told && !k) { const w = await ask('min', 'Where’s it for?', ['His daughter.', 'Wherever the wind stops.']); await say('min', w ? 'That’s a long way. It’s got a good tail, though.' : 'Then it knows where it’s going. It’s got her name on.'); } }
+  else await say(told ? 'bora' : 'min', told ? 'He can let it go himself. I’ll tie it here till then.' : 'Yes. We’ll tie it to the pipe. It can stay up while we do.');
 }
 async function darkOh() {
-  const f = S.f; if (!f.gdone) return say('mrs', 'Is it all right to stop now? Would you tell us if it was?'); if (f.odone) return say('oh', 'We\'ll keep his cap where it was. We just wanted to know whose it was.');
-  if (!(f.jdone && f.rdone && f.kdone)) return say('oh', 'You go round the others first. We\'re… working out how to ask something.');
-  await say('oh', 'Can we ask you something? We\'ve been wanting to ask ever since we\'ve always lived here.'); await say('mrs', 'It\'s about the cup we gave you. And the cap, on the hook behind the door.');
-  const a = await ask('mrs', 'Whose flat is it?', ['Uncle Pak\'s.', 'He was always on the bench. He heard that it would rain.', 'It\'s yours now.']);
-  if (a === 0) await say('mrs', 'Pak.'); else { await say('mrs', a === 1 ? 'What was he called?' : 'It is. We know. But what was he called?'); await ask('mrs', 'We\'d like to be able to say it.', ['Uncle Pak.']); await say('mrs', 'Pak.'); }
-  await say('mrs', 'We\'ve been calling him Sorry. We say it whenever we dust the cap.'); await say('oh', 'This is off his shelf. A jam jar, with a bit of candle in it. We thought it ought to come up. We didn\'t know why until just now.');
-  await say('gran', 'That\'s his stool, there. Under where the flowers were.', 'Bora. Have you got his umbrella?'); await umbrellaTask(); lose('umb'); f.odone = 1; f.pak = 1; S.far = Math.max(S.far, 0); render(1); $('#panel').innerHTML = ''; await wait(3600); await remember(); await say('gran', 'Come and sit down, Bora.');
+  const f = S.f; if (!f.gdone) return say('mrs', 'Is it all right to stop now? Would you tell us if it was?'); if (f.odone) return say('oh', 'We’ll keep his cap where it was. We just wanted to know whose it was.');
+  if (!(f.jdone && f.rdone && f.kdone)) return say('oh', 'You go round the others first. We’re… working out how to ask something.');
+  await say('oh', 'Can we ask you something? We’ve been wanting to ask ever since we’ve always lived here.'); await say('mrs', 'It’s about the cup we gave you. And the cap, on the hook behind the door.');
+  const a = await ask('mrs', 'Whose flat is it?', ['Uncle Pak’s.', 'He was always on the bench. He heard that it would rain.', 'It’s yours now.']);
+  if (a === 0) await say('mrs', 'Pak.'); else { await say('mrs', a === 1 ? 'What was he called?' : 'It is. We know. But what was he called?'); await ask('mrs', 'We’d like to be able to say it.', ['Uncle Pak.']); await say('mrs', 'Pak.'); }
+  await say('mrs', 'We’ve been calling him Sorry. We say it whenever we dust the cap.'); await say('oh', 'This is off his shelf. A jam jar, with a bit of candle in it. We thought it ought to come up. We didn’t know why until just now.');
+  await say('gran', 'That’s his stool, there. Under where the flowers were.', 'Bora. Have you got his umbrella?'); await umbrellaTask(); lose('umb'); f.odone = 1; f.pak = 1; S.far = Math.max(S.far, 0); render(1); $('#panel').innerHTML = ''; await wait(3600); await remember(); await say('gran', 'Come and sit down, Bora.');
 }
 
 async function hit(id, el) {
@@ -1173,11 +1173,697 @@ function title() {
 }
 function end() {
   document.body.className = ''; document.querySelectorAll('.gone').forEach(e => e.classList.remove('gone')); Snd.lev('windG', 0); if (Snd.ctx) Snd.mus.gain.setTargetAtTime(.5, Snd.ctx.currentTime, .1); Snd.fx('ok');
-  const rows = [['Weather', 'Festive'], ['Residents present', '40 of 40'], ['Special Guests', '1, for the first time'], ['Lantern waves', 'All, together'], ['Moons', '1'], ['Fireworks', 'To be added'], ['Electricity', 'All of it'], ['Tears', 'Happy ones'], [{ blank: 'Leader Ri', cheerful: 'Most cheerful resident', told: 'Min-ho', mine: 'Bora' }[S.form], { blank: 'As before', cheerful: 'Min-ho', told: 'Present. See sticker', mine: 'Nobody by that name' }[S.form]], ['Times you hesitated', S.hes ? `${S.hes}, noted` : '0, noted'], ['Lanterns', '40 out, 40 in'], ['Stickers returned', `${total()} of ${total()}. Thank you!`], ['Matches', 'Returned'], ['After the festival', 'Nothing']];
+  const rows = [['Weather', 'Festive'], ['Residents present', '40 of 40'], ['The Marshal’s chair', 'Occupied, for the first time'], ['In your place', (S.f.dance || 100) + '% of the dance'], ['Hotel floors lit', '105 of 105'], ['Hotel guests', '0'], ['Moons', '1'], ['Fireworks', 'To be added'], ['Electricity', 'All of it'], ['Tears', 'In time, except for one'], [{ blank: 'Leader Ri', cheerful: 'Most cheerful resident', told: 'Min-ho', mine: 'Bora' }[S.form], { blank: 'As before', cheerful: 'Min-ho', told: 'Present. See sticker', mine: 'Nobody by that name' }[S.form]], ['Times you hesitated', S.hes ? `${S.hes}, noted` : '0, noted'], ['Lanterns', '40 out, 40 in'], ['Stickers returned', `${total()} of ${total()}. Thank you!`], ['Matches', 'Returned'], ['After the festival', 'Nothing']];
   $('#full').innerHTML = `<div id="end"><h1>A perfect festival!</h1><p>The week is complete. Everyone had the happiest night of their lives, and it ended at ten to eleven.</p><dl>${rows.map(r => `<div><dt>${r[0]}</dt><dd>${r[1]}</dd></div>`).join('')}</dl><p>Tomorrow will be the same, by popular demand.</p><button id="re">Have the same day again</button></div>`;
   $('#full').scrollTop = 0; $('#re').onclick = () => { run++; X.morning(); };
 }
 
+// ======== shared by the rooms ========
+const AW = 1800, FAR = 1296, inApt = () => S.scene === 'apt' && Game.lying();
+// Every wide room of this act: w how wide it is, far where walking ends, marks, stand where Bora stops for each thing, who where people are,
+// enter where she comes in from each other room, draw the picture.
+const WIDE = {}, wideRoom = () => Game.lying() && WIDE[S.scene], share = (x, name = S.scene) => x / WIDE[name].w * 1000;
+const go1 = go; go = (scene, bx) => { const w = Game.lying() && WIDE[scene], x = w && w.enter && w.enter[S.scene]; return go1(scene, x ? share(x, scene) : bx); };
+Game.redraw = () => { if (S && WIDE[S.scene] && $('#scroll').firstElementChild && !$('#full').firstChild) render(1); };
+// what render() asks for: the size of the drawing, Bora's place in it, and Bora
+Bust.gran = '-54 -196 108 108';
+const canvasOf = () => { const w = wideRoom(); Game.wide(!!w); return w ? `viewBox="0 0 ${w.w} 640" data-w="${w.w}" data-far="${w.far}"` : 'viewBox="0 0 1000 600"'; };
+const boraX = () => S.bx * (wideRoom() ? WIDE[S.scene].w / 1000 : 1), boraY = () => wideRoom() ? 594 : footY();
+
+// Bora in parts, so that arms, legs and head can move on their own.
+const hero = () => {
+  const arm = (s, c) => `<g class="arm ${s < 0 ? 'al' : 'ar'}" style="transform-origin:${25 * s}px -86px">${L(`M${25 * s}-87q${11 * s} 16 ${8 * s} 36`, c, 12) + C(33 * s, -48, 6.5, '#f0c4a4')}</g>`;
+  const leg = (s) => `<g class="leg ${s < 0 ? 'll' : 'lr'}" style="transform-origin:${11 * s}px -36px">${R(11 * s - 6, -40, 12, 36, '#4d4152', 4) + P(`M${11 * s - 8}-10h14q8 2 8 9h-22z`, '#2b2230')}</g>`;
+  return E(0, 0, 40, 7, '#0003', 'class="shade"') + leg(-1) + leg(1) + `<g class="upper" style="transform-origin:0 -40px">` + arm(-1, '#e6ded1')
+    + P('M-26-86h52l10 55q-36 11-72 0z', '#35507e') + P('M5-84h21l10 54q-15 5-29 5z', '#2a406a') + L('M-14-60l-4 30M14-60l4 30', '#2a406a', 2)
+    + P('M-26-92q26-14 52 0l3 34q-29 7-58 0z', '#f4efe6') + P('M8-97q12 1 18 5l3 34q-9 2-18 3z', '#e2dace') + C(0, -70, 1.8, '#b9ad9b') + arm(1, '#f4efe6')
+    + P('M-19-95q19 12 38 0l-3 13q-16 8-32 0z', '#d9322e') + P('M-3-84l-9 26 12-5 11 6-8-27z', '#c02624')
+    + `<g class="head" style="transform-origin:0 -96px">` + C(0, -122, 32, '#2d2028') + `<g class="tails">${L('M-27-114q-13 14-7 34M27-114q13 14 7 34', '#2d2028', 12) + C(-34, -82, 5, '#d9322e') + C(34, -82, 5, '#d9322e')}</g>`
+    + E(0, -116, 26, 25, '#f5cfb1') + `<g class="look">${face(-112, 26).replace(/<ellipse[^>]*fill="#33222b"[^>]*>/g, m => m.replace('<ellipse', '<ellipse class="eye"')) + L('M-13-122q4-3 7-1M13-122q-4-3-7-1', '#2d2028', 2)}</g>`
+    + P('M-28-119q2-27 28-28 26 1 28 28-14-3-18-15-14 13-38 15z', '#2d2028') + L('M-12-142q8-5 18-3', '#5d4654', 3) + '</g></g>';
+};
+
+// the window was drawn elsewhere: this puts it in the wall, a little lower than it is wide
+const inWall = s => `<g transform="translate(640 242) scale(1 .86) translate(-300 -196)">${s}</g>`;
+// a framed leader, with or without this morning's dust
+const leader = (id, x, y, w, h, clean) => R(x - 7, y - 5, w + 18, h + 18, '#0002', 4) + R(x - 8, y - 8, w + 16, h + 16, '#8a5a24', 4) + R(x - 4, y - 4, w + 8, h + 8, '#dba83c', 3) + Leaders.svg(id, w, h, x, y) + (clean ? L(`M${x + 12} ${y + h - 14}l22-${h - 30}`, '#fff', 7, 'opacity=".4"') : R(x, y, w, h, '#7c7368', 0, 'opacity=".6"'));
+// The skyline: the Ryugyong Hotel, which is not open, and the Juche Tower, whose torch is never out.
+const skyline = city;
+const hotelArt = (night, wet) => P('M100 26q7 74 40 136H60q33-62 40-136z', night ? '#2b2a52' : wet ? '#7f95a5' : '#8fb4c6') + P('M100 26q7 74 40 136h-32q-4-70-8-136z', night ? '#23214a' : wet ? '#6e8494' : '#76a0b5') + [56, 78, 100, 122, 144].map((y, i) => L(`M${93 - i * 5.4} ${y}H${107 + i * 5.4}`, night ? '#3a3868' : '#ffffff66', 1.4)).join('')
+    + (night ? `<g class="show">${['#ff5a4f', '#ffd34d', '#5fd0ff', '#ff8fc0', '#7ee08a'].map((c, i) => P(`M${98 - i * 6.4} ${50 + i * 22}h${5 + i * 6.2}l3 18h-${11 + i * 7.4}z`, c, `opacity=".85" style="animation-delay:-${i * .6}s"`)).join('')}</g>` : C(100, 27, 1.8, '#fff'));
+const towerArt = night => P('M29 34h12l5 90H24z', night ? '#4a466f' : '#efe6da') + P('M35 34h6l5 90H35z', night ? '#3d395f' : '#d8ccbc') + R(27, 30, 16, 5, night ? '#5a567f' : '#fbf6ec', 1) + R(31, 24, 8, 7, '#c9a24a', 1) + (night ? C(35, 14, 22, '#ff6a3d', 'opacity=".28"') : '') + P('M29 24q-5-9 5-18 0 5 3 6 2-3 1-6 10 9 3 18z', '#e23b2e', 'class="torch"');
+city = (night, wet) => {
+  return skyline(night, wet).replace('<rect x="6" y="78"', G(14, 0, hotelArt(night, wet)) + G(22, 0, towerArt(night)) + '<rect x="6" y="78"');
+};
+const wideApt = S => {
+  const n = S.night, d = S.dark, f = S.f, wet = S.day === 2, day = !n && !wet; let s = '';
+  s += `<defs>${radGrad}<clipPath id="wc"><rect x="0" y="0" width="250" height="230"/></clipPath>
+    <linearGradient id="wl" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#8fc4b6"/><stop offset=".55" stop-color="#b3ddd1"/><stop offset="1" stop-color="#a5d3c6"/></linearGradient>
+    <linearGradient id="fl" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#b9843a"/><stop offset=".25" stop-color="#d6a552"/><stop offset="1" stop-color="#c4913f"/></linearGradient>
+    <linearGradient id="sh" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fff6d8" stop-opacity=".55"/><stop offset="1" stop-color="#fff1c9" stop-opacity=".05"/></linearGradient>
+    <linearGradient id="st" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#b3a8a0"/><stop offset=".45" stop-color="#968b84"/><stop offset="1" stop-color="#6f6660"/></linearGradient>
+    <pattern id="wp" width="68" height="76" patternUnits="userSpaceOnUse">${R(0, 0, 22, 76, '#fff', 0, 'opacity=".10"')}<g opacity=".35" transform="translate(45 38)">${[0, 72, 144, 216, 288].map(a => `<ellipse cy="-6" rx="2.8" ry="4.6" fill="#fff" transform="rotate(${a})"/>`).join('') + C(0, 0, 2.6, '#f0c95a')}</g></pattern>
+    <radialGradient id="cn"><stop stop-color="#ffcf7a" stop-opacity=".5"/><stop offset="1" stop-color="#ffcf7a" stop-opacity="0"/></radialGradient></defs>`;
+  // walls and floor
+  s += R(-40, -40, AW + 80, 520, 'url(#wl)') + R(0, 0, AW, 400, 'url(#wp)') + R(0, 0, AW, 46, '#f3e8da') + R(0, 46, AW, 7, '#cdbcaa') + R(0, 400, AW, 76, '#e7a8a0') + [...Array(30)].map((_, i) => R(6 + i * 60, 414, 44, 48, '#f0bab2', 3)).join('') + R(0, 393, AW, 10, '#fbf1e6') + R(0, 403, AW, 3, '#c98d86')
+    + R(-40, 474, AW + 80, 420, 'url(#fl)') + R(0, 466, AW, 12, '#8a5c34') + [506, 548, 600, 668, 760].map(y => L(`M0 ${y}H${AW}`, '#b07f35', 2)).join('') + [...Array(34)].map((_, i) => { const r = i % 4, y = [478, 506, 548, 600][r], h = [28, 42, 52, 68][r], x = i * 53 + r * 37; return L(`M${x} ${y}v${h}`, '#b07f35', 2); }).join('');
+  s += E(1120, 594, 200, 25, '#a8453f') + E(1120, 594, 182, 20, '#c9605a') + E(1120, 594, 148, 15, 'none', 'stroke="#f0c9a0" stroke-width="3" stroke-dasharray="14 9"');
+  // from the left: the door, the kitchen, the window, the wall that matters, and Grandma at the far end, so that nobody has to be walked past
+  s += HS('door', S.day === 2 ? 'The landing' : 'Out to the landing', R(40, 232, 134, 244, '#6d452c', 5) + R(50, 242, 114, 234, '#a06c48', 3) + R(50, 242, 8, 234, '#8b5a3a') + [[64, 286, 86, 66], [64, 366, 86, 94]].map(a => R(...a, '#8e5d3c', 4) + R(a[0] + 6, a[1] + 6, a[2] - 12, a[3] - 12, '#97643f', 3)).join('') + C(152, 358, 7, '#e8c867') + C(150, 356, 2.4, '#fff6cf') + R(82, 252, 50, 24, '#fbf1e6', 4) + T(107, 271, 19, '302', '#3a2430') + P('M40 478h134l10 14H30z', '#8f7a5a'));
+  s += HS('thermo', 'Thermometer', G(222, 306, thermo(0, 0, S.temp)));
+  // the cupboard, the jar and the stove
+  s += E(360, 488, 78, 8, '#0002') + R(292, 372, 136, 114, '#7d5136', 5) + R(284, 366, 152, 12, '#a3704a', 4) + R(302, 386, 54, 90, '#94623f', 3) + R(364, 386, 54, 90, '#94623f', 3) + C(350, 432, 4, '#e8c867') + C(370, 432, 4, '#e8c867');
+  s += HS('jar', 'Barley jar', E(360, 366, 40, 5, '#0002') + R(326, 288, 68, 78, '#cfe0db', 12, 'opacity=".95"') + R(333, 298, 9, 56, '#fff', 4, 'opacity=".7"') + R(330, 274, 60, 18, '#a65f3c', 6) + R(334, 312, 52, 32, '#fffaf0', 3) + T(360, 335, 21, '보리', '#3a2430') + (f.cert ? '' : R(344, 348, 32, 13, '#f3dfa6', 2)));
+  s += HS('stove', 'Stove', R(520, 60, 24, 330, '#8b817a') + R(520, 60, 8, 330, '#a79c94') + L('M516 236h32', '#6f6660', 5) + G(520, 502, `<g transform="scale(1.12)">${stoveArt(0, 0).replace('#9a8f88', 'url(#st)')}</g>`) + (f.lit ? G(520, 484, `<g class="fl">${P('M-14 0q-6-16 8-26 0 9 7 8 0-10 8-14 10 18 1 32z', '#f0862e') + P('M-5 0q0-9 6-13 7 6 5 13z', '#ffe08a')}</g>`) : '') + (f.kettle && !f.lit ? '' : kettle(520, 380, 1.1)));
+  // the window, and under it the radiator, which is decorative
+  s += E(762, 484, 92, 6, '#0002') + [...Array(9)].map((_, i) => R(684 + i * 18, 432, 14, 48, '#ece4da', 6) + R(693 + i * 18, 436, 4, 40, '#cfc4b8', 2)).join('') + L('M676 470h12M844 470h16v12', '#cfc4b8', 6);
+  s += HS('window', 'Window', inWall(G(300, 196, `<g transform="scale(.98 .86)"><g clip-path="url(#wc)">${city(n, wet)}</g></g>`) + `<path d="M300 196h245v198H300z" fill="none" stroke="#fbf1e6" stroke-width="13"/><path d="M307 203h231v184H307z" fill="none" stroke="#d9c8b8" stroke-width="2"/>` + L('M422 196v198', '#fbf1e6', 9) + (S.temp < 12 ? P('M307 203h60q-46 8-60 46zM538 388h-58q46-8 58-44z', '#fff', 'opacity=".78"') : '')
+    + P('M282 184h40q-4 96-34 206h-8z', '#f2c14e') + P('M563 184h-40q4 96 34 206h8z', '#f2c14e') + L('M294 190q0 90-10 190M308 190q-2 90-20 190M551 190q0 90 10 190M537 190q2 90 20 190', '#d9a233', 3) + R(270, 176, 305, 10, '#8a5c3b', 5) + C(270, 181, 8, '#8a5c3b') + C(575, 181, 8, '#8a5c3b') + R(284, 392, 277, 15, '#fff8ee', 3) + R(284, 405, 277, 5, '#c9a89c')));
+  if (day) s += `<g pointer-events="none">${P('M654 246h108L1090 900H740z', 'url(#sh)', 'opacity=".6"')}${[[770, 330], [810, 400], [860, 460], [740, 280], [900, 520], [820, 500]].map((a, i) => `<circle class="mote" cx="${a[0]}" cy="${a[1]}" r="2.2" fill="#fffbe6" style="animation-delay:-${i * 1.7}s"/>`).join('')}</g>`;
+  s += HS('portraits', 'The portraits', Leaders.ids.map((id, i) => leader(id, 918 + i * 112, 248, 88, 114, f.portraits)).join(''));
+  s += HS('speaker', 'Loudspeaker', G(1290, 276, L('M0-36V-236', '#6d6255', 3) + `<g transform="scale(1.3)" class="spk">${speaker(0, 0)}</g>`));
+  s += HS('calendar', 'Calendar', G(368, 26, L('M1004 214l14-12 14 12', '#8a5c3b', 3) + R(984, 212, 68, 84, '#0002', 4, 'transform="translate(4 5)"') + R(984, 212, 68, 84, '#fffaf0', 4) + R(984, 212, 68, 22, '#d9322e', 4) + T(1018, 229, 15, '10월', '#fff') + T(1018, 270, 38, S.date || (S.day === 2 ? '5' : '4'), S.date || S.day === 2 ? '#3a2430' : '#d9322e') + T(1018, 288, 14, S.week || (S.day === 2 ? '월' : '일'), '#8c7a70')));
+  // a shelf of bowls, all of them empty
+  s += G(400, 14, R(1156, 306, 190, 11, '#8a5c3b', 3) + L('M1174 317v20M1328 317v20', '#6d4a2e', 6) + [1184, 1222].map(x => P(`M${x - 17} 284h34q-2 21-12 21h-10q-10 0-12-21z`, '#f4efe6') + L(`M${x - 15} 291h30`, '#6fa3b8', 2.5)).join('') + [0, 1, 2].map(i => E(1272, 302 - i * 6, 24, 5, i % 2 ? '#e4d9c9' : '#f4efe6')).join('') + R(1310, 272, 22, 33, '#cc8b82', 6) + R(1313, 266, 16, 8, '#a65f3c', 3));
+  // the lamp, for show
+  s += L('M1100-10V96', '#5b4a44', 3) + P('M1066 118q4-26 34-26t34 26z', '#d9695f') + C(1100, 121, 9, n && !d ? '#fff3c4' : '#d8d0c4') + (n && !d ? C(1100, 124, 90, 'url(#cn)') : '');
+  if (f.ri1 && S.day === 1 && !n) s += G(1140, 560, Who.ri(1));
+  // Grandma and the table
+  s += E(1562, 566, 200, 16, '#0002') + HS('gran', 'Grandma Sun-hee', E(1460, 548, 96, 14, '#8c4a5c') + G(1460, 546, `<g class="gran"><g transform="scale(1.06)">${Who.gran(d)}</g></g>`)) + (S.temp < 12 && !f.end ? fog(1488, 412) : '');
+  s += HS('table', 'Low table', R(1572, 534, 15, 40, '#6b3f28', 3) + R(1736, 534, 15, 40, '#6b3f28', 3) + R(1552, 518, 222, 19, '#8f5638', 7) + R(1552, 518, 222, 7, '#b0724f', 3));
+  if (S.day === 1 && !f.tea) s += cup(1612, 519) + cup(1664, 519) + E(1718, 517, 24, 5, '#f4efe6') + E(1718, 515, 17, 3, '#dfd5c6');
+  if (f.tea && S.day === 1) s += cup(1622, 519) + cup(1698, 519);
+  if (f.poured) s += [1602, 1658, 1714].map(x => cup(x, 519, 1) + steam(x, 494, .6)).join('');
+  if (f.sill) s += HS('sill', 'Kettle on the sill', kettle(704, 411, .8));
+  const over = (c, o) => `<rect x="-40" y="-40" width="${AW + 80}" height="940" fill="${c}" opacity="${o}" pointer-events="none"/>`;
+  if (d) s += over('#0c0a1c', .72) + inWall(G(300, 196, `<g transform="scale(.98 .86)" pointer-events="none"><g clip-path="url(#wc)" opacity=".95">${city(1, 0)}</g></g>`) + L('M422 196v198', '#5a5570', 9, 'pointer-events="none"')) + (f.sill ? kettle(704, 411, .8) : '') + G(1642, 517, `<g pointer-events="none">` + C(0, -20, 250, 'url(#cn)') + R(-5, -26, 10, 26, '#efe6d6', 2) + `<g class="fl">${P('M0-46q9 12 0 20-9-8 0-20z', '#ffc85a')}</g></g>`);
+  else if (n) s += over('#ffb347', .12); else if (wet) s += over(f.lit ? '#ffb347' : '#5a6d86', .14);
+  if (wet && !f.lit) s += stk('sun', 826, 290, 8, .85, S.land === 'sun' ? 'land' : '');
+  if (f.deg && !f.lit && !d) s += stk('deg', 224, 306, -8, .9, S.land === 'deg' ? 'land' : '');
+  if (f.deg && f.lit) s += `<g transform="translate(700 566) rotate(14) scale(.7)" opacity=".9">${StkArt.deg}</g>`;
+  if (f.tea && S.day === 1 && !d && !n) s += stk('steam', 1660, 470, 4, .75, S.land === 'steam' ? 'land' : '');
+  return s;
+};
+const wideMarks = { speaker: [1290, 268], door: [107, 266], portraits: [1088, 262], stove: [520, 306], jar: [360, 268], gran: [1496, 338], window: [762, 268], sill: [704, 344] };
+// where Bora stops for each thing: on open floor, beside people and furniture and never on top of them
+const STAND = { door: 214, thermo: 236, jar: 360, stove: 628, window: 762, sill: 704, portraits: 1088, speaker: 1180, calendar: FAR, gran: FAR, table: FAR };
+Game.standAt = id => wideRoom() ? share(WIDE[S.scene].stand[id]) : NaN;
+// Walking somewhere takes as long as the way is far.
+async function stroll(b, from) {
+  if (!wideRoom()) return wait(480); const far = Math.abs(S.bx - from) * WIDE[S.scene].w / 1000, ms = Math.min(1500, Math.max(120, far / .62));
+  b.style.transition = `transform ${ms}ms linear`; b.classList.toggle('left', S.bx < from); if (far > 6) b.classList.add('stroll'); await wait(ms + 30); b.classList.remove('stroll', 'walk');
+}
+const talkBox1 = talkBox;
+talkBox = (who, ...a) => { if (wideRoom()) { Game.lookAt = WIDE[S.scene].who[who] ?? null; $('#scroll').querySelectorAll('.says').forEach(e => e.classList.remove('says')); const e = $(`#scroll ${who === 'gran' ? '.gran' : who === 'spk' ? '.spk' : '.none'}`); if (e) e.classList.add('says'); } return talkBox1(who, ...a); };
+
+// ---- the opening's tasks ----
+// These read the stick, the keys and the mouse themselves (Game.pad, from js/pad.js), and take up the whole window.
+const playOv = html => { $('#panel').innerHTML = ''; openOv(html); ov.classList.add('own'); };
+const closeOv1 = closeOv; closeOv = () => { ov.classList.remove('own'); ov.className = ''; closeOv1(); };
+const frames = (f, my = run) => new Promise(done => { let last = performance.now(); const tick = t => { if (my !== run) return; const dt = Math.min(.04, (t - last) / 1000); last = t; if (f(dt)) return done(); requestAnimationFrame(tick); }; requestAnimationFrame(tick); });
+const keyA = () => `<kbd>${Game.pad.keys ? 'Enter' : Game.pad.on ? Game.pad.A : 'Click'}</kbd>`;
+
+// The beat of the music that is playing, as a running number: 12.0 is on the beat, 12.5 halfway to the next. Without music it is counted silently.
+const BEAT = Music.themes.day.beat;
+const beatNow = () => { const c = Snd.ctx; if (!c || c.state !== 'running' || !Snd.band) return performance.now() / 1000 / BEAT; return (Snd.band.now().t - (c.outputLatency || c.baseLatency || 0)) / BEAT; };
+
+// Something picked up is held up for a moment, so that it can be seen.
+const give1 = give, ART = { candle: () => R(-9, -14, 18, 34, '#fbf4e2', 3) + P('M-9-14q9-8 18 0v9q-3 6-6 0-4 10-7 0z', '#e6d9bd') + L('M0-16v-9', '#4b3b3f', 3), match: () => R(-26, -16, 52, 34, '#d9322e', 4) + R(-26, -16, 52, 10, '#6b4a34', 3) + T(0, 12, 14, '성냥', '#fff8ee') + L('M-12-20l8-16M8-20l6-16', '#e3c48f', 4) + C(-3, -37, 4, '#c0392b') + C(15, -37, 4, '#c0392b'), kettle: () => kettle(0, 24, .9), cert: () => `<g transform="rotate(-8)">${R(-26, -20, 52, 38, '#fff6df', 2) + R(-22, -16, 44, 30, 'none', 1, 'stroke="#dba83c" stroke-width="3"') + T(0, 4, 13, '감사장', '#d9322e')}</g>`, btn: () => C(0, 0, 20, '#d9a21f') + C(0, 0, 14, '#eebb35') + [[-5, -5], [5, -5], [-5, 5], [5, 5]].map(a => C(...a, 2.6, '#7a5a12')).join('') };
+let shown = null, shownAt = 0;
+give = i => { const had = has(i); give1(i); if (!had && ART[i] && (S.act || S.day === 1) && !S.dark) { shown = i; shownAt = performance.now(); } };
+const gotArt = () => shown && wideRoom() && performance.now() - shownAt < 1900 ? `<g class="got-it" style="animation-delay:-${(performance.now() - shownAt | 0)}ms">${G(0, -196, C(0, 0, 44, '#fff8f4', 'stroke="#ffd34d" stroke-width="6"') + ART[shown]())}</g>` : '';
+
+const landingDoor = (x, c, c2, num, o = {}) => R(x - 12, 196, 174, 312, '#fbf1e6', 5) + R(x, 208, 150, 300, o.open ? '#33262f' : c, 2)
+const EYES = `<g class="eyes"><circle class="ring" r="27" fill="none" stroke="#fff8f4" stroke-width="6" opacity=".6"/><circle class="arc" r="27" fill="none" stroke="#ffd34d" stroke-width="7" stroke-linecap="round" pathLength="100" stroke-dasharray="0 100" transform="rotate(-90)"/><g class="open">${E(-10, 0, 9.5, 12.5, '#fff', 'stroke="#3a2430" stroke-width="3"') + E(10, 0, 9.5, 12.5, '#fff', 'stroke="#3a2430" stroke-width="3"') + C(-9, 1, 5, '#3a2430') + C(9, 1, 5, '#3a2430')}</g><g class="shut">${L('M-18 0q8 7 16 0M2 0q8 7 16 0', '#3a2430', 4.5)}</g></g>`;
+
+const LW = 2040;
+const wideLobby = S => {
+  const f = S.f, wet = S.day === 2; let s = `<defs>${radGrad}</defs>` + R(-60, -500, LW + 120, 1020, wet ? '#bdbac2' : '#ecd6c2') + [...Array(32)].map((_, i) => R(i * 68 - 40, -500, 22, 880, '#fff', 0, 'opacity=".16"')).join('') + R(-60, 380, LW + 120, 130, wet ? '#8e6d70' : '#b87c70') + R(-60, 372, LW + 120, 9, '#fbf1e6');
+  s += R(-60, 506, LW + 120, 700, '#aca195') + [548, 604].map(y => L(`M-60 ${y}H${LW + 60}`, '#8f8478', 3)).join('') + [...Array(18)].map((_, i) => L(`M${i * 130} 510L${i * 150 - 180} 690`, '#8f8478', 3)).join('') + R(-60, 502, LW + 120, 9, '#7b7066');
+  s += HS('out', 'To the courtyard', R(40, 190, 200, 318, '#fbf1e6', 5) + R(54, 204, 172, 304, '#5a8f88', 3) + R(66, 220, 66, 150, wet ? '#8c9ba8' : '#bcd6da', 3) + R(148, 220, 66, 150, wet ? '#8c9ba8' : '#bcd6da', 3) + L('M140 204v304', '#40706a', 6) + C(126, 408, 6, '#e8c867') + C(154, 408, 6, '#e8c867') + R(86, 262, 108, 34, '#fff8ee', 4) + T(140, 285, 18, 'courtyard', '#3a2430'));
+  s += HS('post', 'The post boxes', R(310, 230, 170, 206, '#0002', 6, 'transform="translate(4 6)"') + R(310, 230, 170, 206, '#c9423d', 6) + T(395, 262, 24, '우편', '#fff') + [...Array(6)].map((_, i) => R(322 + i % 2 * 76, 276 + (i / 2 | 0) * 50, 70, 42, '#e9635c', 3) + R(334 + i % 2 * 76, 288 + (i / 2 | 0) * 50, 46, 6, '#7d1c1c', 3)).join('') + (f.back === 1 ? R(406, 366, 50, 30, '#fffaf0', 1, 'transform="rotate(-14 430 380)"') + T(430, 386, 10, 'returned', '#d9322e', 'transform="rotate(-14 430 380)"') : ''));
+  s += HS('photo', 'Photograph of the residents', R(540, 196, 250, 176, '#0002', 5, 'transform="translate(4 6)"') + R(540, 196, 250, 176, '#8a5a24', 5) + R(550, 206, 230, 156, '#dba83c', 2) + `<svg x="555" y="211" width="220" height="146" viewBox="0 0 480 324" preserveAspectRatio="xMidYMid slice">${groupPhoto(wet ? { pak: 0, step: 0, num: 0, cup: 0 } : {})}</svg>` + (wet && !f.photo ? R(590, 384, 150, 34, '#fffaf0', 2) + T(665, 407, 20, 'please check', '#d9322e') : ''));
+  s += S.later ? S.later(925) : HS('d101', wet ? 'Door 101' : 'Uncle Pak, 101', landingDoor(850, wet ? '#5fa79a' : '#75805e', wet ? '#74bcae' : '#8a956f', '101', { mat: '#7d7466' }) + (wet ? G(925, 420, R(-62, -20, 124, 40, '#fffaf0', 2, 'transform="rotate(-3)"') + T(0, 7, 20, 'wet paint', '#d9322e', 'transform="rotate(-3)"')) : R(900, 514, 20, 9, '#8a5c3b', 4) + R(930, 514, 20, 9, '#8a5c3b', 4)));
+  s += HS('frame', 'A picture frame', R(1072, 214, 128, 158, '#0002', 4, 'transform="translate(4 6)"') + R(1072, 214, 128, 158, '#8a5a24', 4) + R(1080, 222, 112, 142, '#dba83c', 3) + R(1086, 228, 100, 130, '#fff6cf') + T(1136, 280, 15, 'Reserved for', '#7a6d60') + T(1136, 300, 15, 'the Marshal', '#d9322e') + T(1136, 320, 15, 'visiting us', '#7a6d60') + L('M1136 196v-14h-22', '#8d8797', 5) + P('M1106 196h60l-9-16h-42z', '#e8c867'));
+  s += HS('lift', 'The elevator', R(1250, 176, 200, 334, '#6d6a78', 6) + R(1268, 212, 164, 298, '#a9a6b4', 3) + L('M1350 212v298', '#6d6a78', 6) + R(1284, 226, 50, 270, '#ffffff22', 2) + R(1300, 184, 100, 22, '#2f2b3a', 3) + T(1350, 201, 17, '3   ▲', '#ffb347') + C(1474, 350, 12, '#4b4653') + C(1474, 350, 7, '#ffb347'));
+  if (f.hunt === 1) s += HS('nabi', 'Nabi the cat', G(1350, 562, `<g transform="scale(1.25)">${Who.nabi()}</g>`));
+  // the stairs go up. The fourth step has gone.
+  s += HS('up', 'Up to the third floor', [...Array(13)].map((_, i) => { const x = 1560 + i * 48, y = 472 - i * 36; return R(x, y, 900, 1000, i % 2 ? '#9a8d82' : '#aca094') + R(x, y, 48, 8, i === 3 && !wet ? '#fffdf5' : '#c9bcae') + (i === 3 ? P(`M${x + 2} ${y - 1}l7 17 7-6 6 15 8-11 6 7 9-22z`, '#3f3640') : ''); }).join('') + L('M1552 470V356L2060-24', '#7d5136', 13) + L('M1552 356L2060-24', '#a06c48', 5) + [0, 1, 2, 3, 4].map(i => L(`M${1590 + i * 82} ${330 - i * 61}v108`, '#7d5136', 7)).join('') + C(1552, 350, 14, '#a06c48') + (wet ? '' : G(1790, 452, R(-96, -36, 192, 70, '#fffaf0', 4, 'transform="rotate(-2)"') + `<g transform="rotate(-2)">${T(0, -12, 17, 'Fourth step damaged', '#3a2430') + T(0, 11, 17, 'by the US imperialists', '#d9322e')}</g>`)));
+  s += stk('go', 1404, 160, -7, .85);
+  if (wet) s += R(-60, -500, LW + 120, 1600, '#5a6d86', 0, 'opacity=".12" pointer-events="none"');
+  return s;
+};
+
+
+
+const YW = 2240, yardAt = x => Game.lying() ? x / YW * 1000 : null;
+const POT = { x: 560, y: 566 };
+const pumpArt = on => E(POT.x, 572, 92, 13, '#0002') + G(POT.x, 566, `<g transform="scale(1.45)">` + R(-46, -14, 92, 16, '#8e8a86', 5) + R(-46, -14, 92, 5, '#a5a19c', 3) + R(-15, -122, 30, 110, '#3f6d74', 5) + R(4, -122, 11, 110, '#325961') + R(-24, -134, 48, 18, '#4d828a', 5) + L('M-14-94q-32-2-34 26', '#3f6d74', 13) + R(-58, -72, 20, 7, '#325961', 3) + `<g id="lever" style="transform-origin:0 -138px">${L('M0-138q34-14 64 20', '#2f4f55', 9) + C(66, -114, 9, '#d9322e')}</g>` + C(0, -142, 10, '#4d828a') + '</g>');
+const wideYard = S => {
+  const f = S.f, wet = S.day === 2, n = S.night, d = S.dark; let s = `<defs>${radGrad}<linearGradient id="ys" x1="0" y1="0" x2="0" y2="1"><stop stop-color="${n ? '#2b2b5e' : wet ? '#8c9ba8' : '#9fc4d6'}"/><stop offset="1" stop-color="${n ? '#7d5f8c' : wet ? '#c3c9ca' : '#fbe3cf'}"/></linearGradient><linearGradient id="yf" x1="0" y1="0" x2="0" y2="1"><stop stop-color="${wet ? '#85868a' : '#a99c8c'}"/><stop offset=".25" stop-color="${wet ? '#96979a' : '#c9bda9'}"/><stop offset="1" stop-color="${wet ? '#88898d' : '#b8ab97'}"/></linearGradient></defs>`;
+  s += R(-60, -400, YW + 120, 920, 'url(#ys)');
+  // the city behind the wall
+  s += HS('hill', 'The house on the hill', G(2010, 196, P('M-330 330Q-120 60 60 40 260 60 460 330z', n ? '#3a3a5e' : '#9db0a4') + `<g transform="translate(60 40) scale(1.3)">${R(-34, -14, 68, 34, n ? '#ffe9ae' : '#f7ecdc') + P('M-40-14L0-34 40-14z', n ? '#f3c65c' : '#c9574b') + [-24, -8, 8, 24].map(x => R(x - 3, -10, 6, 28, n ? '#ffc83d' : '#d9c8b1')).join('')}</g>`));
+  s += HS('sights', 'The Juche Tower and the Ryugyong Hotel', G(1420, 118, `<g transform="scale(2.5)">${hotelArt(n, wet)}</g>`) + G(1330, 92, `<g transform="scale(2.9)">${towerArt(n)}</g>`));
+  s += [[1330, 372, 92], [1410, 330, 70], [1580, 384, 110], [1700, 342, 84], [1770, 392, 120], [2120, 400, 150]].map(([x, y, w], i) => R(x, y, w, 140, n ? ['#2a2849', '#252343'][i % 2] : wet ? ['#a49fa8', '#939aa2'][i % 2] : ['#dba8a0', '#a9c2bb', '#cdbca4'][i % 3]) + [...Array(Math.floor(w / 24) * 3)].map((_, k) => R(x + 9 + k % Math.floor(w / 24) * 24, y + 12 + (k / Math.floor(w / 24) | 0) * 26, 11, 14, n ? '#1b1a33' : '#fff8ee', 1, 'opacity=".7"')).join('')).join('');
+  s += R(1320, 448, YW - 1240, 64, n ? '#4a4460' : '#e0d2bf') + R(1320, 440, YW - 1240, 12, n ? '#5b5474' : '#f3e7d6', 3) + [...Array(12)].map((_, i) => R(1344 + i * 80, 462, 56, 36, '#0000000d', 2)).join('');
+  // Building 14
+  s += R(-60, -400, 1390, 912, wet ? '#d3a09b' : '#eeb4aa') + R(1310, -400, 24, 912, wet ? '#a77771' : '#c98d84') + [...Array(5)].map((_, i) => R(-60, -262 + i * 150, 1390, 9, '#fbf1e6', 0, 'opacity=".75"')).join('') + R(-60, 452, 1390, 60, wet ? '#a8827c' : '#c58f86');
+  for (let i = 0; i < 28; i++) { const x = 368 + i % 7 * 134, y = -386 + (i / 7 | 0) * 150; if (y > 180 && x > 680 && x < 1100) continue; const lit = n && !d && i % 3 !== 1; s += R(x - 6, y - 6, 92, 112, '#fbf1e6', 4) + R(x, y, 80, 100, lit ? '#ffd977' : n ? '#3a3658' : wet ? '#6f7f8b' : '#8fabb5') + L(`M${x + 40} ${y}v100M${x} ${y + 34}h80`, '#fbf1e6', 5) + (i % 4 === 1 ? P(`M${x + 2} ${y + 2}h26q-3 44-26 58z`, '#e8dcc4') : '') + (i % 5 === 3 ? R(x + 48, y + 80, 18, 20, '#b9713e', 2) + C(x + 57, y + 70, 12, '#6f9a6a') : '') + R(x - 10, y + 104, 100, 8, '#fff8ee', 2); }
+  s += HS('home', 'Home, Building 14', R(108, 214, 190, 298, '#fbf1e6', 5) + R(122, 230, 162, 282, '#5a8f88', 3) + R(134, 246, 60, 130, wet ? '#8c9ba8' : n ? '#ffd977' : '#bcd6da', 3) + R(212, 246, 60, 130, wet ? '#8c9ba8' : n ? '#ffd977' : '#bcd6da', 3) + L('M203 230v282', '#40706a', 6) + C(190, 400, 6, '#e8c867') + C(216, 400, 6, '#e8c867') + P('M84 216h238l-22-36H106z', '#b0564c') + T(203, 206, 30, '14', '#fff8ee') + R(96, 508, 214, 12, '#a39889', 3));
+  s += HS('banner', 'The banner', R(734, 214, 330, 66, '#0002', 4, 'transform="translate(4 5)"') + R(734, 214, 330, 66, '#d9322e', 4) + T(899, 250, 31, '우리는 행복해요', '#fff') + T(899, 271, 15, 'We are happy', '#ffe08a'));
+  s += R(-60, 508, YW + 120, 700, 'url(#yf)') + R(-60, 508, YW + 120, 8, '#0002') + [548, 604].map(y => L(`M-60 ${y}H${YW + 60}`, '#0000000f', 3)).join('') + [...Array(19)].map((_, i) => L(`M${i * 130} 516L${i * 150 - 180} 690`, '#0000000d', 3)).join('');
+  if (wet) s += [[430, 612, 150], [1260, 606, 120], [1720, 616, 170]].map(a => E(a[0], a[1], a[2], 13, '#b9c6ce', 'opacity=".75"') + E(a[0] - 20, a[1] - 3, a[2] * .5, 4, '#fff', 'opacity=".4"')).join('');
+  // the pump
+  s += HS('pump', 'The water pump', pumpArt() + (n ? '' : G(426, 396, R(-78, -40, 156, 66, '#fff8ee', 4, 'stroke="#d9322e" stroke-width="4"') + T(0, -12, 21, 'Self-reliance', '#d9322e') + T(0, 11, 14, 'the water is up to you', '#3a2430'))));
+  // the bench, or where it was
+  if (!wet && !S.later) {
+    s += E(1010, 574, 190, 14, '#0002') + HS('bench', 'The bench', R(856, 512, 17, 62, '#6b4a34', 3) + R(1146, 512, 17, 62, '#6b4a34', 3) + R(836, 436, 350, 17, '#94673f', 6) + R(836, 466, 350, 14, '#94673f', 6) + R(828, 500, 366, 20, '#94673f', 7) + R(828, 500, 366, 7, '#b98a5e', 4));
+    s += HS('radio', 'The radio', G(1116, 502, `<g transform="scale(1.3)">` + R(-40, -56, 80, 56, '#7a4a2c', 7) + R(-34, -50, 40, 44, '#c99b62', 4) + L('M-30-40h32M-30-31h32M-30-22h32M-30-13h32', '#7a4a2c', 3) + R(11, -49, 23, 15, n && !d ? '#ffd977' : '#fbf1d8', 2) + C(22, -18, 9, '#3b2a22') + (f.radio ? '' : R(9, -24, 28, 9, '#fffaf0', 1, 'transform="rotate(-14 22 -18)"')) + '</g>'));
+    s += HS('pak', 'Uncle Pak', G(960, 584, `<g transform="scale(1.24)" class="gran pk">${Who.pak(!f.pumped && !n)}</g>`)) + (n ? '' : fog(1000, 400));
+  }
+  if (f.hunt === 2) s += HS('nabi', 'Nabi the cat', G(1494, 330, `<g transform="scale(1)">${Who.nabi()}</g>`));
+  s += HS('tree', 'The persimmon tree', E(1560, 566, 74, 10, '#0002') + G(0, 0, `<g transform="translate(300 -20) scale(1.38 1.22)">${L('M916 480q-6-90 0-150M916 380q-36-30-46-70M916 350q30-26 40-66M914 330q-6-40 6-80', '#6f5240', 13) + L('M870 310q-22-10-30-34M956 284q18-10 22-30M920 250q-14-16-14-34', '#6f5240', 6) + [[842, 274], [978, 250], [905, 214], [884, 300]].map(a => E(a[0], a[1], 9, 5, '#b9713e')).join('') + (wet ? '' : L('M944 306v16', '#6f5240', 3) + C(944, 338, 17, '#f0862e') + C(939, 332, 5, '#ffb469') + P('M932 326q12-8 24 0-12 6-24 0z', '#5f8a56'))}</g>`) + R(1602, 500, 9, 62, '#6b4a34', 2) + R(1546, 448, 122, 60, '#fff8ee', 4) + T(1607, 472, 17, '원수님 것', '#d9322e') + T(1607, 494, 13.5, 'the Marshal’s', '#3a2430'));
+  if (S.later) s += S.later(); else if (f.hunt !== 1 && f.hunt !== 2 && f.hunt !== 3) s += HS('nabi', 'Nabi the cat', G(wet ? 1310 : 1400, 574, `<g transform="scale(1.2)">${Who.nabi()}</g>`));
+  s += HS('poster', 'A poster', L('M1732 512V330M1868 512V330', '#6b4a34', 9) + R(1716, 298, 168, 178, '#0002', 3, 'transform="translate(4 5)"') + R(1716, 298, 168, 178, '#d9322e', 3) + R(1722, 304, 156, 166, 'none', 2, 'stroke="#fff8ee" stroke-width="3"') + P('M1800 316l64-6v50l-40 24h-34l-18-18z', '#2b4a86') + P('M1766 360q-6-22 14-28l40-6q18 4 12 20l-10 26-34 14q-20-6-22-26z', '#f0c4a4') + L('M1778 346l30-6M1776 360l30-4M1782 374l24-4', '#c98f6d', 4) + G(1762, 428, `<g transform="rotate(-14)">${R(-26, -26, 52, 26, '#3d5a9a', 3) + R(-26, -14, 52, 8, '#fff') + C(-10, -10, 0, '#fff') + E(0, 0, 40, 7, '#2f4576')}</g>`) + L('M1738 396l-10-10M1790 402l12-8M1762 388v-12', '#ffd34d', 5) + T(1800, 461, 17, 'Crush imperialism!', '#ffe08a'));
+  s += S.later ? HS('gate', 'To the avenue', E(2010, 570, 36, 8, '#0002') + R(2003, 330, 15, 240, '#6b4a34', 3) + P('M1930 358h150l36 34-36 34h-150z', '#fff8ee', 'stroke="#b0564c" stroke-width="5"') + T(2004, 389, 24, '거리', '#d9322e') + T(2004, 412, 17, 'the avenue', '#3a2430')) : HS('shop', 'Mansu Hill and the shop', E(2010, 570, 36, 8, '#0002') + R(2003, 330, 15, 240, '#6b4a34', 3) + P('M1930 338h150l32 28-32 28h-150z', '#fff8ee', 'stroke="#b0564c" stroke-width="5"') + T(2004, 362, 20, '만수대', '#d9322e') + T(2004, 383, 17, 'Mansu Hill', '#3a2430') + P('M1930 404h150l32 28-32 28h-150z', '#fff8ee', 'stroke="#b0564c" stroke-width="5"') + T(2004, 428, 20, '상점', '#d9322e') + T(2004, 449, 17, 'the shop', '#3a2430'));
+  if (n && !S.later) s += [[520, 572, 'baek', 1.08], [668, 586, 'cha', 1.1], [1290, 580, 'ri', 1.1], [1430, 590, 'ok', 1.08]].map(a => `<g class="crowd">${G(a[0], a[1], `<g transform="scale(${a[3]})">${Who[a[2]](d)}</g>`)}</g>`).join('');
+  if (wet && !f.umbrella || S.riYard) s += HS('ri', 'Leader Ri', G(700, 584, `<g transform="scale(1.1)">` + L('M56-160V-262', '#4a3a3a', 5) + P('M-46-236q12-66 102-68 90 2 102 68-16-12-34 0-17-12-34 0-17-12-34 0-17-12-34 0-17-12-34 0-17-12-34 0z', '#3c4c7c') + Who.ri(1, 1) + '</g>'));
+  if (wet) s += stk('flower', 1050, 512, -2, 1.5, S.land === 'flower' ? 'land' : '') + stk('sun', 1390, 196, 8, 1.1, S.land === 'sun' ? 'land' : '') + `<g pointer-events="none" transform="scale(2.24 1.1)">${rain(1000, 600)}</g>`;
+  if (n) s += R(-60, -400, YW + 120, 1500, d ? '#0c0a1c' : '#2a2456', 0, `opacity="${d ? .8 : .3}" pointer-events="none"`) + (d ? '' : S.later ? '' : G(1116, 440, `<g pointer-events="none">${C(28, 0, 60, '#ffd977', 'opacity=".3"')}</g>`)) + G(2070, 236, `<g transform="scale(1.3)" pointer-events="none">${C(0, 0, 70, '#ffd977', 'opacity=".25"') + R(-34, -14, 68, 34, '#ffe9ae') + P('M-40-14L0-34 40-14z', '#f3c65c') + [-24, -8, 8, 24].map(x => R(x - 3, -10, 6, 28, '#ffc83d')).join('')}</g>`) + (d ? `<g pointer-events="none">${G(1420, 118, `<g transform="scale(2.5)">${hotelArt(1, 0)}</g>`)}</g>` : '');
+  if (f.pumped && !wet && !n) s += stk('water', 486, 552, -8, 1.1, S.land === 'water' ? 'land' : '');
+  return s;
+};
+
+function groupPhoto(o = {}) {
+  const who = (x, y, s, w) => `<g transform="translate(${x} ${y}) scale(${s})">${Who[w]()}</g>`, v = Object.assign({ pak: 1, step: 1, num: 1, cup: 1 }, o);
+  return R(0, 0, 480, 324, '#cfe0dc') + R(20, 10, 440, 236, '#e7bdb2') + [...Array(10)].map((_, i) => R(40 + i % 5 * 86, 26 + (i / 5 | 0) * 66, 52, 46, '#93a9ae', 2)).join('') + R(0, 246, 480, 78, '#c3b8a6')
+    + `<g data-d="num">${R(180, 2, 120, 32, '#d9322e', 3) + T(240, 25, 20, v.num ? '24 residents' : '23 residents', '#fff')}</g>`
+    + `<g data-d="step">${R(8, 252, 78, 18, '#8f8379') + R(8, 252, 78, 6, v.step ? '#fffdf5' : '#a3978c')}</g>`
+    + who(92, 270, .82, 'cha') + who(158, 272, .82, 'baek') + who(330, 272, .82, 'ok') + who(398, 270, .84, 'ri')
+    + `<g data-d="pak">${v.pak ? who(244, 276, .92, 'pak') : G(244, 280, R(-26, -46, 52, 46, '#b9713e', 5) + L('M0-46v-44M-4-50q-26-14-30-40M4-50q26-14 30-40', '#43a35b', 6) + C(0, -98, 17, '#ff6f91') + C(-32, -88, 14, '#ff5a4f') + C(32, -88, 14, '#c86bff') + C(0, -98, 6, '#ffd34d') + C(-32, -88, 5, '#ffd34d') + C(32, -88, 5, '#ffd34d'))}</g>`
+    + who(196, 312, .84, 'bora') + who(290, 312, .62, 'gran') + who(420, 312, .7, 'nabi')
+    + `<g data-d="cup">${R(112, 296, 46, 7, '#8f5638', 2) + (v.cup ? [122, 148] : [135]).map(x => R(x - 6, 284, 12, 12, '#f4efe6', 2)).join('')}</g>`;
+}
+// Helpers for tasks that fill the window. build.mjs gives them to every act from two on that has its own rooms.
+const page2 = (head, svg, c, moves = '', box = '0 0 760 330') => { ov.className = ''; playOv(`<div class="call in"><b>${head}</b></div><div class="scene"><svg viewBox="${box}">${svg}</svg></div><p class="cap">${c}</p><div class="moves">${moves}</div>`); ov.classList.add('tea'); };
+const q2 = s => ov.querySelector(s), put2 = (id, s) => q2(id).innerHTML = s, head2 = t => { const b = q2('.call b'); if (b.textContent !== t) b.textContent = t; };
+// The pad, the keys and the buttons on the screen as one: dir is a direction just pressed, x and y what is held, a a fresh press.
+function hands() {
+  const h = { dir: '', x: 0, y: 0, a: 0, hold: 0 }; let was = '', tap = '', held = '';
+  h.on = () => q2('.moves').querySelectorAll('[data-m]').forEach(b => { b.onpointerdown = () => tap = held = b.dataset.m; b.onclick = e => { if (!e.detail) tap = b.dataset.m; }; });
+  const up = () => held = ''; addEventListener('pointerup', up); h.off = () => removeEventListener('pointerup', up);
+  h.read = () => { const p = Game.pad, d = Math.abs(p.x) > .5 && Math.abs(p.x) >= Math.abs(p.y) ? (p.x < 0 ? 'left' : 'right') : Math.abs(p.y) > .5 ? (p.y < 0 ? 'up' : 'down') : ''; h.dir = tap && tap !== 'a' ? tap : d !== was ? d : ''; h.a = p.aNew || tap === 'a'; h.hold = p.a || held === 'a'; h.x = held === 'left' ? -1 : held === 'right' ? 1 : p.x; h.y = held === 'up' ? -1 : held === 'down' ? 1 : p.y; was = d; tap = ''; };
+  h.on(); return h;
+}
+const pause2 = s => { let t = 0; return frames(dt => (t += dt) >= s); };
+async function done2(words) { const m = q2('.moves'); m.innerHTML = `<button class="full">${words}</button>`; let out = 0, t = 0; m.firstElementChild.onclick = () => out = 1; await frames(dt => (t += dt) > .7 && (out || Game.pad.aNew)); Snd.fx('pop'); }
+const BTN = (m, i, t) => `<button data-m="${m}">${i ? `<i>${i}</i>` : ''}${t}</button>`;
+// where the mouse is, in the units of the picture
+const mouse2 = f => { const sv = q2('.scene svg'); ov.onpointermove = ov.onpointerdown = e => { if (e.target.closest('.moves')) return; const m = sv.getScreenCTM(); f((e.clientX - m.e) / m.a, (e.clientY - m.f) / m.d, e.type === 'pointerdown'); }; };
+
+// ======== act 6: rooms/act6-a-rooms.js ========
+// Act six in rooms that fill the window: the roof as the camera sees it, the back of the scenery, and the roof itself.
+for (const k in Kit.Who) Who[k] ||= Kit.Who[k];
+Bust.un = '0 0 200 200'; NAMES.un = ['The Marshal, on the screen', '원수님, 화면 속에서'];
+const bust6 = bst => (w, c) => w === 'un' ? `<svg class="${c || ''}" viewBox="0 0 200 200" preserveAspectRatio="xMidYMin slice" aria-hidden="true">${Leaders.art('un')}</svg>` : bst(w, c);
+bst = bust6(bst);
+const man = (x, y, w, k = 1.12, m) => G(x, y, `<g transform="scale(${k})">${Who[w](m)}</g>`);
+const riArt6 = m => riArt(S, m), FW6 = 2440, BW6 = 1500;
+
+// The hotel: a hundred and five floors, and nobody. lit: 0 dark, 1 lit for the camera; show: what runs down its front
+const hotel6 = (x, y, k, lit) => G(x, y, `<g transform="scale(${k})">` + (lit ? E(0, -60, 90, 74, '#ffd977', 'opacity=".16"') : '') + P('M0-136q7 74 40 136h-80q33-62 40-136z', lit ? '#3b356f' : '#2b2a52') + P('M0-136q7 74 40 136H8q-4-70-8-136z', lit ? '#322c60' : '#23214a')
+  + (lit ? [...Array(21)].map((_, i) => { const h = 6 + i * 6, w = 38 * Math.pow(1 - h / 138, 1.25); return w < 1.5 ? '' : L(`M${-w} ${-h}H${w}`, ['#ffd34d', '#ff6f91', '#7bd0c0', '#ffb52e'][i >> 2 & 3], 2.3, 'opacity=".95"'); }).join('') + C(0, -137, 3, '#fff') + T(0, -34, 11, '일심단결', '#fff') : [20, 44, 68, 92].map(h => L(`M${-34 + h * .3} ${-h}H${34 - h * .3}`, '#3a3868', .8)).join('')) + '</g>');
+const tower6 = (x, y, k) => G(x, y, `<g transform="scale(${k}) translate(-35 -124)">${towerArt(1)}</g>`);
+
+function sky6(S, w) {
+  const d = S.dark, open = d || S.f.noDrop, id = 'sk' + w;
+  let s = `<defs>${glow}<linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#0d0e24"/><stop offset="1" stop-color="#3a3664"/></linearGradient></defs>` + R(-60, -420, w + 120, 900, `url(#${id})`);
+  s += `<g ${open ? '' : 'opacity=".28"'}>${[...Array(150)].map((_, i) => C((i * 337.5) % w, -80 + (i * 61.8) % 380, i % 7 ? 1.4 : 2.4, '#fff', `opacity="${.35 + i % 5 * .13}"`)).join('')}</g>`;
+  return s;
+}
+const moon6 = (x, y) => C(x, y, 74, '#f3efdc', 'opacity=".08"') + C(x, y, 34, '#f3efdc') + C(x - 11, y - 9, 6, '#dcd6bd') + C(x + 11, y + 10, 8, '#dcd6bd') + C(x + 12, y - 15, 4, '#dcd6bd');
+const hill6 = (x, y) => P(`M${x - 260} ${y + 220}q110-190 250-200t200 60v140z`, '#1b1a35') + G(x, y, C(0, 0, 120, '#ffd977', 'opacity=".13"') + R(-46, -20, 92, 46, '#ffe9ae') + P('M-56-20L0-50 56-20z', '#f3c65c') + [-34, -12, 12, 34].map(q => R(q - 4, -14, 8, 36, '#ffc83d')).join(''));
+const blocks6 = (w, y0 = 440) => [...Array(Math.ceil(w / 104))].map((_, i) => { const x = i * 104 - 14, h = 88 + (i * 53) % 92, bw = 74 + i * 31 % 24; let s = R(x, y0 - h, bw, h + 20, i % 2 ? '#1c1b34' : '#201f3b'); for (let a = 0; a < Math.floor((bw - 14) / 17); a++) for (let b = 0; b < Math.floor(h / 19); b++) s += R(x + 10 + a * 17, y0 - h + 12 + b * 19, 8, 10, '#15142a'); return s; }).join('');
+const FAR6 = [[140, 372], [905, 366], [1080, 392], [1230, 380], [360, 384], [760, 398], [1700, 384], [610, 370], [1840, 398], [240, 400], [1560, 372], [470, 398]];
+const floor6 = (w, c, d) => R(-60, 428, w + 120, 52, c) + R(-60, 420, w + 120, 12, '#8f8a98') + R(-60, 474, w + 120, 800, d) + R(-60, 474, w + 120, 5, '#0003') + [534, 600].map(y => L(`M-60 ${y}H${w + 60}`, '#0002', 2.4)).join('') + [...Array(Math.ceil(w / 170))].map((_, i) => L(`M${i * 170 + 30} 478l${(i * 170 + 30 - w / 2) * .14} 170`, '#0002', 2.4)).join('');
+const grin6 = (x, y, k) => G(x, y - 157 * k, `<g transform="scale(${k})"><g class="ol">${StkArt.grin}</g>${StkArt.grin}</g>`);
+
+// the screen on the side of Building 15
+const screen6 = on => R(1392, 204, 440, 222, '#17151f', 8) + R(1402, 214, 420, 202, on ? '#ffe39a' : '#2a2838', 3) + (on === 'un' ? `<svg x="1402" y="214" width="420" height="202" viewBox="-60 34 320 154" preserveAspectRatio="xMidYMid slice">${R(-60, 0, 320, 260, '#ffe39a') + Leaders.art('un')}</svg>` : on ? [...Array(14)].map((_, i) => `<path d="M1612 315l-7-104h14z" fill="#ffcf5a" transform="rotate(${i * 360 / 14} 1612 315)"/>`).join('') + C(1612, 315, 58, '#fff6cf') + T(1612, 312, 27, '일심단결', '#d9322e') + T(1612, 337, 16, 'With one heart', '#a5333a') : T(1612, 308, 26, '잠시 후', '#6f6b88') + T(1612, 338, 18, 'In a moment', '#6f6b88')) + L('M1450 426v20M1774 426v20', '#17151f', 12);
+
+// ---- the front ----
+const P6 = { chair: 350, min: 500, ri: 610, jin: 742, oh: 900, mrs: 970, gran: 1110, seat: 1220, dir: 1500, cam: 1640, gap: 2300 };
+const N6 = { min: 420, jin: 690, oh: 960, mrs: 1032, gran: 1270, seat: 1410, ri: 1690, nabi: 1500 };
+const STK6 = { star1: ['star', 268, 282, -8, 1], star2: ['star', 1216, 268, 9, .95], boom1: ['boomA', 610, 262, 0, .95], boom2: ['boomB', 1010, 262, 12, .95], cloud: ['cloud', 1935, 252, 2, .82], deg: ['deg', 196, 330, -7, .85], seat: ['flower', 1220, 548, -2, .74], lamp: ['boy', 500, 506, -4, 1.05], me: ['star', 1400, 552, 8, 1] };
+const sticker6 = (id, S) => { const [art, x, y, r, k] = STK6[id]; return stk(id, x, y, r, k, S.land === id ? 'land' : '').replaceAll('undefined', StkArt[art]); };
+function front6(S) {
+  const f = S.f, d = S.dark, set = !f.noTable, p = d ? N6 : P6, told = S.form === 'told', off = id => S.ret.includes(id), bare = d || f.noDrop, lit = f.hotel && !d;
+  let s = sky6(S, FW6);
+  s += HS('hill', 'The house on the hill', hill6(1130, 262)) + blocks6(FW6) + HS('tower', 'The Juche Tower', tower6(560, 446, 1.76) + (d && f.loose ? G(560, 246, C(0, 0, 11, '#0d0e24', 'opacity=".55" class="mote"')) : ''));
+  if (d) FAR6.slice(0, S.far || 0).forEach(([x, y]) => s += G(x, y, C(0, 0, 20, 'url(#gl)') + C(0, 0, 4, '#ffd98f')));
+  s += moon6(1935, 248) + HS('hotel', 'The Ryugyong Hotel', hotel6(2110, 446, 1.72, lit));
+  s += floor6(FW6, bare ? '#4c4a5c' : '#8a7f88', bare ? '#3f3d4e' : '#7a6f78');
+  s += HS('stairs', 'Stairs down', R(-60, 196, 220, 290, '#827a86') + R(-66, 184, 236, 18, '#9a929d', 3) + R(38, 262, 92, 218, '#3f6d6a', 4) + R(50, 274, 68, 94, '#355c59', 3) + C(118, 380, 5, '#e8c867') + T(84, 246, 26, '옥상', '#fff8ee')) + HS('thermo', 'Thermometer', G(196, 334, `<g transform="scale(.9)">${R(-19, -62, 38, 124, '#f6efe3', 8, 'stroke="#8c6b50" stroke-width="3"') + R(-4, -50, 8, 70, '#d8cfc2', 4) + R(-4, 18, 8, 10, '#c8322f', 4) + C(0, 27, 9, '#c8322f') + T(0, 56, 21, '-4°', '#3a2430')}</g>`));
+  if (!f.noDrop && !d) s += L('M262 60L214 470M1300 60l42 410', '#6b4a34', 8) + `<g transform="translate(${258 - 126 * 1.36} ${446 - 408 * 1.36}) scale(1.36)">${backdrop()}</g>` + (f.moon ? L('M420 446V262', '#8a5c3b', 7) + G(420, 262, C(0, 0, 70, '#fff3b0', 'opacity=".35"') + C(0, 0, 44, '#ffe58a') + smile(0, -2, 1.5)) : '') + [0, 1, 2, 3].map(i => cord(240 + i * 275, 92 - i % 2 * 10, 515 + i * 275, 82 + i % 2 * 10, 4, 1)).join('');
+  if (!d && !f.crewGone) s += HS('screen', 'The big screen', screen6(f.screen));
+  if (!d) s += HS('gap', 'Behind the scenery', P('M2246 210h260v276h-244z', '#1a1830', 'opacity=".72"') + T(2350, 262, 26, 'Staff', '#fff8ee') + P('M2322 288h34v-13l25 23-25 23v-13h-34z', '#fff8ee'));
+  if (set) s += HS('chair', 'The Marshal’s chair', G(p.chair ?? 350, 566, guestChair(0, 0)));
+  if (!f.guestGone && !d) s += HS('nabi', 'Nabi the cat', G(350, 502, `<g transform="scale(.95)">${Who.nabi()}</g>`));
+  if (d) s += HS('nabi', 'Nabi the cat', G(N6.nabi, 592, `<g transform="scale(1.1)">${Who.nabi()}</g>`));
+  s += HS('ri', S.form === 'blank' && !d ? 'A resident' : 'Leader Ri', G(p.ri, 580, `<g transform="scale(1.12)">${riArt6(d && !f.rdone ? 1 : 0)}</g>`));
+  s += HS('jin', 'Comrade Jin', man(p.jin, 576, 'jin', 1.12, d && !f.jdone ? 1 : 0)) + HS('oh', 'The Oh family', man(p.oh, 574, 'oh', 1.12, d && !f.odone ? 1 : 0) + man(p.mrs, 578, 'mrs', 1.12, d && !f.odone ? 1 : 0));
+  if (set) s += HS('table', 'The feast', `<g transform="translate(${742 - 444 * 1.12} ${592 - 542 * 1.12}) scale(1.12)">${table(S)}</g>`);
+  if (d || f.seatOff) s += HS('seat', 'A folding stool', G(p.seat, 588, `<g transform="scale(1.15)">${stool(0, 0)}</g>`));
+  if (f.pak) s += G(p.seat, 582, `<g transform="scale(1.15)">${openUmb(0, 0)}</g>`) + lan('oh', p.seat, 536, S, .85);
+  s += HS('gran', 'Grandma Sun-hee', man(p.gran, 584, 'gran', 1.05, d && !f.gdone ? 1 : 0));
+  if (!told && (d || S.form === 'cheerful' || f.min)) s += HS('min', 'Min-ho', G(p.min, 586, `<g transform="scale(1.12)">${Who.min(d && !f.kdone && S.form !== 'cheerful' ? 1 : 0) + (S.form === 'cheerful' && !d ? sash : '')}</g>`));
+  if (!d && !f.crewGone) s += HS('dir', 'The director', man(p.dir, 584, 'dir', 1.12)) + HS('cam', 'The camera', G(p.cam, 598, `<g transform="scale(1.2)">${camera(0, 0, S.roll)}</g>`));
+  const glows = [], put = (k, x, y, r) => { s += lan(k, x, y, S, 1.15); glows.push([x, y - 30, r]); };
+  if (d) { if (f.gdone) put('gran', p.gran + 74, 600, 240); if (f.jdone) put('jin', p.jin + 88, 600, 250); if (f.rdone) put('ri', p.ri - 78, 600, 235); if (f.pak) glows.push([p.seat, 450, 310]); if (f.kdone) glows.push([p.min, 480, 170]); if (f.blit) glows.push([boraX() + 40, 540, 190]); }
+  else { const show = { star1: 1, star2: 1, boom1: f.fire || S.strike, boom2: f.fire || S.strike, cloud: f.moon || S.strike, deg: 1, seat: 1, lamp: told, me: S.form === 'mine' }; for (const k in show) if (show[k] && !off(k)) s += sticker6(k, S); }
+  if (d) {
+    s += `<g pointer-events="none"><defs><radialGradient id="hole"><stop stop-color="#000"/><stop offset=".45" stop-color="#000" stop-opacity=".75"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient><linearGradient id="dk" x1="0" y1="0" x2="0" y2="1"><stop offset=".5" stop-color="#0b0a1c" stop-opacity="0"/><stop offset=".78" stop-color="#0b0a1c" stop-opacity=".58"/></linearGradient><mask id="mk"><rect x="-60" y="-420" width="${FW6 + 120}" height="1700" fill="#fff"/>${glows.map(g => C(g[0], g[1], g[2], 'url(#hole)')).join('')}</mask></defs><rect x="-60" y="-420" width="${FW6 + 120}" height="1700" fill="${f.moonlit ? 'url(#dk)' : '#0b0a1c'}" opacity="${f.moonlit ? 1 : .84}" mask="url(#mk)"/>`;
+    if (f.kdone && !f.cut) s += L(`M${p.min + 34} 520Q500 330 640 150`, '#fff', 1.4, 'opacity=".5"');
+    if (f.kdone) s += `<g transform="translate(${f.cut ? 830 : 640} ${f.cut ? 120 : 146}) scale(${f.cut ? .24 : .5}) rotate(12)">${C(0, 60, 120, 'url(#gl)')}${kiteArt(KITE)}${C(0, 72, 12, '#ffd98f')}</g>`;
+    if (told && !f.kdone) s += '</g>' + HS('min', 'Min-ho’s kite', G(420, 520, `<g transform="rotate(-9)">${kiteArt(KITE)}</g>`)) + '<g>'; s += '</g>';
+  } else if (!f.noDrop) s += R(-60, -420, FW6 + 120, 1700, '#ffb347', 0, 'opacity=".09" pointer-events="none"');
+  return s;
+}
+const get6 = o => new Proxy(o, { get: (t, k) => { const v = t[k]; return typeof v === 'function' ? v() : v; } });
+const at6 = (k, dx = 0) => () => (S.dark ? N6 : P6)[k] + dx, dn = (a, b) => () => S.dark ? b : a;
+WIDE.front = { w: FW6, far: 2310, draw: front6, enter: { back: 2200 },
+  who: get6({ gran: at6('gran'), jin: at6('jin'), ri: at6('ri'), min: at6('min'), oh: at6('oh'), mrs: at6('mrs'), dir: 1500, prop: 1950, un: 1612, spk: 1612, bora: () => boraX() }),
+  stand: get6({ stairs: 200, thermo: 250, chair: 440, nabi: dn(440, 1580), table: 830, screen: 1420, cam: 1780, gap: 2270, hotel: 2030, hill: 1180, tower: 560, seat: dn(1300, 1410), min: at6('min', 86), ri: at6('ri', 78), jin: () => S.dark ? N6.jin - 124 : 830, oh: () => S.dark ? N6.oh - 84 : 1040, gran: () => S.dark ? N6.gran - 128 : 1190, dir: 1398,
+    'stk:star1': 290, 'stk:star2': 1240, 'stk:boom1': 610, 'stk:boom2': 1010, 'stk:cloud': 1935, 'stk:deg': 214, 'stk:seat': 1300, 'stk:lamp': 580, 'stk:me': 1320 }),
+  marks: get6({ gran: () => [S.dark ? N6.gran : P6.gran, 334], jin: () => [S.dark ? N6.jin : P6.jin, 306], oh: () => [S.dark ? 996 : 935, 322], ri: () => [S.dark ? N6.ri : P6.ri, 296], min: () => [S.dark ? N6.min : P6.min, 392], dir: [1500, 316], gap: [2350, 226], ...Object.fromEntries(Object.entries(STK6).map(([k, v]) => ['stk:' + k, [v[1] + 40, Math.max(258, v[2] - 40)]])) }) };
+
+// ---- behind it ----
+function back6(S) {
+  const f = S.f; let s = sky6(S, BW6) + HS('hill', 'The house on the hill', hill6(1330, 290)) + blocks6(BW6) + floor6(BW6, '#6d6875', '#57525f');
+  s += HS('tank', 'Water tank', E(180, 566, 130, 14, '#0003') + R(80, 470, 16, 96, '#4d4a57') + R(262, 470, 16, 96, '#4d4a57') + R(60, 250, 238, 236, '#5d8a90', 18) + R(200, 250, 98, 236, '#4f787e', 18) + [300, 362, 424].map(y => L(`M62 ${y}h234`, '#446a70', 4)).join('') + E(179, 252, 119, 18, '#6f9ea4') + T(160, 410, 34, '물', '#d6e7e8'));
+  s += L('M360 214Q500 250 650 210', '#b9b2bd', 3) + L('M360 206v290M650 204v292', '#5a4a40', 9) + HS('coats', 'Washing', G(-20, -50, `<g transform="scale(1.32) translate(20 0)">${P('M280 218h44l10 66-10 4-6-20v54h-32v-54l-6 20-10-4z', '#a2566a') + P('M350 222h44l10 70-10 4-6-20v60h-32v-60l-6 20-10-4z', '#75805e') + P('M414 216h26l8 40-8 3-4-12v34h-18v-34l-4 12-8-3z', '#4a7fb0')}</g>`));
+  s += [700, 890].map(x => R(x, 96, 180, 460, '#a98a62', 2) + R(x, 96, 180, 14, '#7a5a3b') + R(x, 542, 180, 14, '#7a5a3b') + R(x, 96, 14, 460, '#7a5a3b') + R(x + 166, 96, 14, 460, '#7a5a3b') + L(`M${x + 12} 536L${x + 168} 118`, '#7a5a3b', 11)).join('') + HS('flat', 'Back of the scenery', [9, 11, 12, 13, 14].map((n, i) => T(748 + i % 2 * 84, 262 + (i / 2 | 0) * 46, 30, n + '동', '#4a3324') + (n < 14 ? L(`M${716 + i % 2 * 84} ${252 + (i / 2 | 0) * 46}h64`, '#b03a2e', 4) : '')).join('') + T(980, 262, 20, 'This side: city', '#4a3324'));
+  s += HS('gen', 'Generator', E(720, 588, 100, 12, '#0003') + R(630, 498, 172, 84, '#c98a2e', 8) + R(630, 498, 172, 18, '#a87022', 8) + [0, 1, 2, 3, 4].map(i => L(`M${652 + i * 12} 530v34`, '#7a5118', 5)).join('') + C(762, 548, 18, '#3b3a44') + L('M762 548l9-10', '#ff3b30', 4) + L('M800 570q90 30 180 6t240 14', '#2b2a2e', 7));
+  s += HS('card', 'Cardboard neighbors', [0, 1, 2, 3].map(i => G(1080 + i * 32, 572 - i % 2 * 8, P('M-26 0v-74q-9-32 26-36 35 4 26 36V0z', ['#e9c9b2', '#d9b8c4', '#c5d3c0', '#c9c3dd'][i]) + C(0, -78, 19, '#f3dcc4') + smile(0, -80, .78))).join(''));
+  s += HS('board', 'The fuse board', L('M392 560V420M508 560V420', '#5a4a40', 9) + R(376, 372, 148, 112, '#59565f', 8) + [0, 1, 2, 3, 4, 5].map(i => R(394 + i % 3 * 42, 388 + (i / 3 | 0) * 46, 28, 36, f.hotel ? '#77716e' : '#ffd34d', 4)).join(''));
+  s += HS('prop', 'Props', man(1000, 588, 'prop', 1.12));
+  if (!is('told', 'cheerful') && !f.min) s += HS('min', 'Min-ho', man(1250, 588, 'min', 1.12, 1));
+  s += HS('front', 'Back to the festival', P('M1400 210h160v276h-150z', '#ffb691', 'opacity=".95"') + T(1452, 262, 24, 'Front', '#7d2a2a') + P('M1470 288h-34v-13l-25 23 25 23v-13h34z', '#7d2a2a'));
+  return s;
+}
+WIDE.back = { w: BW6, far: 1420, draw: back6, enter: { front: 1370 }, who: { prop: 1000, min: 1250, bora: 1000 }, stand: { tank: 330, coats: 560, gen: 850, flat: 790, card: 1160, prop: 900, min: 1165, front: 1400, hill: 1330, board: 560 }, marks: { prop: [1000, 336], min: [1250, 392], front: [1452, 226], board: [450, 356] } };
+
+// ---- the engine, for rooms that are wide ----
+render = function (keep) {
+  document.body.classList.toggle('dark', S.dark); const w = WIDE[S.scene], sc = $('#scroll'), f = S.f, lampOn = S.dark && f.blit;
+  const me = `<g id="bora" style="transform:translate(${boraX()}px,594px)" pointer-events="none">${gotArt()}${lampOn ? C(42, -40, 130, 'url(#gl)') : ''}<g class="bob">${hero()}${f.lamp && !S.dark && !S.strike ? G(44, -56, stageLamp(0, 0, '#ff7a5c', .7)) : ''}${lampOn ? G(44, -14, `<g transform="scale(.85)">${Lan.bora()}</g>`) : ''}</g></g>`;
+  sc.innerHTML = `<svg ${canvasOf()} role="group" aria-label="${S.scene === 'front' ? 'The roof of Building 14' : 'Behind the scenery'}">${w.draw(S)}${me}${busy ? '' : goal().filter(k => w.marks[k]).map(k => mark(...w.marks[k])).join('')}</svg>`;
+  S.land = ''; hud(); if (!keep) idle();
+};
+follow = () => {};
+hit = async function (id, el) {
+  if (id.startsWith('stk:')) return S.next === 'morning' ? 0 : peel(el);
+  if (busy || !D[id] || S.next === 'morning') return; busy = true; const my = run; Snd.init();
+  const b = $('#bora'), from = S.bx, to = Game.standAt(id); if (to) S.bx = to; b.style.transform = `translate(${boraX()}px,594px)`; b.classList.add('walk'); await stroll(b, from); if (my !== run) return; render(1); $('#panel').innerHTML = '';
+  await D[id](); if (my !== run || S.next === 'end') return; busy = false; render(); save();
+};
+
+// ======== act 6: rooms/act6-b-tasks.js ========
+// Act six's tasks, played with the stick, the keys or the mouse, over the whole window. First the festival, then the roof.
+const lim6 = (v, a, b) => Math.max(a, Math.min(b, v)), LR6 = (a = '', l = 'Left', r = 'Right') => BTN('left', '◀', l) + a + BTN('right', '▶', r);
+const back6b = (a, b, y = 250) => R(-1800, -900, 4400, 2400, a) + R(-1800, y, 4400, 1400, b) + R(-1800, y, 4400, 8, '#0002');
+const meter6 = (x, y, w, v, c = '#4fb286') => R(x, y, w, 14, '#fff', 7, 'opacity=".5"') + R(x, y, Math.max(0, w * lim6(v, 0, 1)), 14, c, 7);
+const night6 = (n = 46) => R(-1800, -900, 4400, 2400, '#22213f') + [...Array(n * 3)].map((_, i) => C(-900 + (i * 197.3) % 2560, -300 + (i * 61.8) % 560, i % 6 ? 1.3 : 2.2, '#fff', 'opacity=".5"')).join('');
+const open6 = (cls, ...a) => { page2(...a); ov.classList.add(cls); return hands(); };
+const say6 = (h, k, t) => { if (h[k]) return; h[k] = 1; cap(t); };
+
+// ---- five things to eat, a very long table, and a lens ----
+feastTask = async function () {
+  const F = [['buns', 80, -60], ['pears', 56, 210], ['bowls', 52, -190], ['persimmon', 42, 80], ['fish', 98, 140]].map(a => ({ k: a[0], w: a[1], x: a[2] })), LONG = 280; let zoom = 1, sel = 0, t = 0, still = 0;
+  const h = open6('feast6', 'Abundance 0%', back6b('#ff9d7e', '#7a6f78', 262) + '<g id="fe"></g>', 'This is all of the food, and it is plenty. Push it together until no empty table shows.', LR6(BTN('up', '▲', 'Closer') + BTN('down', '▼', 'Back') + BTN('a', '', 'Next dish'), '', '')); h.free = 1;
+  mouse2((x, y, d) => { const wx = (x - 380) / zoom; if (d) { let b = -1; F.forEach((f, i) => { if (Math.abs(f.x - wx) < f.w / 2 + 8) b = i; }); h.grab = b; if (b >= 0) sel = b; } if (h.grab >= 0 && h.down) F[sel].x = lim6(wx, -LONG, LONG); }); const dn = () => h.down = 1, up = () => h.down = 0; ov.addEventListener('pointerdown', dn, true); addEventListener('pointerup', up);
+  await frames(dt => {
+    h.read(); t += dt; if (h.a) { sel = (sel + 1) % 5; Snd.fx('pop'); } F[sel].x = lim6(F[sel].x + h.x * 170 * dt, -LONG, LONG); zoom = lim6(zoom - h.y * .7 * dt, 1, 2.6);
+    const half = 330 / zoom, a = Math.max(-half, -LONG), b = Math.min(half, LONG); let got = 0; for (let x = a; x < b; x += 2) if (F.some(f => Math.abs(x - f.x) <= f.w / 2 + 5)) got += 2; const c = Math.min(1, got / (b - a));
+    if (t > 9 && zoom < 1.15) say6(h, 'z', 'There isn’t any more food. There could be less table, though. Bring the camera closer.'); if (zoom > 1.35) say6(h, 'c', 'Closer is always more. Now mind the gaps.');
+    head2(c > .985 ? 'Abundance 100%' : `Abundance ${Math.floor(c * 100)}%`); still = c > .985 ? still + dt : 0;
+    put2('#fe', `<g transform="translate(380 ${200 + 14 * (zoom - 1)}) scale(${zoom * 1.06})">${R(-LONG - 20, 6, LONG * 2 + 40, 400, '#fff1e0') + R(-LONG - 20, 0, LONG * 2 + 40, 9, '#ffe2c4') + F.map((f, i) => (i === sel ? E(f.x, 6, f.w / 2 + 8, 8, '#ffd34d') : '') + food[f.k](f.x, 4)).join('')}</g>` + L('M28 40V6h48M684 6h48v34M28 250v34h48M684 284h48v-34', '#fff', 5) + C(714, 24, 7, '#ff3b30'));
+    return still > .5;
+  });
+  removeEventListener('pointerup', up); h.off(); Snd.fx('ok'); cap('There! Nobody has ever seen this much food from this close.'); await done2('Perfect abundance!'); closeOv();
+};
+
+// ---- one moon is needed ----
+moonTask = async function () {
+  let y = 300, h = open6('moon6', 'Put up the moon', night6() + '<g id="mo"></g>', 'Hold the rope to raise it. Let go when it fills the circle.', BTN('a', '', 'Hold the rope')), real = 0, rx = 540, ry = 76, t = 0, sw = 0;
+  const fake = q => L(`M220 ${q}V600`, '#8a5c3b', 9) + C(220, q, 84, '#fff3b0', 'opacity=".2"') + C(220, q, 56, '#ffe58a') + smile(220, q - 2, 1.9);
+  const draw = more => put2('#mo', (real ? G(rx, ry, C(0, 0, 80, '#f3efdc', 'opacity=".1"') + C(0, 0, 46, '#f3efdc') + C(-14, -12, 9, '#dcd6bd') + C(15, 15, 11, '#dcd6bd') + C(15, -20, 5, '#dcd6bd')) : '') + C(220, 100, 62, 'none', 'stroke="#fff" stroke-width="4" stroke-dasharray="9 10" opacity=".8"') + fake(y) + (more || ''));
+  await frames(dt => { h.read(); if (h.hold) { if (!h.was) Snd.fx('creak'); y -= 74 * dt; } else if (y < 300) y += 14 * dt; h.was = h.hold; y = lim6(y, 20, 300); if (y < 62) say6(h, 'hi', 'A little lower. It has never been that high.'); draw(); return !h.hold && Math.abs(y - 100) < 11; });
+  y = 100; h.off(); Snd.fx('ok'); cap('Beautiful. It’s full every night, and it runs off the generator.'); draw(); await pause2(2.4);
+  real = 1; Snd.fx('pop'); head2('Two moons?'); cap('Oh. There’s another one. Please choose the right one to take down.'); q2('.moves').innerHTML = LR6(BTN('a', '', 'Take this one down')); h.on(); let sel = 0, tries = 0, done = 0; mouse2((x, yy, d) => { sel = x > 380 ? 1 : 0; if (d) h.clk = 1; });
+  const ring = () => C(sel ? rx : 220, sel ? ry : y, 70, 'none', 'stroke="#ffd34d" stroke-width="5"');
+  await frames(() => { h.read(); if (h.dir === 'left') sel = 0; if (h.dir === 'right') sel = 1; if (h.a || h.clk) { h.clk = 0; if (sel) done = 1; else { Snd.fx('click'); cap(++tries > 1 ? 'This one is staying. Please choose again, and choose the other one.' : 'Yes, that’s the right one! So it’s the other one that has to go.'); } } draw(ring()); return done; });
+  let cx = 330, cy = 230; done = 0; head2('Put a cloud in front of it'); cap('It won’t come down. It’s been asked before. Cover it up, and be quick, because it doesn’t keep still.'); q2('.moves').innerHTML = BTN('left', '◀', '') + BTN('up', '▲', '') + BTN('a', '', 'Stick it on') + BTN('down', '▼', '') + BTN('right', '▶', ''); h.on(); mouse2((x, yy, d) => { cx = x; cy = yy; if (d) h.clk = 1; });
+  await frames(dt => { h.read(); t += dt; rx = 540 + Math.sin(t * .8) * 110; ry = 88 + Math.sin(t * 1.3) * 34; cx = lim6(cx + h.x * 300 * dt, 60, 700); cy = lim6(cy + h.y * 260 * dt, 20, 290); if (h.a || h.clk) { h.clk = 0; if (Math.hypot(cx - rx, cy - ry) < 34) done = 1; else { Snd.fx('click'); cap(['It slipped out from behind it. It’s had longer to practice.', 'There’s still some moon showing. The people won’t know which one to thank.'][++tries % 2]); } } draw(G(cx, cy, `<g transform="scale(1.25)" opacity="${done ? 1 : .9}"><g class="ol">${StkArt.cloud}</g>${StkArt.cloud}</g>`)); return done; });
+  h.off(); ov.onpointermove = ov.onpointerdown = null; Snd.fx('peel'); head2('One moon'); cap('A cloud has been put in front of the other one. The sky is much clearer now.'); await done2('Thank you, moon!'); closeOv();
+};
+
+// ---- the film says forty ----
+countTask = async function (form) {
+  const need = 40, it = (n, label, art, more) => ({ n, label, art, more }), P7 = (w, k = 1) => G(0, 262, `<g transform="scale(${k})">${Who[w]()}</g>`);
+  const I = [it(form === 'told' ? 1 : 1, form === 'told' ? 'Min-ho. He’s smiling, so he’s here.' : 'Min-ho.', form === 'told' ? G(0, 200, `<g transform="scale(.8)">${StkArt.boy}</g>`) : P7('min')), it(1, form === 'blank' ? 'A resident, formerly somebody.' : 'Leader Ri, holding still to help.', P7(form === 'blank' ? 'ri0' : 'ri')), it(1, 'Comrade Jin, who counts as one, reluctantly.', P7('jin')), it(1, 'Mr. Oh.', P7('oh')), it(2, 'Mrs. Oh and the baby. The baby is a full resident.', P7('mrs')), it(1, 'Grandma Sun-hee.', P7('gran')),
+    it(1, form === 'mine' ? 'You’re counting, so you can’t be counted. A star has been counted instead.' : 'You! You’re here too.', form === 'mine' ? G(0, 214, StkArt.star) : P7('bora')), it(1, 'Nabi. Resident number twenty-four, except when it’s twenty-three.', P7('nabi', 1.1)),
+    it(14, 'Everybody who’s at work, or in bed, or says that they’re neither.', G(0, 160, R(-54, -60, 108, 124, '#fffaf0', 3) + T(0, -34, 17, 'Excused', '#d9322e') + [0, 1, 2, 3, 4].map(i => L(`M-38 ${-14 + i * 16}h${[70, 58, 74, 48, 64][i]}`, '#a39a90', 3)).join('')))]
+    .concat([it(3, 'Nabi again. She has four feet, and was only counted for one of them.', P7('nabi', 1.1), 1), it(4, 'Cardboard neighbors. They always come when they’re asked.', [0, 1, 2, 3].map(i => G(-45 + i * 30, 258 - i % 2 * 6, P('M-22 0v-64q-8-28 22-31 30 3 22 31V0z', ['#e9c9b2', '#d9b8c4', '#c5d3c0', '#c9c3dd'][i]) + C(0, -68, 16, '#f3dcc4') + smile(0, -70, .66))).join(''), 1), it(3, 'Three coats, drying. There’s nobody in them tonight.', G(0, 150, L('M-80-34Q0-14 80-38', '#d9d4dd', 3) + ['#a2566a', '#75805e', '#4a7fb0'].map((c, i) => P(`M${-72 + i * 50}-24h36l7 54-8 3-4-14v44h-28v-44l-4 14-8-3z`, c)).join('')), 1), it(3, 'Lanterns. Somebody must be holding them.', stageLamp(-50, 110, '#ff7a5c', .95) + stageLamp(0, 122, '#ffb52e', .95) + stageLamp(50, 110, '#ff6f91', .95), 1), it(3, 'Shadows. They came with somebody, but they’re standing by themselves.', [-46, 0, 46].map(x => E(x, 262, 30, 10, '#120f1f', 'opacity=".5"') + E(x, 200, 20, 48, '#120f1f', 'opacity=".28"')).join(''), 1), it(1, 'An umbrella, by the wall. One.', G(0, 262, L('M0 0V-122q0-14 14-14', '#4a3a3a', 6) + P('M-7-6L-15-94q15-12 30 0L7-6z', '#3c4c7c')), 1)]);
+  I.forEach((o, i) => o.x = 0); let n = 0, sel = 0, phase = 0, cam = 0, wait6 = 0; const list = () => I.filter(o => phase ? o.more : !o.more), gap = 176;
+  const h = open6('count6', '0 of 40', back6b('#4a3f63', '#7a6f78', 236) + '<g id="cn"></g>', 'The film needs forty residents. Go along the roof and count each one.', LR6(BTN('a', '', 'Count')));
+  mouse2((x, y, d) => { const i = Math.round((x - 380 + cam) / gap), l = list(); if (l[i]) { if (d) { if (sel === i) h.clk = 1; sel = i; h.clk = 1; } } });
+  await frames(dt => {
+    h.read(); wait6 -= dt; const l = list(); if (h.dir === 'left' && sel > 0) { sel--; Snd.fx('click'); } if (h.dir === 'right' && sel < l.length - 1) { sel++; Snd.fx('click'); } cam += (sel * gap - cam) * Math.min(1, dt * 8);
+    if ((h.a || h.clk) && wait6 < 0) { const o = l[sel]; if (o.got) cap('Counted already! They’re delighted to be asked again, but no.'); else { o.got = 1; n += o.n; Snd.fx('pop'); cap(o.label + (o.n > 2 ? ` That’s ${o.n}.` : '')); wait6 = .1; } } h.clk = 0;
+    head2(`${n} of ${need}`); put2('#cn', l.map((o, i) => G(380 + i * gap - cam, 0, `<g opacity="${o.got ? .4 : 1}">${i === sel ? E(0, 264, 74, 14, '#ffd34d', 'opacity=".6"') : ''}${o.art}</g>` + (o.got ? G(48, 90, C(0, 0, 20, '#4fb286') + L('M-9 0l7 7 12-14', '#fff', 5)) : ''))).join('') + (phase ? '' : R(-1800, 0, 0, 0, '#000')));
+    if (!phase && l.every(o => o.got)) { h.t = (h.t || 0) + dt; if (h.t > 2.2) { phase = 1; sel = 0; cam = -300; head2('23 of 40'); cap('That’s everybody, and it’s twenty-three. Please go round again, and be more thorough.'); Snd.fx('spk'); wait6 = .6; } }
+    return n >= need;
+  });
+  h.off(); ov.onpointermove = ov.onpointerdown = null; Snd.fx('ok'); await pause2(2); head2('40 of 40'); cap('Attendance is perfect, and nobody is missing.'); await done2('Sign for them all'); closeOv();
+};
+
+// ---- Weeping. Not before him, not after him, and not about anything else. ----
+const eye6 = (w, falls, shut) => { // Bora's eyes, close up. w: how full they are
+  const one = s => G(s * 74, 0, E(0, 0, 40, 30, '#fff') + E(0, 0, 15, 20, '#33222b') + C(5, -7, 5, '#fff') + (w > .03 ? P(`M-36 ${24 - w * 15}q36 ${10 - w * 5} 72 0q-8 22-36 22t-36-22z`, '#8fd0f0', 'opacity=".85"') : '') + L('M-40-14q40-34 80 0', '#2d2028', 7) + L('M-38 14q38 30 76 0', '#d9a07c', 4));
+  return [-1, 1].map(q => L(`M${q * 160} 60q${q * 44} 60 ${q * 14} 150`, '#2d2028', 56) + C(q * 184, 176, 20, '#d9322e')).join('') + P('M-90 196q90 60 180 0l40 60h-260z', '#d9322e') + E(0, 60, 168, 150, '#f5cfb1') + P('M-172 40q-6-130 172-134t172 134q-22-10-34-58-60 40-138 32-90 12-142-28-6 40-30 54z', '#2d2028') + one(-1) + one(1) + L('M-108-52q30-20 60-8M108-52q-30-20-60-8', '#2d2028', 7) + E(-104, 66, 26, 14, '#ef9a86', 'opacity=".55"') + E(104, 66, 26, 14, '#ef9a86', 'opacity=".55"') + L(w > .4 ? 'M-22 104q22-12 44 0' : 'M-22 98q22 14 44 0', '#8c3a3a', 6)
+    + falls.map(f => G(f.s * 74 + f.s * 6, 30 + f.y, P('M0-14q13 18 0 26-13-8 0-26z', '#8fd0f0', 'stroke="#fff" stroke-width="2"'))).join('');
+};
+const un6 = (st, t) => { // the Marshal on the screen: reading, stopping, weeping, or reading again
+  const [body, headArt] = Leaders.parts.un, weep = st === 'weep', stop = st === 'stop', off = weep || stop && t > .3; let f = headArt;
+  if (st !== 'read') f = f.replace(/<path d="M70 112q8-6 16 0M114 112q8-6 16 0"[^>]*>/, weep ? L('M68 113q10 7 20 0M112 113q10 7 20 0', '#33222b', 4.2) : L('M70 110q8 3 16 0M114 110q8 3 16 0', '#33222b', 4.2)).replace(/<path d="M80 143[\s\S]*$/, L(weep ? 'M82 154q18-14 36 0' : 'M86 150h28', '#8c3a3a', 4) + L('M74 168q26 13 52 0', '#dda882', 3));
+  return body + `<g transform="rotate(${weep ? 5 + Math.sin(t * 7) * 1.4 : 0} 100 180)">${f}` + (off ? '' : R(62, 100, 32, 25, 'none', 9, 'stroke="#c9a24a" stroke-width="3"') + R(106, 100, 32, 25, 'none', 9, 'stroke="#c9a24a" stroke-width="3"') + L('M94 110q6-4 12 0', '#c9a24a', 3)) + (weep ? [0, 1, 2].map(i => { const u = (t * .8 + i / 3) % 1; return G(i % 2 ? 126 : 74, 120 + u * 46, P('M0-6q6 8 0 12-6-4 0-12z', '#8fd0f0')); }).join('') : '') + '</g>' + (weep ? G(128 + Math.sin(t * 3) * 10, 134, C(0, 10, 13, '#f0c7a2') + P('M-17-16l30-5 6 24-32 6z', '#fff', 'stroke="#cfd6de" stroke-width="2"')) : off ? G(150, 196, C(0, 0, 11, '#f0c7a2') + R(-20, -16, 16, 12, 'none', 5, 'stroke="#c9a24a" stroke-width="2.4"') + R(0, -16, 16, 12, 'none', 5, 'stroke="#c9a24a" stroke-width="2.4"')) : '');
+};
+const crowd6 = (n, tears) => [...Array(n)].map((_, i) => { const x = -330 + i * 60; return G(x, 0, C(0, -24, 15, ['#f5cfb1', '#eabb96', '#f1c7a6'][i % 3]) + P('M-20 26q0-34 20-34t20 34z', ['#4a7fb0', '#c98a52', '#c9a24a', '#d8738a', '#6f8f5a', '#a2566a'][i % 6]) + P('M-15-28q0-16 15-16t15 16q-15-9-30 0z', ['#33262a', '#fffdf7', '#2f2529', '#3a2a2c', '#5b4d4a'][i % 5]) + (tears ? C(-5, -17, 3, '#8fd0f0') + C(6, -14, 3, '#8fd0f0') : '')); }).join('');
+// beats: [what the screen does, for how long, what it says]. school: the director holds up a sign instead.
+async function weepRun(o) {
+  const h = open6('weep6', o.head, back6b(o.school ? '#8a7f88' : '#26243f', o.school ? '#7a6f78' : '#4c4a5c', 210) + '<g id="wp"></g>', o.cap, BTN('a', '', 'Hold to well up')); let w = 0, i = 0, t = 0, T5 = 0, early = 0, late = 0, good = 0, due = 0, dry = 0, fell = 0; const falls = []; let words = '';
+  const say5 = s => { if (words !== s) { words = s; if (s) cap(s); } };
+  await frames(dt => {
+    h.read(); t += dt; T5 += dt; const [st, len, line, late5] = o.beats[i]; if (t < dt * 1.5 && line) say5(line); const weep = st === 'weep', full = w >= 1;
+    if (h.hold) w += dt * (weep ? 1.7 : .55); else w -= dt * (weep ? .12 : .34); w = lim6(w, 0, 1.02);
+    if (weep) { due += dt; if (falls.length) good += dt; else if (t > 1.3) dry += dt; }
+    if (w >= 1) { w = .62; falls.push({ s: fell++ % 2 ? 1 : -1, y: 0, v: 40 }); Snd.fx('tap'); if (!weep && (st !== 'after' || t > 1.1)) { early++; Snd.fx('click'); w = .1; say5(st === 'after' ? ['He’s feeling better! Weeping now would suggest that there’s something to weep about.', 'He’s stopped. Kindly stop being moved.'][early % 2] : ['Too soon! You can’t be moved by something that he hasn’t said yet.', 'That was for the wrong sentence. Dry it, quickly.', 'Nearly. Keep it on the edge, and wait for the glasses.'][early % 3]); } }
+    for (const f of falls) { f.v += 260 * dt; f.y += f.v * dt; } while (falls.length && falls[0].y > 190) falls.shift();
+    if (weep && t > 2 && dry > 1.4) { dry = -1.6; late++; say5(['Everybody else has started! The camera is coming along the row.', 'More! There are people here who brought their own.'][late % 2]); }
+    head2(weep ? 'Weep!' : st === 'after' ? 'Stop' : w > .55 ? 'Hold it there…' : o.head);
+    put2('#wp', (o.school ? G(170, 262, `<g transform="scale(1.12)">${Who.dir()}</g>`) + G(170, -6 + (weep ? 0 : 6), R(-104, -26, 208, 62, weep ? '#d9322e' : '#fffaf0', 6, 'stroke="#3a2430" stroke-width="4"') + T(0, 15, 30, weep ? 'WEEP' : st === 'after' ? 'ENOUGH' : st === 'stop' ? 'glasses off' : 'he’s reading', weep ? '#fff' : '#3a2430')) : R(-150, -40, 500, 262, '#17151f', 8) + `<svg x="-140" y="-30" width="480" height="242" viewBox="-60 34 320 161" preserveAspectRatio="xMidYMid slice">${R(-60, 0, 320, 260, '#ffe39a') + [...Array(14)].map((_, k) => `<path d="M100 118l-16-280h32z" fill="#fff6cf" opacity=".75" transform="rotate(${k * 360 / 14} 100 118)"/>`).join('') + un6(st, t)}</svg>`)
+      + (o.school ? '' : G(100, 262, crowd6(9, weep && t > .5))) + G(560, 116, `<g transform="scale(.94)">${eye6(w, falls, 0)}</g>`) + G(560, 246, R(-92, -9, 184, 18, '#fff', 9, 'opacity=".8"') + R(20, -9, 66, 18, '#ffd34d', 9, 'opacity=".8"') + R(-92, -9, Math.max(1, 184 * Math.min(1, w)), 18, w > .6 ? '#4fb0dd' : '#8fd0f0', 9)));
+    if (t >= len) { if (o.school && weep && !fell && !h.again) { h.again = 1; t = 0; say5('Hold it until it falls. Think of something enormous, and grateful.'); return false; } i++; t = 0; }
+    return i >= o.beats.length;
+  });
+  h.off(); return { early, late, share: due ? good / due : 1, fell };
+}
+async function tearTask() {
+  await weepRun({ school: 1, head: 'Welling up', cap: 'Hold to well up, and let go when it’s on the edge. It must not fall until the glasses come off.', beats: [['read', 6, ''], ['stop', 1.6, 'Glasses off! That’s your warning.'], ['weep', 4, 'And weep! All at once, out of nowhere!'], ['after', 2.6, 'And we’re over it. Lovely.'], ['read', 4.5, 'Again. Well up while he’s reading, and keep it on the edge.'], ['stop', 1.4, ''], ['weep', 4, 'Weep! With one heart!'], ['after', 2.4, 'Enough!']] });
+  Snd.fx('ok'); head2('Spontaneous'); cap('A tear has a red light and a green light, like anybody else.'); await done2('Dry your eyes'); closeOv();
+}
+async function weepTask() {
+  const r = await weepRun({ head: 'Listen with one heart', cap: '“Comrades. You are all in good health. I thank you for it.”', beats: [['read', 5, '“Comrades. You are all in good health. I thank you for it.”'], ['read', 4.6, '“You have never once asked me for anything. I have noticed that.”'], ['stop', 1.8, '“And when I think of how you…”'], ['weep', 5, '“…how grateful you are…”'], ['after', 2.6, '“Thank you.”'],
+    ['read', 4.6, '“People ask who carries the weight of the whole country. I don’t like to say who it is.”'], ['stop', 1.5, '“It is…”'], ['read', 4, '(He was only looking for page two.)'], ['stop', 1.3, '“It is very heavy…”'], ['weep', 7, '“…and I have carried it without complaining, until now.”'], ['after', 2.6, '“But enough about me.”'],
+    ['read', 4.4, '“Tonight every home is bright. I can see it from here.”'], ['stop', 1.4, '“I only wish…”'], ['weep', 6, '“…that you could see it as well.”'], ['after', 2.2, 'He puts his glasses on. Ten thousand people feel better.']] });
+  Snd.fx('ok'); head2('With one heart'); cap(r.early + r.late < 3 ? 'The whole roof was overcome at the same moment, and got over it at the same moment.' : 'You were moved a little out of time. It’ll be fixed in the cutting.'); await done2('Dry your eyes'); closeOv(); S.f.early = r.early; return r;
+}
+// He has finished. Somebody hasn't.
+async function stayTask() {
+  const h = open6('stay6', 'Stop', back6b('#26243f', '#4c4a5c', 226) + '<g id="wp"></g>', 'He has stopped. Everybody has stopped.', BTN('a', '', 'Hold to well up')); let t = 0, w = 0, with5 = 0, fell = 0; const falls = [], gf = [];
+  await frames(dt => {
+    h.read(); t += dt; if (h.hold && t > 3) w += dt * .8; else w -= dt * .3; w = lim6(w, 0, 1); if (w >= 1) { w = .6; falls.push({ s: fell++ % 2 ? 1 : -1, y: 0, v: 40 }); } if ((t * 1.1 | 0) > gf.n || !gf.length && t > .4) { gf.n = t * 1.1 | 0; gf.push({ s: gf.n % 2 ? 1 : -1, y: 0, v: 20 }); }
+    for (const a of [falls, gf]) { for (const f of a) { f.v += 150 * dt; f.y += f.v * dt; } while (a.length && a[0].y > 150) a.shift(); } if (falls.length) with5 += dt;
+    if (t > 2.4) say6(h, 'g', 'Grandma hasn’t stopped.'); if (t > 6) { head2(''); say6(h, 'g2', 'She isn’t looking at the screen. She doesn’t seem to be able to find the end of it.'); } if (t > 11) say6(h, 'g3', 'The red light has turned round to look at her. She’s the only one still going.'); if (with5 > .6) say6(h, 'g4', 'Now there are two of you.');
+    put2('#wp', G(200, 300, `<g transform="scale(1.75)">${Who.gran(1)}</g>`) + gf.map(f => G(200 + f.s * 17, 34 + f.y * .8, P('M0-9q9 12 0 18-9-6 0-18z', '#8fd0f0'))).join('') + G(560, 130, `<g transform="scale(.94)">${eye6(w, falls, 0)}</g>`)); return with5 > 3.4 || t > 19;
+  });
+  h.off(); S.f.withGran = with5 > .6 ? 1 : 0; closeOv();
+}
+
+// ---- What the drone sees. From inside it's only running about. ----
+async function danceTask() {
+  const N = 24, ring = (r, sp) => (i, t) => [380 + Math.cos(i / N * 6.283 + t * sp) * r * 1.35, 140 + Math.sin(i / N * 6.283 + t * sp) * r], pts = a => i => a[i % a.length], line = (x1, y1, x2, y2, n) => [...Array(n)].map((_, i) => [x1 + (x2 - x1) * i / Math.max(1, n - 1), y1 + (y2 - y1) * i / Math.max(1, n - 1)]);
+  const star = [...Array(N)].map((_, i) => { const u = i / N * 10, k = u | 0, f = u - k, p = j => { const a = j * Math.PI / 5 - Math.PI / 2, r = j % 2 ? 56 : 138; return [380 + Math.cos(a) * r * 1.1, 150 + Math.sin(a) * r]; }, [a, b] = [p(k), p(k + 1)]; return [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f]; });
+  const e81 = [...Array(8)].map((_, i) => [300 + Math.cos(i / 8 * 6.283) * 50, 84 + Math.sin(i / 8 * 6.283) * 50]).concat([...Array(8)].map((_, i) => [300 + Math.cos(i / 8 * 6.283) * 60, 200 + Math.sin(i / 8 * 6.283) * 58]), line(470, 26, 470, 260, 8)), grin = [...Array(12)].map((_, i) => [380 + Math.cos(i / 12 * 6.283) * 180, 140 + Math.sin(i / 12 * 6.283) * 134]).concat([[320, 96], [320, 116], [440, 96], [440, 116]], [...Array(8)].map((_, i) => [300 + i * 23, 176 + Math.sin(i / 7 * Math.PI) * 34]));
+  const hotel = line(380, 10, 270, 270, 9).concat(line(380, 10, 490, 270, 9), line(300, 200, 460, 200, 3), line(292, 262, 468, 262, 3)); // the empty hotel, danced
+  const R5 = [['The ring of single-hearted unity', 13, ring(112, .34), 'Keep to your place in the ring. Yours is the gold one. The ring is moving, because we are always advancing.'], ['It has always turned this way', 12, ring(112, -.52), 'The ring has changed direction. It has always turned this way, so please be quick.'], ['The guiding star', 11, pts(star), 'Become a star! Yours is one of the pointed bits.'], ['Eighty-one glorious years', 12, pts(e81), 'Now everybody is the number eighty-one. If you’re late, the Party will be eighty.'], ['The hotel', 11, pts(hotel), 'A hundred and five floors, and for once there’s somebody in it.'], ['Our happiness, from above', 13, pts(grin), 'And a smile! You’re part of the mouth. Mr. Oh is an eye.']];
+  const h = open6('dance6', '', R(-1800, -900, 4400, 2400, '#5b5468') + [...Array(40)].map((_, i) => L(`M${-1000 + i * 70} -900V1500M-1800 ${-900 + i * 70}H2600`, '#534c60', 2)).join('') + '<g id="da"></g>', '', BTN('left', '◀', '') + BTN('up', '▲', '') + BTN('down', '▼', '') + BTN('right', '▶', '')); let x = 380, y = 250, T5 = 0, inn = 0, all = 0; const D5 = [...Array(N)].map((_, i) => [120 + i * 22, 290]); let mx = null; mouse2((a, b) => { mx = [a, b]; }); const me = [2, 2, 5, 20, 12, 19];
+  for (const [ri, [name, len, F, words]] of R5.entries()) {
+    head2(name); cap(words); Snd.fx(ri ? 'ok' : 'spk'); let t = 0; const my = me[ri];
+    await frames(dt => {
+      h.read(); t += dt; T5 += dt; let vx = h.x, vy = h.y; if (vx || vy) mx = null; if (mx) { const d = Math.hypot(mx[0] - x, mx[1] - y); if (d > 6) { vx = (mx[0] - x) / d; vy = (mx[1] - y) / d; } } const l = Math.max(1, Math.hypot(vx, vy)); x = lim6(x + vx / l * 190 * dt, 60, 700); y = lim6(y + vy / l * 190 * dt, -4, 292);
+      D5.forEach((d, i) => { const g = F(i, T5), k = Math.min(1, dt * (2.2 + i % 5 * .3)); d[0] += (g[0] - d[0]) * k; d[1] += (g[1] - d[1]) * k; }); const g = F(my, T5), near = Math.hypot(g[0] - x, g[1] - y) < 25; if (t > 2.4) { all += dt; if (near) inn += dt; } if (near && !h.near && t > 1) Snd.fx('tap'); h.near = near;
+      const bob = Math.abs(Math.sin(T5 * 5.4)) * 3, dot = (px, py, c, hat, big = 1) => G(px, py - bob, E(0, 5 + bob, 15 * big, 9 * big, '#0003') + C(0, 0, 14 * big, c) + C(0, 0, 8.5 * big, hat) + C(11 * big, -8 * big, 5, '#ffd98f') + C(11 * big, -8 * big, 11, '#ffd98f', 'opacity=".3"'));
+      put2('#da', C(g[0], g[1], 23, near ? '#ffd34d' : 'none', `stroke="#ffd34d" stroke-width="5" ${near ? 'opacity=".75"' : 'stroke-dasharray="9 7"'}`) + D5.map((d, i) => i === my ? '' : dot(d[0], d[1], ['#d8738a', '#f4efe6', '#4a7fb0', '#c9a24a'][i % 4], ['#2d2028', '#3a2a2c', '#33262a', '#d9d4dd'][i % 4])).join('') + dot(x, y, '#f4efe6', '#2d2028', 1.25) + C(x - 13, y - bob, 4, '#d9322e') + C(x + 13, y - bob, 4, '#d9322e') + L('M34 30V-14h52M674-14h52v44M34 262v40h52M674 302h52v-40', '#fff', 4) + C(708, 6, 7, T5 % 1 < .5 ? '#ff3b30' : '#6b2b2b')); return t > len;
+    });
+  }
+  h.off(); ov.onpointermove = ov.onpointerdown = null; const k = inn / all; S.f.dance = Math.round(k * 100); Snd.fx('ok'); head2(`In your place ${Math.round(k * 100)}% of the time`); cap(k > .6 ? 'From inside, it was mostly elbows. From above, it was the happiest thing that anybody has ever seen.' : 'The smile had a tooth that wandered about. From above it looks as if it’s talking.'); await done2('Bow to the drone'); closeOv();
+}
+
+// ---- Every light goes to somebody who isn't there. ----
+switchTask = async function () {
+  const W = [['101', 'the baby’s heater', '#ff9a5c'], ['102', 'the oven, warming up', '#ffb52e'], ['Stairs', 'one bulb', '#ffe9ae'], ['301', 'a reading lamp, page 88', '#ffe9ae'], ['302', 'your kitchen, soup on the ring', '#ffd34d'], ['303', 'a lamp, and an accordion', '#ffcf7a'], ['502', 'left on for a father on nights', '#ffe58a'], ['Pump', 'the motor for the taps', '#bfe3f2'], ['Elevator', 'its own little light', '#fff3cf']];
+  const Q = [[3, 9, 'A guest is reading in bed.', 'In 301, a boy was in the middle of a page. Now he can imagine the end.'], [4, 23, 'A guest has asked for a late supper.', 'Your kitchen’s off. The soup will be warm for as long as it can remember how.'], [0, 41, 'A guest’s baby mustn’t catch cold.', 'The Ohs’ baby is on the roof, keeping warm by being held.'], [5, 57, 'There’s music in the cocktail lounge.', 'The accordion doesn’t run on electricity. It has stopped, though.'], [7, 64, 'A guest is having a deep, hot bath.', 'The pump’s off. The taps hardly noticed.'], [1, 72, 'Fresh rolls, at any hour, for anyone who rings.', 'The oven’s off. Comrade Jin’s dough will have to be patient.'], [2, 88, 'A guest is taking the stairs, for pleasure.', 'The stairs are out. Everybody here knows how many there are, and which one’s broken.'], [6, 97, 'Somebody has left a light on, for someone coming home late.', 'That one had been left on for the same reason.'], [8, 105, 'Going up! The elevator has reached the top floor.', 'It has never moved in its life. Its light has just gone up a hundred and five floors.']];
+  const h = open6('lights6', '', night6() + '<g id="li"></g>', '', BTN('left', '◀', '') + BTN('up', '▲', '') + BTN('a', '', 'Give it this light') + BTN('down', '▼', '') + BTN('right', '▶', '')); let sel = 4, t = 0; const off = new Set(), lit = []; const at5 = i => [92 + i % 3 * 92, 230 - (i / 3 | 0) * 84];
+  mouse2((x, y, d) => { for (let i = 0; i < 9; i++) { const [a, b] = at5(i); if (Math.abs(x - a) < 44 && Math.abs(y - b) < 40) { sel = i; if (d) h.clk = 1; } } });
+  const hw = q => 118 * Math.pow(1 - q, 1.25), fy = fl => 286 - fl / 105 * 280, draw = spark => put2('#li', R(34, -22, 300, 330, '#cdbfb4', 4) + R(34, -34, 300, 14, '#a79a92') + W.map(([n, l, c], i) => { const [x, y] = at5(i), o = off.has(i); return R(x - 38, y - 34, 76, 62, o ? '#2a2438' : c, 3) + (o ? '' : G(x, y + 26, i === 3 ? P('M-16 0q16-10 32 0v-16q-16-10-32 0z', '#fff') + C(0, -30, 10, '#f5cfb1') : i === 4 ? E(0, -4, 20, 8, '#4d5a66') + L('M-6-16q-4-6 0-12M6-16q4-6 0-12', '#fff', 3) : i === 0 ? R(-18, -26, 36, 24, '#a5333a', 3) + L('M-10-22v16M0-22v16M10-22v16', '#ffcf7a', 3) : i === 5 ? R(-20, -26, 14, 24, '#a5333a', 2) + R(6, -26, 14, 24, '#a5333a', 2) + P('M-6-26l12 0v24h-12z', '#f4efe6') : i === 1 ? R(-22, -30, 44, 28, '#5b5560', 3) + R(-14, -22, 28, 14, '#ff9a5c', 2) : i === 7 ? R(-6, -34, 12, 32, '#5d8a90') + L('M0-30h20', '#5d8a90', 7) : i === 2 ? L('M-28-2h14v-10h14v-10h14v-10h14', '#8b7a69', 5) : i === 8 ? R(-16, -44, 32, 42, '#8c9296', 2) + L('M0-44v42', '#5b6064', 3) : C(0, -34, 8, '#fff3cf') + L('M-18-2h36', '#8a5c3b', 6))) + (i === sel ? R(x - 43, y - 39, 86, 72, 'none', 6, 'stroke="#d9322e" stroke-width="6"') : ''); }).join('')
+    + P(`M560 4q14 150 118 290H442Q546 154 560 4z`, '#2b2a52') + P('M560 4q14 150 118 290H574q-6-140-14-290z', '#23214a') + lit.map(f => { const y = fy(f[0]), w = hw(f[0] / 107); return L(`M${560 - w} ${y}H${560 + w}`, f[1], 9, 'opacity=".95"') + E(560, y, w + 30, 18, f[1], 'opacity=".16"'); }).join('') + (spark || '') + G(560, 312, T(0, 0, 17, `${lit.length > 20 ? 105 : lit.length || 'No'} floor${lit.length === 1 ? '' : 's'} lit. No guests.`, '#cfc8dc')));
+  for (const [want, fl, ask5, bye] of Q) {
+    head2(`Floor ${fl}: ${ask5}`); let hit5 = 0, miss = 0; if (!lit.length) cap('The hotel has a hundred and five floors, and no electricity. Building 14 has some left. Which light would suit?');
+    await frames(dt => { h.read(); t += dt; if (h.dir) { const mv = { left: -1, right: 1, up: 3, down: -3 }[h.dir], n = sel + mv; if (n >= 0 && n < 9 && !(h.dir === 'left' && sel % 3 === 0) && !(h.dir === 'right' && sel % 3 === 2)) { sel = n; Snd.fx('click'); const [a, b] = W[sel]; cap(off.has(sel) ? `${a}. That light has gone up in the world.` : `${a}: ${b}.`); } } if (h.a || h.clk) { h.clk = 0; if (off.has(sel)) cap('That one is already helping.'); else if (sel === want) hit5 = 1; else { Snd.fx('nope'); cap(['The guest says it isn’t quite what was wanted. The guest is very particular, for somebody who isn’t there.', 'That’s for a different guest. There are none of them, and they all want something else.', `Not that one. Think of what nobody up there is doing.`][miss++ % 3]); } } draw(); return hit5; });
+    off.add(want); Snd.fx('click'); cap(bye); const [x, y] = at5(want), ty = fy(fl); let u = 0; await frames(dt => { u += dt * 1.1; const e = u * u * (3 - 2 * u); draw(G(x + (560 - x) * e, y + (ty - y) * e - Math.sin(e * 3.14) * 50, C(0, 0, 26, W[want][2], 'opacity=".35"') + C(0, 0, 11, '#fff3cf'))); return u >= 1; }); lit.push([fl, W[want][2]]); Snd.fx('pop'); draw(); await pause2(1.7);
+  }
+  h.off(); ov.onpointermove = ov.onpointerdown = null; for (let i = 1; i < 106; i += 4) if (!lit.some(l => Math.abs(l[0] - i) < 3)) { lit.push([i, ['#ffd34d', '#ff6f91', '#7bd0c0', '#ffb52e'][i % 4]]); draw(); Snd.fx('tap'); await pause2(.07); }
+  Snd.fx('ok'); head2('105 floors, all lit'); cap('You could see it from the river. You could see it from anywhere, except here, where you can’t see your hands.'); await done2('What a view!'); closeOv();
+};
+
+// ---- An interview without a microphone ----
+subtitleTask = async function (form) {
+  const Q = [['How did you feel when he thanked you?', [['I’m cold.', 'Tonight my heart is a stove, and he is the coal.'], ['My feet hurt.', 'I could have stood there gladly for another eighty-one years.'], ['What for?', 'I asked myself what I had ever done to deserve him.']]], ['What did you have for supper?', [['Half a bun.', 'We were given everything, and then we were given some more.'], ['What did you have?', 'There was so much that we worried about you, over there.'], ['It was wax. I checked.', 'It looked as good as it tasted, which is saying something.']]],
+    ['Who do you wish could see this?', [['Uncle Pak.', 'The children of America, who have never seen a light turned on for them.'], ['He’d have brought his radio.', 'The whole world is listening, and the whole world is jealous.'], ['I’m not supposed to say.', 'There are no words for my joy, although I know several.']]], ['What’s in the house on the hill?', [['Everything we ever made.', 'Everything that we could ever want, and he has never touched it.'], ['There’s nobody in it.', 'There is room in it for every one of us, in his thoughts.'], ['Our lights.', 'Our light.']]]];
+  const h = open6('sub6', '', '<g id="su"></g>', '', ''); let last = 0; const after = ['', 'Behind the camera, nobody moves.', 'Grandma is looking at the floor.', 'Comrade Jin drops a tray. It bounces. It’s a very good tray.'];
+  const view = (words, open, live5, extra = '') => put2('#su', back6b('#ff9d7e', '#e98b70', 246) + [...Array(14)].map((_, i) => `<path d="M380 330L345-700h70z" fill="#ffb691" transform="rotate(${i * 26} 380 330)"/>`).join('') + stageLamp(110, 10, '#ff7a5c', 1.5) + stageLamp(650, 10, '#ffb52e', 1.5) + (form === 'mine' ? G(380, 130 + (open ? -6 : 0), `<g transform="scale(2.4)">${StkArt.star}</g>`) : G(380, 356, `<g transform="scale(2.1)">${hero()}</g>`) + (open ? E(380, 142, 13, 11, '#7a2f33') + E(380, 148, 8, 4, '#d9686a') : '')) + R(-1800, 232, 4400, 62, '#1a1226', 0, 'opacity=".82"') + T(380, 270, 24, words, '#ffe58a') + L('M34 30V-10h46M680-10h46v40', '#fff', 5) + C(706, 12, 7, live5 ? '#ff3b30' : '#6b2b2b') + extra);
+  for (const [i, [q, A]] of Q.entries()) {
+    head2(q); cap(i ? after[i] || 'Anything at all!' : 'Say anything you like. There’s no microphone.'); q2('.moves').innerHTML = A.map((a, j) => `<button data-m="${j}">${a[0]}</button>`).join(''); q2('.moves').classList.add('pick'); let sel = 0, got = -1, t = 0; const bs = [...q2('.moves').children]; bs.forEach((b, j) => { b.onclick = () => got = j; b.onpointerenter = () => sel = j; });
+    await frames(dt => { h.read(); t += dt; if (h.dir === 'left' || h.dir === 'up') { sel = (sel + 2) % 3; Snd.fx('click'); } if (h.dir === 'right' || h.dir === 'down') { sel = (sel + 1) % 3; Snd.fx('click'); } bs.forEach((b, j) => b.classList.toggle('on', j === sel)); if (Game.pad.aNew && t > .5) got = sel; view(i ? '…' : '(the words are put on afterwards, in town)', 0, 0); return got >= 0; });
+    last = got; S.subs = (S.subs || []).concat(got); Snd.fx('bora'); const sub = A[got][1], n = sub.length; q2('.moves').classList.remove('pick'); q2('.moves').innerHTML = BTN('a', '', 'Hold to keep your mouth moving'); h.on(); head2(`“${A[got][0]}”`); cap('Now keep your mouth going until the words run out, and stop when they stop.'); let k = 0, over = 0, shut = 0, tt = 0;
+    await frames(dt => { h.read(); tt += dt; if (h.hold && k < n) { k = Math.min(n, k + dt * 13); shut = 0; } else if (k > 0 && k < n) { shut += dt; if (shut > .8 && !h['q' + i]) { h['q' + i] = 1; cap('You’ve finished, but you haven’t finished. Keep chewing.'); } } if (k >= n) { if (h.hold) { over += dt; if (over > .6 && !h['o' + i]) { h['o' + i] = 1; Snd.fx('click'); cap('The words have stopped, and you’re still talking. What are you saying? Stop!'); } } else return true; } view(sub.slice(0, k | 0) || '…', h.hold && tt * 7 % 2 < 1, 1); return false; });
+    Snd.fx('pop'); view(sub, 0, 1); cap(over > .6 ? 'They’ll put some music over that bit.' : 'It fitted perfectly. It’s as if you’d meant it.'); await pause2(1.6);
+  }
+  h.off(); closeOv(); return last;
+};
+
+// ---- The fireworks are added afterwards ----
+fireTask = async function () {
+  const B = [['“Up there, on the left! It’s climbing!”', [[120, 214], [170, 60]], 'boomA', 1.3], ['“Another! Right over! It’s red!”', [[640, 214], [600, 150], [470, 40]], 'boomB', 1.4], ['“That one’s shaped like a flower. It wobbles.”', [[300, 214], [360, 180], [280, 130], [380, 60]], 'boomC', 1.5], ['“This one you can hear, but you can’t see it.”', [[500, 214], [440, 90]], '', 1], ['“Two at once! Look at both of them.”', [[200, 214], [560, 170], [200, 120], [560, 50]], 'boomA', 1.4], ['“And the biggest of the night, right in the middle!”', [[380, 214], [330, 170], [420, 110], [380, 70]], 'boomB', 2.8]];
+  const h = open6('fire6', '', night6(60) + '<g id="fi"></g>', 'There’s a rule against bangs. The director will shout where they are, and you look at them.', LR6(BTN('up', '▲', '') + BTN('a', '', 'Ah!') + BTN('down', '▼', ''), '', '')); let x = 380, y = 170, seen = 0; const done = []; let mx = null; mouse2((a, b, d) => { mx = [a, b]; if (d) h.clk = 1; });
+  const heads = () => [...Array(12)].map((_, i) => { const px = 40 + i * 62, a = Math.atan2(y - 262, x - px); return G(px, 268, C(0, 0, 21, i % 3 ? '#2d2433' : '#3a2f42') + E(Math.cos(a) * 9, Math.sin(a) * 9, 12, 11, '#f0c7a6') + R(-24, 16, 48, 60, ['#4a7fb0', '#c98a52', '#d8738a', '#6f8f5a'][i % 4], 14)); }).join('');
+  for (const [i, [words, path, art, k]] of B.entries()) {
+    head2(words); Snd.fx('dir'); let u = 0, on = 0, t = 0, boom = 0, ah = 0; const L5 = path.length - 1, pos = v => { const s = lim6(v, 0, .9999) * L5, a = s | 0, f = s - a; return [path[a][0] + (path[a + 1][0] - path[a][0]) * f, path[a][1] + (path[a + 1][1] - path[a][1]) * f]; };
+    await frames(dt => {
+      h.read(); t += dt; let vx = h.x, vy = h.y; if (vx || vy) mx = null; if (mx) { const d = Math.hypot(mx[0] - x, mx[1] - y); if (d > 5) { vx = (mx[0] - x) / d; vy = (mx[1] - y) / d; } } const l = Math.max(1, Math.hypot(vx, vy)); x = lim6(x + vx / l * 270 * dt, 30, 730); y = lim6(y + vy / l * 270 * dt, 6, 226); const g = pos(u), near = Math.hypot(g[0] - x, g[1] - y) < 46;
+      if (!boom) { if (t > .7) { if (near) { u += dt / (1.3 + L5 * .75); on += dt; } else if (t > 5) say6(h, 'far' + i, 'Everybody’s looking at the wrong bit of nothing. Follow the pencil ring.'); } if (u >= 1) { boom = .01; head2('“Boom!”'); cap('Everybody say ah.'); } } else { boom += dt; if ((h.a || h.clk) && !ah) { ah = 1; Snd.fx('pop'); seen++; cap(['Ah! It was wonderful, or will be by Thursday.', 'Ah! None of them made a sound.', 'Ah! Mrs. Oh covers the baby’s ears.', 'Ah! Nobody could see it better than anybody else.', 'Ah! It’s a rule that both were the bigger one.', 'Ah! The house on the hill lights up, but it was lit already.'][i]); if (art) done.push([g[0], g[1], art, k]); boom = Math.max(boom, 1); } else if (boom > 3 && !ah) { ah = 1; cap('A moment of silent wonder. The director writes down “ah”.'); if (art) done.push([g[0], g[1], art, k]); } }
+      h.clk = 0; put2('#fi', done.map(d => `<g transform="translate(${d[0]} ${d[1]}) scale(${d[3]})" opacity=".9"><g class="ol">${StkArt[d[2]]}</g>${StkArt[d[2]]}</g>`).join('') + (boom ? '' : C(g[0], g[1], 30, 'none', 'stroke="#fff" stroke-width="3" stroke-dasharray="6 7" opacity=".7"') + T(g[0], g[1] + 5, 13, 'add here', '#fff')) + [...Array(12)].map((_, j) => L(`M${40 + j * 62} 262L${x} ${y}`, '#ffe9ae', 1.4, 'opacity=".22"')).join('') + E(x, y, 16, 10, 'none', 'stroke="#ffd34d" stroke-width="4"') + C(x, y, 5, '#ffd34d') + heads()); return ah && boom > (boom && ah ? 2.6 : 9);
+    }); mx = null;
+  }
+  h.off(); ov.onpointermove = ov.onpointerdown = null; Snd.fx('ok'); head2('The best fireworks ever seen in this sky'); cap('They’ll be there by Thursday. Everybody’s neck already hurts.'); await done2('Ah!'); closeOv();
+};
+
+// ---- The city is wider than the stairs ----
+async function carryTask() {
+  const h = open6('carry6', 'Carry the city downstairs', R(-1800, -900, 4400, 2400, '#57525f') + [...Array(40)].map((_, i) => L(`M${-1000 + i * 90} -900V1500M-1800 ${-900 + i * 90}H2600`, '#4e4956', 2)).join('') + '<g id="ca"></g>', 'It’s one flat, and it’s as long as the building was. Steer it out through the door, and turn it.', BTN('left', '◀', '') + BTN('up', '▲', '') + BTN('a', '', 'Hold to turn') + BTN('down', '▼', '') + BTN('right', '▶', ''));
+  const walls = [[-900, 78, 1220, 26], [432, 78, 1300, 26], [294, -400, 26, 478], [432, -400, 26, 478]]; let x = 220, y = 226, a = 0, bumps = 0, cool = 0, turn = 0; const HL = 128, HW = 14;
+  const hits = (px, py, pa) => { const c = Math.cos(pa), s = Math.sin(pa); for (let u = -HL; u <= HL; u += 8) for (const v of [-HW, HW]) { const qx = px + c * u - s * v, qy = py + s * u + c * v; for (const [wx, wy, ww, wh] of walls) if (qx > wx && qx < wx + ww && qy > wy && qy < wy + wh) return 1; } return 0; };
+  await frames(dt => {
+    h.read(); cool -= dt; let b = 0; const nx = lim6(x + h.x * 130 * dt, -40, 780), ny = Math.min(290, y + h.y * 130 * dt); if (!hits(nx, y, a)) x = nx; else if (h.x) b = 1; if (!hits(x, ny, a)) y = ny; else if (h.y) b = 1; if (h.hold) { const na = a + dt * 1.05; if (!hits(x, y, na)) a = na; else b = 1; }
+    if (b && cool < 0) { cool = 1.5; bumps++; Snd.fx('creak'); cap(['“Mind the city!” says Props. “It’s got to do Building 15 at eleven.”', 'You’ve chipped a window. It was lit, so nobody will mind.', '“Up a bit. No. Down a bit. No.”', 'It’s wider than the stairs. Everything about it is.'][bumps % 4]); }
+    const c = Math.cos(a), s = Math.sin(a), who5 = (u, col, hat) => G(x + c * u, y + s * u, E(0, 0, 20, 17, col) + C(0, 0, 12, hat));
+    put2('#ca', R(320, -400, 112, 480, '#3b3644') + [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map(i => R(320, 40 - i * 34, 112, 4, '#6d6878')).join('')  + walls.map(w => R(...w, '#9a929d', 3)).join('') + T(376, 66, 17, 'stairs', '#cfc8dc') + `<g transform="translate(${x} ${y}) rotate(${a * 57.296})">${R(-HL + 3, -HW + 7, HL * 2, HW * 2, '#0003', 2) + R(-HL, -HW, HL * 2, HW * 2, '#a98a62', 2) + R(-HL, -HW, HL * 2, 9, '#ffb691', 2) + [...Array(11)].map((_, i) => R(-HL + 8 + i * 22, -HW + 1, 12, 6, ['#ffd34d', '#ff6f91', '#7bd0c0'][i % 3])).join('')}</g>` + who5(-HL - 14, '#f4efe6', '#2d2028') + who5(HL + 14, '#b0564c', '#4f7a72')); return y < -70;
+  });
+  Snd.fx('ok'); head2('The city has left'); cap('It goes to Building 15 next. They’ve a better city there already, but it isn’t lit.'); await pause2(2.6);
+  let mx = 380, my = 210, gone = 0, v = 0; head2('Now the moon'); cap('It’s too round for the stairs. Props says to put it over the side, and somebody will catch it.'); q2('.moves').innerHTML = LR6(BTN('up', '▲', '') + BTN('down', '▼', ''), '', ''); h.on(); q2('.scene svg').firstChild; await frames(dt => {
+    h.read(); if (!gone) { mx += h.x * 190 * dt; my = lim6(my + h.y * 150 * dt, 40, 280); if (mx < 40 || mx > 720) { gone = 1; Snd.fx('peel'); cap('Down it goes, past every window in the building. In 303, somebody thinks that it’s a real one.'); } } else { v += dt; }
+    const px = gone ? mx + (mx < 380 ? -1 : 1) * v * 26 : mx, k = Math.max(.05, 1 - v * .4); put2('#ca', R(-1800, -900, 1830, 2400, '#1b1a35') + R(730, -900, 1830, 2400, '#1b1a35') + R(18, -900, 16, 2400, '#9a929d') + R(726, -900, 16, 2400, '#9a929d') + [...Array(10)].map((_, i) => R(-60 - i % 3 * 66, -160 + i * 60, 30, 34, '#2b2a4e', 2) + R(790 + i % 3 * 66, -160 + i * 60, 30, 34, '#2b2a4e', 2)).join('') + G(px, my, `<g transform="scale(${k})">${C(4, 8, 70, '#0003') + C(0, 0, 70, '#ffe58a') + smile(0, -2, 2.4) + (gone ? '' : G(-86, 6, E(0, 0, 18, 20, '#f4efe6') + C(0, 0, 12, '#2d2028')) + G(86, 6, E(0, 0, 18, 20, '#b0564c') + C(0, 0, 12, '#4f7a72')))}</g>`)); return v > 2.4;
+  });
+  h.off(); await done2('Good night, moon'); closeOv(); S.f.bumps = bumps;
+}
+
+// ================ after the camera has gone ================
+// No headings, no praise. The buttons are still there, because somebody has to press them.
+let now6 = '';
+const dark6 = (c, svg, moves) => { page2('', R(-1800, -900, 4400, 2400, '#17131f') + `<defs>${glow}</defs><g id="nt">${svg || ''}</g>`, c, moves); ov.classList.add('still', 'dark', 'roof6', now6); return hands(); };
+const press6 = async words => { const m = q2('.moves'); m.hidden = false; m.innerHTML = BTN('a', '', words); const h = hands(); let t = 0; await frames(dt => { h.read(); t += dt; return t > .7 && h.a; }); h.off(); };
+const plain = s => s.replace(/<g class="fl">.*?<\/g>/, '').replace(C(0, -26, 60, 'url(#gl)'), '');
+
+foldTask = async function () { now6 = 'fold6';
+  const paper = (x, y, w, k) => R(x, y, w, k, '#efe3c4', 1), cr = d => L(d, '#ffcf7a', 6, 'stroke-dasharray="4 13" class="crs"');
+  let h = dark6('It’s good thick paper. It always is.', '', LR6('', '', 'Fold it over')), u = 0; const face5 = paper(250, 0, 260, 288) + R(264, 14, 232, 260, 'none', 1, 'stroke="#c9a24a" stroke-width="5"') + T(380, 84, 36, '감사장', '#b03a2e') + T(380, 130, 16, 'With gratitude for your quilt,', '#6b5a48') + T(380, 156, 16, 'enjoyed by the Marshal', '#6b5a48') + C(380, 218, 24, '#b03a2e', 'opacity=".75"');
+  await frames(dt => { h.read(); u = lim6(u + (h.x > .3 ? .55 : -.25) * dt, 0, 1); const w = Math.cos(u * Math.PI); put2('#nt', u < .02 ? face5 + cr('M380 0V288') : paper(380, 0, 130, 288) + (u < .5 ? '' : '') + `<g transform="translate(380 0) scale(${-w} 1)">${paper(0, 0, 130, 288)}</g>` + (u > .5 ? L('M380 0v288', '#cdbf9b', 5) : '')); return u >= 1; }); Snd.fx('peel'); h.off();
+  h = dark6('In half again.', '', BTN('up', '▲', 'Fold it up')); u = 0; await frames(dt => { h.read(); u = lim6(u + (h.y < -.3 ? .6 : -.25) * dt, 0, 1); const w = Math.cos(u * Math.PI); put2('#nt', paper(300, 0, 160, 144) + `<g transform="translate(0 144) scale(1 ${w})">${paper(300, 0, 160, 144)}</g>` + (u < .02 ? cr('M300 144h160') : '')); return u >= 1; }); Snd.fx('peel'); h.off();
+  h = dark6('Little cuts, along the fold. Not all the way. Grandma’s thumbnail will do for scissors.', '', BTN('down', '▼', 'Cut') + BTN('right', '▶', 'Next one')); let i = 0, d = Array(5).fill(0); mouse2((x, y, dn) => { const k = Math.round((x - 292) / 44); if (k >= 0 && k < 5) { i = k; if (y > 60) d[k] = Math.max(d[k], lim6((y - 60) / 130, 0, .84)); } });
+  await frames(dt => { h.read(); if (h.dir === 'right' && i < 4) i++; if (h.dir === 'left' && i > 0) i--; if (h.y > .3 && d[i] < .84) { d[i] = Math.min(.84, d[i] + dt * .8); if (d[i] >= .84) { Snd.fx('peel'); if (i < 4) i++; } } put2('#nt', paper(256, 60, 248, 168) + P('M256 228h248l10 10H266z', '#cdbf9b') + d.map((q, k) => { const x = 292 + k * 44; return (q < .84 ? L(`M${x} 60v140`, '#ffcf7a', 3, `stroke-dasharray="3 10" opacity="${k === i ? 1 : .35}"`) : '') + (q ? L(`M${x} 60v${q * 168}`, '#17131f', 6) : ''); }).join('') + (d[i] < .84 ? G(292 + i * 44, 56 + d[i] * 168, E(0, -18, 15, 26, '#d9a583') + E(0, -2, 9, 9, '#f0d6c2')) : '')); return d.every(q => q >= .84); }); h.off();
+  h = dark6('Now open it out, and bring the edges round.', '', LR6('', '', 'Bring it round')); u = 0; await frames(dt => { h.read(); u = lim6(u + (h.x > .3 ? .5 : -.12) * dt, 0, 1); const w = 260 - u * 150; put2('#nt', [...Array(11)].map((_, k) => { const f = (k - 5) / 5, x = 380 + f * w / 2, b = Math.sqrt(1 - f * f * u) * 46 * u; return P(`M${x - w / 26} 50h${w / 13}l${b * f * .4} 90 ${-b * f * .4} 90h${-w / 13}l${b * f * .4}-90z`, k % 2 ? '#efe3c4' : '#ddcfa9'); }).join('') + R(380 - w / 2 - 6, 40, w + 12, 16, '#efe3c4', 2) + R(380 - w / 2 - 6, 226, w + 12, 16, '#efe3c4', 2)); return u >= 1; }); Snd.fx('peel'); h.off();
+  put2('#nt', G(380, 286, `<g transform="scale(4.4)">${plain(Lan.bora())}</g>`)); cap('It’s a bit crooked.'); await press6('Hold it up'); closeOv();
+};
+
+windTask = async function () { now6 = 'wind6';
+  let tries = 0; for (;;) {
+    const h = dark6(tries ? 'Watch which way it leans. Put your hand on the side the wind comes from.' : 'The wind keeps changing its mind. Keep your hand on the side it comes from.', '', BTN('left', '◀', 'This side') + BTN('right', '▶', 'This side')); let side = -1, wind = -1, next = 2.6, str = .75, t = 0, lean = 0, got = 0; const ease = 1 / (1 + tries * .7); Snd.fx('match'); mouse2(x => side = x < 380 ? -1 : 1);
+    await frames(dt => {
+      h.read(); if (h.x < -.4) side = -1; if (h.x > .4) side = 1; t += dt; next -= dt; if (next < 0) { wind = Math.random() < .75 ? -wind : wind; next = 1.5 + Math.random() * 1.9; Snd.lev('windG', .1 + Math.random() * .16, .5); }
+      const safe = side === wind; str = Math.min(1, str + (safe ? .3 : -.42 * ease) * dt); if (safe) got += dt / 13; lean += ((safe ? wind * -.12 : wind * -.8) - lean) * .12; const hand = s => `<g transform="translate(${380 + s * 96} 196) scale(${s * 1.25} 1.25)" opacity="${side === s ? 1 : .13}">${P('M34 70q22-60 6-96-6-34-22-34-12 2-10 26-14 8-14 30 2 40 6 74z', '#d9a583') + L('M8-28q-6 24-2 44M18-46q-6 30-2 60', '#b98463', 3)}</g>`;
+      put2('#nt', C(380, 170, 60 + 170 * str, 'url(#gl)') + [...Array(12)].map((_, i) => { const p = (t * (.5 + i * .07) + i * .37) % 1, x = wind < 0 ? -200 + p * 1160 : 960 - p * 1160; return L(`M${x} ${-30 + i * 32}h${wind * -70}`, '#8fa3c0', 2.6, `opacity="${.45 * Math.sin(p * 3.14)}"`); }).join('') + `<g opacity="${.35 + Math.min(1, got) * .65}">${G(380, 290, `<g transform="scale(3)">${plain(Lan.bora())}</g>`)}</g>` + `<g transform="translate(380 196) rotate(${lean * 57}) scale(${.7 + str * 1.6})">${P('M0-40q16 22 0 40-16-16 0-40z', '#ffc85a') + P('M0-20q7 10 0 20-7-8 0-20z', '#fff3cf')}</g>` + hand(-1) + hand(1)); return str <= 0 || got >= 1;
+    }); h.off(); ov.onpointermove = ov.onpointerdown = null; if (got >= 1) break; tries++; put2('#nt', ''); cap(`It’s out. ${['There are more in the box.', 'Grandma holds the box closer to you.', 'Nobody minds. There’s no program tonight.'][Math.min(2, tries - 1)]}`); await press6('Strike another');
+  }
+  Snd.lev('windG', .05, 2); put2('#nt', C(380, 170, 320, 'url(#gl)') + G(380, 290, `<g transform="scale(4.4)">${Lan.bora()}</g>`)); cap('It’s lit.'); await press6('Turn round'); closeOv();
+};
+
+letterTask = async function () { now6 = 'letter6';
+  const W = [['Rain tonight.', 380, 52], ['The kettle’s out on the sill.', 340, 112], ['When I’m surprised in the morning,', 392, 172], ['be surprised with me.', 410, 232]], seen = new Set(), warm5 = [0, 0, 0, 0]; let x = 150, y = 280, end = 0; const h = dark6('The pencil has faded. Hold the light behind it, and read along slowly.', '', BTN('left', '◀', '') + BTN('up', '▲', '') + BTN('down', '▼', '') + BTN('right', '▶', '')); mouse2((a, b) => { x = a; y = b; });
+  await frames(dt => {
+    h.read(); x = lim6(x + h.x * 260 * dt, 90, 670); y = lim6(y + h.y * 210 * dt, 6, 290); W.forEach((w, i) => { if (Math.abs(y - w[2] + 8) < 32 && Math.abs(x - w[1]) < 120) { warm5[i] = Math.min(1, warm5[i] + dt * .75); if (warm5[i] >= 1 && !seen.has(i)) seen.add(i); } }); if (seen.size === 4) end += dt;
+    put2('#nt', `<defs><radialGradient id="lt6" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="150"><stop stop-color="#fff"/><stop offset=".5" stop-color="#fff" stop-opacity=".8"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient><mask id="lm"><g transform="translate(${x} ${y})"><circle r="150" fill="url(#lt6)"/></g>${warm5.map((v, i) => R(80, W[i][2] - 36, 600, 54, '#fff', 0, `opacity="${v * .72}"`)).join('')}</mask></defs>` + R(80, -14, 600, 318, '#5d5140', 3) + L('M380-14v318M80 144h600', '#4d4335', 3) + `<g mask="url(#lm)">${R(80, -14, 600, 318, '#ffe2a6', 3) + L('M380-14v318M80 144h600', '#e8c680', 3) + W.map(w => `<text x="${w[1]}" y="${w[2]}" font-size="31" text-anchor="middle" fill="#5b3a1c" font-family="Gowun Batang,serif">${w[0]}</text>`).join('')}</g>` + C(x, y, 7, '#ffcf7a')); return end > 2.2;
+  }); h.off(); ov.onpointermove = ov.onpointerdown = null; cap(''); await press6('Give it back to her'); closeOv();
+};
+
+tinTask = async function () { now6 = 'tin6';
+  const H = [], count = ['One.', 'Two.', 'Two.', 'Three.', 'Four.', 'Four again. That was a small one.', 'Seven.', 'Eight.', 'Eight.', 'Eight. I’m tired.', 'Nine.', 'Twelve.', 'Twenty-two. One for every year.', 'I’ve lost my place. Carry on.', 'Carry on.', 'It’s your tin.']; let x = 380, y = 140, t = 0, done = 0, fin = 0; const X = 230, Y = -8, W = 300, K = 290, h = dark6('Punch a hole wherever you like. Eight or more will do.', '', BTN('left', '◀', '') + BTN('up', '▲', '') + BTN('a', '', 'Punch') + BTN('down', '▼', '') + BTN('right', '▶', '')); mouse2((a, b, d) => { x = a; y = b; if (d) h.clk = 1; });
+  await frames(dt => {
+    h.read(); x = lim6(x + h.x * 230 * dt, X - 60, X + W + 170); y = lim6(y + h.y * 200 * dt, Y + 14, Y + K - 14); const inn = x > X + 10 && x < X + W - 10, out = x > X + W + 40 && H.length >= 8; if (h.a || h.clk) { h.clk = 0; if (inn && H.length < 60) { H.push([(x - X) / W, (y - Y) / K]); Snd.fx('tin'); cap(H.length === 8 ? 'Eight. That’ll do, or carry on. When it’s finished, put the skewer down on the right.' : count[Math.min(H.length - 1, 15)]); } else if (out) fin = 1; }
+    put2('#nt', C(380, 140, 200 + H.length * 6, 'url(#gl)', `opacity="${Math.min(1, H.length * .09)}"`) + R(X, Y, W, K, '#7f868b', 14) + R(X + 175, Y, W - 175, K, '#747a7f', 14) + L(`M${X} ${Y + 26}h${W}M${X} ${Y + K - 26}h${W}`, '#676d72', 5) + H.map(q => C(X + q[0] * W, Y + q[1] * K, 30, 'url(#gl)') + C(X + q[0] * W, Y + q[1] * K, 6, '#ffe08a')).join('') + (H.length >= 8 ? R(X + W + 44, 90, 150, 100, out ? '#4b3f5e' : '#2d2540', 12) + T(X + W + 119, 147, 20, 'That’s it', '#e9dfe6') : '') + G(x, y, L('M0 0l34-50', '#b9bfc4', 5) + L('M34-50l20-28', '#8a5c3b', 11))); return fin;
+  }); h.off(); ov.onpointermove = ov.onpointerdown = null; S.holes = H; closeOv();
+};
+
+pageTask = async function () { now6 = 'page6';
+  const Lx = [['302.', 'Coats on indoors.', 'I put: warm.'], ['Bakery.', '40 buns on the form, 39 in the basket.', 'I put: 40.'], ['303.', 'Accordion, after ten at night. Sad one.', 'I put: nothing heard.'], ['502.', S.form === 'told' ? 'A good boy. Asks things.' : 'Asked me what the pump is for.', 'I put: interested in water.'], ['101.', 'They can’t find the light switch.', 'I put: have always lived there.'], ['101, before.', 'Said it would rain.', 'I put: cheerful. It wasn’t enough of a word.'], ['Mine.', 'Frightened.', 'I put: 22 degrees.']]; let n = 0, u = 0; const h = dark6('Tear along the lines. Slowly, or it goes crooked.', '', LR6('', '', 'Tear')); mouse2((x, y, d) => { if (d) h.x5 = 1; }); const up = () => h.x5 = 0; addEventListener('pointerup', up);
+  await frames(dt => {
+    h.read(); h.rest = Math.max(0, (h.rest || 0) - dt); if ((h.x > .3 || h.x5) && !h.rest) { if (u === 0) Snd.fx('peel'); u += dt * .62; if (u >= 1) { u = 0; n++; h.rest = .6; } }
+    put2('#nt', Lx.map((l, i) => { const y = -20 + i * 46, t = i < n ? 1 : i === n ? u : 0; return `<g transform="translate(${i < n ? 34 : 0} ${i < n ? i % 2 * 3 : 0}) rotate(${i < n ? (i % 2 ? .8 : -.6) : 0} 380 ${y + 20})" opacity="${i < n ? .72 : 1}">${R(60, y, 640, 44, '#efe3c4', 0) + `<text x="78" y="${y + 29}" font-size="18.500" fill="#3a2e28" font-family="Gowun Batang,serif"><tspan font-weight="700">${l[0]}</tspan> ${l[1]} <tspan fill="#9a3b30">${l[2]}</tspan></text>`}${i >= n ? L(`M60 ${y + 45}h640`, '#a8957a', 2, 'stroke-dasharray="8 7"') : ''}${i === n ? L(`M60 ${y + 45}h${640 * t}`, '#17131f', 5) : ''}</g>`; }).join('')); return n >= 7;
+  }); removeEventListener('pointerup', up); h.off(); ov.onpointermove = ov.onpointerdown = null; cap('That’s all of it. Seven strips will go round.'); await press6('Put the light inside'); closeOv();
+};
+
+kiteTask = async function (form) { now6 = 'kite6';
+  let k = 6, ten = .5, t = 0, dips = 0, si = 0; const h = dark6('Let the string out when it pulls tight. Hold on when it slackens.', '', BTN('a', '', 'Hold to give it string')); Snd.lev('windG', .14, 1); const kite = kiteArt(KITE);
+  const said = form === 'told' ? [[25, 'It lifts.'], [45, 'He tied the corners himself. They hold.'], [70, 'It’s over the wall now.'], [88, 'It’s higher than the house.']] : [[25, '“It’s pulling. That’s it wanting to.”'], [45, '“Give it some. Not all of it.”'], [70, '“That’s the wall. That’s where I lost it last time.”'], [88, '“It’s higher than the house,” says Min-ho. “Look how small the house is.”']];
+  await frames(dt => {
+    h.read(); t += dt; const give5 = h.hold, wind = .52 + .3 * Math.sin(t * .9) + .16 * Math.sin(t * 2.3); ten = lim6(ten + (wind * .78 - (give5 ? .92 : 0)) * dt, -.02, 1.04); if (ten > 1) { k = Math.max(4, k - 9); ten = .62; dips++; Snd.fx('peel'); cap('Too tight. It dips, and catches itself.'); } else if (ten < .03) { k = Math.max(4, k - 13 * dt); if (!give5) ten += dt * .25; } else k += (give5 ? 7.2 : 1.7) * dt; if (si < 4 && k > said[si][0]) cap(said[si++][1]);
+    const cam = k * 3.4, x = 330 + Math.sin(t * .8) * 34 + (ten - .5) * 44, y = 170 - Math.min(110, k * 2.2), hs = Math.max(.35, 1 - k / 150), ks = 1.15 - k * .006;
+    put2('#nt', R(-1800, -900, 4400, 2400, '#191a38') + [...Array(110)].map((_, i) => C(-700 + (i * 197.3) % 2160, -260 + ((i * 71) % 520) + cam * .1, i % 6 ? 1.4 : 2.4, '#fff', `opacity="${.35 + i % 4 * .15}"`)).join('') + P(`M400 ${330 + cam * .5}q170-180 380-150l900 60v900H400z`, '#13122a') + G(640, 176 + cam * .5, `<g transform="scale(${hs * 1.2})">${R(-40, -18, 80, 40, '#ffe9ae') + P('M-48-18L0-42 48-18z', '#f3c65c') + [-28, -10, 10, 28].map(q => R(q - 3, -12, 7, 30, '#ffc83d')).join('')}</g>`) + [...Array(24)].map((_, i) => R(-820 + i * 100, 250 + (i * 37) % 60 + cam, 90, 700, '#100f24')).join('')
+      + L(`M150 ${330 + Math.min(60, k)}Q${190 + (1 - ten) * 40} ${310 - ten * 40} ${x} ${y}`, '#fff', 1.6, 'opacity=".55"') + C(x, y + 60, 110, 'url(#gl)') + `<g transform="translate(${x} ${y}) rotate(${(x - 330) * .3}) scale(${ks})">${kite}</g>` + C(x, y + 62 * ks, 6, '#ffe9b8') + G(380, 296, R(-160, -7, 320, 14, '#2d2540', 7) + R(-160 + 320 * lim6(ten, 0, 1) - 6, -14, 12, 28, ten > .8 ? '#e08a5a' : ten < .18 ? '#6f86b0' : '#ffcf7a', 5))); return k >= 96;
+  }); h.off(); q2('.moves').innerHTML = ''; Snd.lev('windG', .05, 2); await pause2(3); closeOv();
+};
+
+umbrellaTask = async function () { now6 = 'umbrella6';
+  const h = dark6('The handle is marked ㅂ. That is for Pak.', '', BTN('a', '', 'Hold to open it')); let u = 0;
+  await frames(dt => { h.read(); if (h.hold) u += dt / 2.4; else { if (u > .05) say6(h, 'st', 'It’s stiff. It needs a longer push.'); u = Math.max(0, u - dt * .8); } const w = 15 + u * 34; put2('#nt', G(380, 296, `<g transform="scale(1.7)">${L('M0 0V-172q0-14 14-14t14 14', '#4a3a3a', 6) + P(`M0-6L${-w}-${146 - u * 30}q${w}-14 ${2 * w} 0z`, '#3c4c7c') + T(34, -160, 20, 'ㅂ', '#c9b28a')}</g>`)); return u >= 1; });
+  h.off(); Snd.fx('creak'); put2('#nt', C(380, 130, 330, 'url(#gl)') + G(380, 316, `<g transform="scale(1.9)">${openUmb(0, 0)}<g transform="translate(0 -32) scale(.8)">${Lan.oh().replace(C(0, -20, 54, 'url(#gl)'), '')}</g></g>`)); cap(''); await press6('Stand it on his stool'); closeOv();
+};
+
+// ======== act 6: rooms/act6-c-story.js ========
+// Act six: Lantern Night. The whole people, with one heart, thank him. Then the camera leaves, and takes the lights with it.
+const fresh6 = fresh; fresh = form => Object.assign(fresh6(form), { act: 6, bx: share(240, 'front') });
+ART.lamp = () => stageLamp(0, -22, '#ff7a5c', .9);
+const bora6 = x => { S.bx = share(x); }, mine6 = () => is('mine') ? 1760 : 1380;
+const joys6 = joys; joys = function () { const j = joys6(); j.splice(5, 0, S.f.tear ? ['Weep, but not yet', 1] : ['Learn when to weep']); return j; };
+const goal6 = goal; goal = function () {
+  if (S.strike) return S.hudp ? [] : sceneStk().filter(k => !S.ret.includes(k)).map(k => 'stk:' + k);
+  const g = goal6(); if (!S.dark && S.scene === 'front' && S.f.met && !S.f.tear && !g.includes('dir')) g.push('dir'); return g;
+};
+
+Object.assign(X, {
+  async open() {
+    await say('spk', 'Good evening, happy residents of Building 14! It is Party Foundation Day. The Party is eighty-one, and has never looked better.', 'In America, at the end of this month, children put on rags and go from door to door in the dark, asking strangers for food. We pity them.', 'Tonight is Lantern Night. It was a great success. Please go up to the roof, and have been there.');
+    await say('dir', 'Is this everyone? Lovely. Lovely faces. I’m the director, that’s Props round the back, and this is the camera.', 'We do one building a night. It’s the same festival, so it’s very well rehearsed. All you have to do is have the time of your lives, by about half past ten.');
+    if (is('mine')) await say('dir', 'And you’re… hm. You’re not on my list, love. There’s a star on your chalk mark. You must be helping me!', 'Stay on this side of the camera, and nobody will have to wonder.');
+    else await ask('dir', 'And you are?', ['Having the time of my life!', 'So happy to be here!', 'Bora, happily!'], 'It’s only for the list. It wants a word in it.');
+    if (is('told')) await say('dir', 'That’s one short. No, I tell a lie. He’s there, look, on his mark. Smiling away. Doesn’t blink. He’s a natural.');
+    S.f.met = 1; note(is('told') ? 'Everybody is here! Nobody needs to be looked for.' : 'The festival is nearly ready to have been wonderful!');
+  },
+  async show1() {
+    S.next = 'show1'; bora6(mine6()); S.roll = true; save(); render(1); await curtain('Lantern Night'); S.f.screen = 1; render(1);
+    await say('dir', 'Places! First comes the mass dance. It breaks out all by itself, at eight sharp, so please don’t start until I shout.', 'The camera’s going up on the drone. From up there you’re only hats, so dance with your hats.');
+    if (is('mine')) await say('dir', 'Yes, you too, love. You’re not on the list, but there’s a hole in the ring. I’m sure it’s nobody’s.');
+    if (is('cheerful')) await say('min', '(through the smile) I can’t feel my cheeks. Is that good?');
+    await danceTask(); warm(200); note('Everybody danced as one! Nobody was thinking anything!');
+    await say('oh', 'What were we? Did anyone see what we were?'); await say('dir', 'You were a smile, sir. You were most of an eye.'); render(1);
+    await say('dir', 'Now, that chair’s for the Marshal. He’s never come up to a roof, but it’s there on every one, in case. There’s a bell in the cushion.'); await wait(1500); Snd.fx('ok');
+    await say('spk', 'The Marshal’s seat is occupied! The seat reports a weight of four kilos, and tremendous warmth! Long life! Long life!');
+    await say('ri', is('blank') ? 'I’m only a resident. But there’s someone in that chair.' : 'There’s… someone in the Marshal’s seat.'); await say('jin', 'Everybody down. It’s rung. If it’s rung, we bow. I’m not finding out what happens if we don’t.');
+    note('Everybody is bowing.'); Snd.fx('nabi'); await wait(1900);
+    await say('dir', 'Small. Good whiskers. Doesn’t acknowledge anybody. Keep rolling, it’s the best likeness we’ve had.');
+    note('The Marshal’s seat was filled at last! Building 14 bowed for a whole minute!'); warm(300); return X.power();
+  },
+  async power() {
+    S.next = 'power'; save(); render(1); Snd.fx('click'); await say('dir', 'Now the wide shot. That’s the Ryugyong Hotel over there, a hundred and five floors, the pride of the skyline. They began it in 1987.');
+    await say('oh', 'What’s it like inside?'); await say('dir', 'It’s nearly ready.', 'It’s ever so dark tonight, though. He’ll be on that screen at nine, and he likes to see it lit. Isn’t there any more electricity in the building?'); await go('back', 560); bora6(900); render(1);
+    await say('prop', 'You live here, don’t you? That’s your fuse board. I don’t like to touch it. It isn’t on my list.', 'The hotel hasn’t any guests, and it’s got to look as if they’re all in. So they’ll want what people want. Reading. Soup. That sort of thing.', 'There’s some of that downstairs. You’d know whose.');
+    await switchTask(); S.f.hotel = 1; render(1); await say('prop', 'That’s got it. Look at that. You could see it from the river.', '…It’s funny. It’s got a hundred and five floors on, and yours has gone out.'); await ask('prop', 'Doesn’t it bother you?', ['It’s an honor to be out!', 'We weren’t using it!', 'It looks much better from the front!'], 'Sorry. I shouldn’t ask that. It isn’t on my list.');
+    await go('front', 580); bora6(mine6()); render(1); warm(150); note('Every floor of the Ryugyong Hotel is lit! It has never looked so nearly ready!'); return X.speech();
+  },
+  async speech() {
+    S.next = 'speech'; bora6(mine6()); S.f.screen = 1; save(); render(1);
+    await say('spk', 'Nine o’clock! Silence, please, in your own words. Respected Comrade Kim Jong Un will now speak to each of you, personally, all at once.');
+    S.f.screen = 'un'; render(1); Snd.fx('spk'); await say('un', 'Comrades.'); await say('ri', '(very quietly) Glasses off, that’s the warning. Watch the glasses.');
+    await weepTask(); render(1); warm(200);
+    await say('un', 'Thank you. I feel much better.'); await stayTask(); render(1); note('');
+    await say('dir', '…Oh. Look at Grandmother. Oh, that’s perfect. Go in on that. Slowly.'); if (S.f.withGran) await say('dir', 'And the little one next to her. Look at that. You can’t teach that. I’ve tried, I’ve got a sign.');
+    await ask('dir', 'What’s she so happy about, do you know?', ['The Marshal!', 'She’s always this happy!', 'Everything!'], 'Quickly, while they’re still running down.');
+    await say('dir', 'Can she do it again, from the other side?'); await say('gran', 'No.'); await say('dir', '…No. That’s all right. We got it.'); S.f.screen = 1; render(1);
+    note('The whole people, with one heart, thanked him! It was heard as far away as the house on the hill.'); return X.sub();
+  },
+  async tear() {
+    S.next = 'tear'; save(); render(1);
+    await say('dir', 'And… cut! That’s Lantern Night. Thank you, everyone. That was the happiest night of your lives.'); S.roll = false; S.f.screen = 0; warm(1000); Snd.fx('ok'); render(1);
+    await say('prop', 'Right! Everything with a number on it comes back to me. Lanterns first.'); lose('lamp');
+    await say('prop', 'Then the stickers. All of them, please. They’ve got to be up at Building 15 by eleven.', 'Yes, I know. You’ve been told to leave them alone all week. Now you can pull them off. Go on.');
+    S.next = ''; S.strike = true; note('You may peel the stickers now! In fact, please hurry!');
+  }
+});
+strikeStep = async function () {
+  const f = S.f, n = sceneStk().filter(k => S.ret.includes(k)).length, all = sceneStk().length;
+  if (n >= 2 && !f.noDrop) { render(1); await say('prop', 'City coming down! You there, with the nice strong arms. Take the other end.'); await carryTask(); f.noDrop = 1; f.moonDown = 1; Snd.fx('creak'); render(1); await say('prop', 'That’s the city and the moon. Thank you. Nobody ever takes the other end.'); }
+  if (n >= 4 && !f.noTable) { f.noTable = 1; f.guestGone = 1; Snd.fx('nabi'); render(1); await say('prop', 'Buns, wax, twelve. Pears, painted, nine. Fish, one. That’s the feast.', 'And the chair. Two hands, please! Somebody important very nearly sat in this.'); await say('jin', 'That’s my tray.'); await say('prop', '…It’s on my list as the festival’s tray. Sorry. It’s a good tray.'); }
+  if (n === all && !S.hudp) {
+    await say('dir', 'That’s everything off the roof. Thank you, Building 14. You were very… you were on time.');
+    await ask('dir', 'I’m one box of matches short. I always am, at this point in the evening.', ['Here they are!', 'I haven’t seen any matches!', 'Is it this box?']);
+    await say('dir', 'No, no. Look, I’m writing “returned”. There. So those can’t be matches, can they.', 'It’s ever so dark up here once we’ve gone.');
+    give('match'); f.crewGone = 1; f.hotel = 0; S.hudp = true; Snd.fx('ok'); render(1); note('Nearly done! The last few stickers are part of the game. Please hand those back too.');
+  }
+};
+
+const dir6 = D.dir, sit6 = X.sit;
+X.sit = () => { render(1); return sit6(); };
+Object.assign(D, {
+  async dir() {
+    const f = S.f; if (S.strike || !f.met || !f.moon || f.tear) return dir6();
+    await say('dir', 'He’s on the screen at nine. He’ll be moved. He’s generally moved by about the middle.', 'So you’ll need to be moved as well. Not before him, or it looks as if you knew. Not after him, or it looks as if you had to think.');
+    await ask('dir', 'Have you ever done it on purpose?', ['I weep every time I see him!', 'I’ve never needed a purpose!', 'I’m nearly weeping now!'], 'It’s all right. Everybody’s first one is a yawn.');
+    await say('dir', 'I hold the sign up here, look. Come on. Everybody learns it on this roof, or on the last one.'); await tearTask(); f.tear = 1; warm(40); render(1); note('You can weep at exactly the right moment! It is a skill for life.');
+    return say('dir', 'That’s it. And off again. The off is the hard part. I had a man on Building 11 who couldn’t find the off.');
+  },
+  hotel() { note(S.dark ? 'The Ryugyong Hotel. They’ve turned it off. It’s the same as it was before, only you’ve seen it.' : S.f.hotel ? 'A hundred and five floors, and every guest is up!' : 'The Ryugyong Hotel. It has been nearly ready since before Mr. Oh was married. It’s resting.'); },
+  tower() { note(S.dark ? S.f.loose ? 'The torch on the Juche Tower. One of the lamps in it comes and goes. You know which one.' : 'The torch on the Juche Tower. That one stays on.' : 'The Juche Tower! One stone for every day of the Great Leader’s first seventy years.'); },
+  hill() { note(S.dark ? 'The house on the hill. All of its windows are lit. You know who’s in it.' : 'The house on the hill. You have been inside. It was wonderful, and you did not notice anything.'); },
+  screen() { note(S.f.screen ? 'The screen! It’s the largest in the district, so that he can see us better.' : 'It’s only a screen. It’s on the end of Building 15, where the windows were.'); },
+  board() { note(S.f.hotel ? 'Building 14’s fuse board. Everything on it is off, so it’s very safe.' : 'Building 14’s fuse board. Each switch is somebody’s evening.'); }
+});
+
+X.morning = async function () {
+  S.next = 'morning'; save(); document.body.className = ''; $('#full').innerHTML = ''; S.scene = 'apt'; S.dark = false; S.ret = []; S.strike = S.hudp = false; S.warm = 100; S.bx = share(560, 'apt'); hud(); const my = run; $('.wx b').textContent = 'Sunny';
+  Snd.play('day'); if (Snd.ctx) Snd.mus.gain.setTargetAtTime(.5, Snd.ctx.currentTime, .1); Snd.lev('windG', 0); Snd.lev('rainG', .16, 2); const hs = $('#scroll'), p = $('#panel');
+  const A = off => { hs.innerHTML = `<svg ${canvasOf()} role="group" aria-label="Apartment 302">${wideApt({ act: 6, day: 1, date: '11', week: '일', night: false, dark: false, temp: 4, f: { portraits: 1, cert: 1, tea: 1 } })}${G(836, 352, `<g transform="scale(1.25)" pointer-events="none">${plain(Lan.bora())}</g>`)}<g id="bora" style="transform:translate(${boraX()}px,594px)" pointer-events="none"><g class="bob">${hero()}</g></g>${off ? '' : stk('sun', 836, 312, 6, 1.1, '')}</svg>`; };
+  p.className = ''; A(0); await say('spk', 'Good morning, happy residents of Building 14! It is Sunday. Today’s weather is sunny. Tomorrow’s weather has also been approved.', 'Last night was a great success. It has been collected.');
+  await ask('gran', 'You’re up, Bora. Did you sleep well?', ['I slept in total happiness!', 'Happily, and also totally!', 'I dreamed of waking up here!']);
+  p.innerHTML = ''; note('Today’s joys: dust the portraits, find the barley, fill the kettle, make the tea. There is nothing on the windowsill.');
+  const nudge = setTimeout(() => { if (my === run) note('Please do not look at the windowsill. The sun is on it.'); }, 9000);
+  p.innerHTML = '<i hidden></i>'; await new Promise(r => { const f = e => { const h = e.target.closest('[data-h]'); if (!h || e.type === 'keydown' && e.key !== 'Enter') return; if (h.dataset.h === 'stk:sun') { hs.onclick = hs.onkeydown = null; r(h); } else note({ gran: '“It’s a bright window, isn’t it,” says Grandma. “Go and see.”', portraits: 'Portraits first! They have been waiting since yesterday, which was today.', window: 'Another dry morning. You can hear how dry it is.' }[h.dataset.h] || 'Portraits first!'); }; hs.onclick = f; hs.onkeydown = f; });
+  clearTimeout(nudge); if (my !== run) return never(); Snd.fx('peel'); $('#scroll [data-h="stk:sun"]').classList.add('pulled'); p.innerHTML = ''; await wait(520); A(1); note('That is the sun. It comes off, but it should n'); if (Snd.ctx) Snd.mus.gain.setTargetAtTime(0, Snd.ctx.currentTime, .8);
+  await wait(5200); note(''); await wait(2400); document.body.classList.add('quiet'); await say('gran', 'Leave it off.', 'It’ll keep the window warm.'); p.innerHTML = ''; await wait(4000);
+  document.body.className = ''; S.next = 'done'; save(); $('#full').innerHTML = '<div id="fin"><div><h1>Pyongyang Morning</h1><p>평양의 아침</p><button>Good morning</button></div></div>'; $('#fin button').onclick = title; return never();
+};
+WIDE.apt = { w: AW, far: FAR, draw: () => '', who: { gran: 1460, spk: 1290 }, stand: STAND, marks: {} };
 
 // ======== joined game ========
 const ownTitle = title, ownEnd = end;

@@ -1,4 +1,5 @@
 export default [
+  ['js/game.js', `Say good evening to everyone (`, `Say good evening (`],
   // The post opened it and closed it again in act one.
   ['js/game.js', `It came back. It has never been opened.`, `It came back. You haven\\'t read it.`],
   ['js/game.js', `'"With gratitude, on behalf of a Special Guest." You carried`, `'"With gratitude for your quilt, which was enjoyed by a Special Guest." You carried`],
@@ -24,5 +25,18 @@ export default [
   ['js/game.js', `'There was a cup in the sink. It was still wet. And a cap on the hook.'`, `'It\\'s about the cup we gave you. And the cap, on the hook behind the door.'`],
   ['js/game.js', `'We\\'ve been calling him Sorry. We say it whenever we use the cup.'`, `'We\\'ve been calling him Sorry. We say it whenever we dust the cap.'`],
   // The baby also slept through act five's blackout.
-  ['js/game.js', `'She\\'s gone to sleep. She never sleeps. We thought she didn\\'t know how.'`, `'She\\'s gone to sleep again. Twice in one night. We thought she didn\\'t know how.'`]
+  ['js/game.js', `'She\\'s gone to sleep. She never sleeps. We thought she didn\\'t know how.'`, `'She\\'s gone to sleep again. Twice in one night. We thought she didn\\'t know how.'`],
+  // Rooms, tasks and story for the whole window are in rooms/act6-*.js. These let the act's engine draw them.
+  ['js/art.js', 'const HS = (id, label, s) =>', 'let HS = (id, label, s) =>'],
+  ['js/game.js', 'const fresh = form => ({', 'let fresh = form => ({'],
+  ['js/game.js', `const has = i => S.inv.includes(i), give = i =>`, `const has = i => S.inv.includes(i); let give = i =>`],
+  ['js/game.js', `S.inv.push(i); }, lose = i =>`, `S.inv.push(i); }; const lose = i =>`],
+  ['js/game.js', 'const bst = (w, c) =>', 'let bst = (w, c) =>'],
+  ['js/roof.js', /\bFAR\b/g, 'LIT_FAR'],
+  // The chair is the Marshal's, and the cat is the cat.
+  ['js/game.js', /Special Guest/g, 'Marshal'],
+  ['js/game.js', `['Marshals', '1, for the first time'], ['Lantern waves', 'All, together']`, `['The Marshal’s chair', 'Occupied, for the first time'], ['In your place', (S.f.dance || 100) + '% of the dance'], ['Hotel floors lit', '105 of 105'], ['Hotel guests', '0']`],
+  ['js/game.js', `['Tears', 'Happy ones']`, `['Tears', 'In time, except for one']`],
+  ['js/game.js', `['I went in the house on the hill. There\\'s nobody there.', ['…No. I don\\'t suppose there is.', 'All my life I\\'ve kept my voice down for them.']]`, `S.f.house === 0 ? ['Did you mind, about the house? That there\\'s nobody?', ['I\\'ve been turning it over all evening.', 'All my life I\\'ve kept my voice down for them.']] : ['I went in the house on the hill. There\\'s nobody there.', ['…No. I don\\'t suppose there is.', 'All my life I\\'ve kept my voice down for them.']]`],
+  ['js/game.js', `await say('jin', 'That\\'s the lot, then. They even took the string.');`, `await say('jin', 'That\\'s the lot, then. They even took the string.', 'The hotel\\'s gone out as well. A hundred and five floors, and nobody had to be woken.');`],
 ];

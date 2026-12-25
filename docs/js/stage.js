@@ -6,7 +6,7 @@
   const root = document.documentElement, clamp = (v, a, b) => Math.max(a, Math.min(b, v)), FLOOR = 640;
   let cam = null, lift = 0, zoom = 1, last = 0;
   // From act two on there are only wide rooms. In a tall window a card asks for the window to be turned.
-  const WIDE_ONLY = [2, 3], only = () => { const g = Game.running(); return !!g && WIDE_ONLY.includes(g.n); }, sideways = () => innerWidth > innerHeight * 1.15;
+  const WIDE_ONLY = [2, 3, 4, 5, 6], only = () => { const g = Game.running(); return !!g && WIDE_ONLY.includes(g.n); }, sideways = () => innerWidth > innerHeight * 1.15;
   Game.lying = () => sideways() || only();
   const turn = document.createElement('div'); turn.id = 'turn'; turn.hidden = true; turn.innerHTML = '<p><b>The view is wider than this.</b>Please turn your device on its side, or make the window wider. The country will wait.</p>';
   addEventListener('DOMContentLoaded', () => document.body.append(turn)); const ask = () => { const h = sideways() || !only(); if (turn.hidden !== h) turn.hidden = h; };

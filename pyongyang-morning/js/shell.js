@@ -8,7 +8,7 @@ const Game = { acts: {} };
     { name: 'Happy Volunteers', ko: '행복한 자원 봉사', when: 'Wednesday', word: 'three', go: 'Volunteer', about: 'Go to school, move some stones, share a fault and be chosen. You have already agreed.' },
     { name: 'The House on the Hill', ko: '언덕 위의 집', when: 'Thursday', word: 'four', go: 'Climb happily', about: 'Sort, pour, polish and light one beautiful house for a Guest who is expected at any moment.' },
     { name: 'The Rehearsal', ko: '총연습', when: 'Friday and Saturday', word: 'five', go: 'Begin spontaneously', about: 'Fold lanterns, hand out smiles and practice being surprised. A camera is coming to see how happy you are.' },
-    { name: 'Lantern Night', ko: '등불의 밤', when: 'Saturday night, October 10', word: 'six', go: 'Go up to the roof', about: 'Hang the moon, wave your lantern and be filmed having the happiest night of your life.' }];
+    { name: 'Lantern Night', ko: '등불의 밤', when: 'Saturday night, October 10', word: 'six', go: 'Go up to the roof', about: 'Hang the moon, weep on time and be filmed having the happiest night of your life.' }];
   const $ = q => document.querySelector(q), cover = $('#cover');
 
   // ---- one save ----
@@ -65,6 +65,7 @@ const Game = { acts: {} };
     if (warmFrom && e[warmFrom]) s.warm = e[warmFrom].warm;
     if (n === 3 || n === 5) s.inv.push('letter');               // Pak's letter, from act one to the roof
     if (n === 3 || n === 6) s.knows = !!(e[2] && e[2].told);     // did Bora tell Min-ho Pak's name in act two?
+    if (n === 6) Object.assign(s.f, { loose: (e[3] || {}).loose, house: (e[5] || {}).house });
     if (n === 6) for (let i = 1; i < 6; i++) s.hes += e[i] ? e[i].hes : 0; // the last page counts the whole week
     return s;
   }
@@ -72,7 +73,7 @@ const Game = { acts: {} };
     save.ends[n] = { warm: s.warm, hes: s.hes || 0 };
     if (n === 2) save.ends[2].told = s.f.told === 0;
     if (n === 3) Object.assign(save.ends[3], { loose: s.f.loose, nest: s.f.nest, stone: s.inv.includes('stone') }); // the lamp left loose, and the chip of stone
-    if (n === 5) save.ends[5].form = s.form.min;                 // what Bora wrote about Min-ho decides who is on the roof
+    if (n === 5) Object.assign(save.ends[5], { form: s.form.min, house: s.f.house });                 // what Bora wrote about Min-ho decides who is on the roof
     if (n === 6) return keep();
     delete save.acts[n]; save.act = n + 1; now.done = true; keep();
     const again = now.root.querySelector('#re') || [...now.root.querySelectorAll('#end button')].at(-1), next = document.createElement('button'), home = document.createElement('button'), row = document.createElement('div');

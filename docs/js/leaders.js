@@ -35,5 +35,5 @@ const Leaders = (() => {
   const art = id => back + who[id].join(''), made = {};
   const svg = (id, w, h, x = 0, y = 0) => `<svg x="${x}" y="${y}" width="${w}" height="${h}" viewBox="0 0 200 260" preserveAspectRatio="xMidYMid slice">${art(id)}</svg>`;
   const img = id => { if (!made[id]) { const i = made[id] = new Image(); i.src = 'data:image/svg+xml,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="600" height="780" viewBox="0 0 200 260">${art(id)}</svg>`); } return made[id]; };
-  return { ids: ['sung', 'il', 'un'], names: { sung: 'Kim Il Sung', il: 'Kim Jong Il', un: 'Kim Jong Un' }, art, svg, img, stand, face: id => `<svg viewBox="0 0 200 200" preserveAspectRatio="xMidYMin slice">${art(id)}</svg>` };
+  return { ids: ['sung', 'il', 'un'], names: { sung: 'Kim Il Sung', il: 'Kim Jong Il', un: 'Kim Jong Un' }, parts: who, art, svg, img, stand, face: id => `<svg viewBox="0 0 200 200" preserveAspectRatio="xMidYMin slice">${art(id)}</svg>` };
 })();

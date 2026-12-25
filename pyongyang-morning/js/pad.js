@@ -45,7 +45,7 @@
     if (S.next === 'morning' && !panel.querySelector('.talk')) return { at: 'pick', box: scene, all: panel.firstChild ? hs : [] };
     if (g.game.bridge.busy()) return { at: 'none', all: [] };
     if (root.classList.contains('jr')) return { at: 'list', box: panel, all: list(panel), journal: 1 };
-    if (S.strike) return { at: 'pick', box: scene, all: hs.filter(e => e.dataset.h.startsWith('stk:')) };
+    if (S.strike && Game.width() <= 1000) return { at: 'pick', box: scene, all: hs.filter(e => e.dataset.h.startsWith('stk:')) };
     const bora = q('#bora'); if (!bora || !seen(bora)) { const aim = g.game.bridge.goal(), first = e => aim.includes(e.dataset.h) ? 0 : 1; return { at: 'pick', box: scene, all: [...hs].sort((a, b) => first(a) - first(b)) }; }
     return { at: 'walk', box: scene, all: hs, bora, S, g };
   }

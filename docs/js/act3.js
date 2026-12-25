@@ -438,8 +438,8 @@ function hold(btn, ms, onLetGo) {
 async function registerTask() {
   openOv(`<h2>Be counted</h2><p class="cap">You are number fourteen. Shout when it is fourteen.</p><div class="pic"><div id="num">1</div></div><button id="here">Present!</button>`);
   const num = ov.querySelector('#num'), b = ov.querySelector('#here'), my = run;
-  const mine = { 14: '', 22: 'Twenty-two is at an aunt\'s in the country. Twenty-two is present. Could you, Bora?', 23: 'And Twenty-three, who is Twenty-two\'s brother. A little lower, please.', 31: 'Thirty-one has a cough, and is present. You needn\'t do the cough.', 37: 'Thirty-seven…' };
-  const after = { 14: 'Fourteen!', 22: 'Very good. That sounded just like Twenty-two.', 23: 'Lovely. He\'s grown.', 31: 'Thank you, Thirty-one. Get well soon.', 37: 'Thank you. We\'ll say Thirty-seven is present until somebody tells us.' };
+  const mine = { 14: '', 22: 'Twenty-two is at an aunt’s in the country. Twenty-two is present. Could you, Bora?', 23: 'And Twenty-three, who is Twenty-two’s brother. A little lower, please.', 31: 'Thirty-one has a cough, and is present. You needn’t do the cough.', 37: 'Thirty-seven…' };
+  const after = { 14: 'Fourteen!', 22: 'Very good. That sounded just like Twenty-two.', 23: 'Lovely. He’s grown.', 31: 'Thank you, Thirty-one. Get well soon.', 37: 'Thank you. We’ll say Thirty-seven is present until somebody tells us.' };
   for (let n = 1; n <= 40; n++) {
     num.textContent = n; num.className = n in mine ? 'me' : ''; num.style.animation = 'none'; void num.offsetWidth; num.style.animation = '';
     if (n in mine) { if (mine[n]) cap(mine[n]); b.onclick = null; await press(b); Snd.fx('ok'); cap(after[n]); await wait(n === 14 ? 700 : 1700); }
@@ -453,9 +453,9 @@ async function registerTask() {
 async function lessonTask() {
   const Q = [
     ['Building 14 grows one persimmon. It sends one persimmon to a Special Guest. How many persimmons does Building 14 have?', ['None', 'Plenty', 'One certificate'], [[0, 'None… left to worry about! Very good.'], [1, 'Plenty is correct.'], [1, 'One certificate is correct, and shows working.']]],
-    ['The plan was ten sacks of rice. The farm grew four. By how many sacks did the farm beat the plan?', ['It didn\'t', 'By one. The plan was always three.', 'By four'], [[0, 'It didn\'t… stop to count, it was so happy. Look at the plan again.'], [1, 'Correct! The plan was always three. I\'ll just fix the board.'], [0, 'Four is how many it grew. That number is not for looking at.']]],
-    ['A train leaves the station at nine o\'clock. When does it arrive?', ['On time', 'It has arrived', 'Which train?'], [[1, 'On time. Whenever that is.'], [1, 'It has arrived. We are all on it.'], [0, 'The train. There\'s no need to see it.']]],
-    ['Here is a map of all the happy countries. Point to the happiest.', ['This one', 'This one here', 'It\'s this one'], [[1, 'Correct!'], [1, 'Correct!'], [1, 'Correct! And without looking.']]]
+    ['The plan was ten sacks of rice. The farm grew four. By how many sacks did the farm beat the plan?', ['It didn’t', 'By one. The plan was always three.', 'By four'], [[0, 'It didn’t… stop to count, it was so happy. Look at the plan again.'], [1, 'Correct! The plan was always three. I’ll just fix the board.'], [0, 'Four is how many it grew. That number is not for looking at.']]],
+    ['A train leaves the station at nine o’clock. When does it arrive?', ['On time', 'It has arrived', 'Which train?'], [[1, 'On time. Whenever that is.'], [1, 'It has arrived. We are all on it.'], [0, 'The train. There’s no need to see it.']]],
+    ['Here is a map of all the happy countries. Point to the happiest.', ['This one', 'This one here', 'It’s this one'], [[1, 'Correct!'], [1, 'Correct!'], [1, 'Correct! And without looking.']]]
   ];
   const map = P('M70 14q30-14 44 8 22 4 14 30 16 20-4 34-20 26-44 10-30-6-26-32-14-34 16-50z', '#f4f1e4', 'transform="translate(330 20) scale(1.1)"') + smile(436, 86, 1.4);
   for (let i = 0; i < Q.length; i++) {
@@ -480,18 +480,18 @@ const FAULTS = {
 async function marketTask() {
   const who = { eunbi: 'Eun-bi', chol: 'Chol', hana: 'Hana', min: 'Min-ho', bora: 'You' }, got = {}; let sel = null;
   const no = {
-    eunbi: { late: 'I ring the bell. If I\'m late, everyone\'s late.', scarf: 'I won the Scarf Prize. They\'d have to ask for it back.', hand: 'I\'ve been proud of my handwriting three weeks running. People will think I\'m proud.' },
-    chol: { late: 'I\'ve been late twice already. The third one\'s a different form.', hum: 'I was asleep for the singing. Please don\'t bring up the singing.', hand: 'I haven\'t got a pencil. They\'d ask what I was proud with.', pencil: 'I haven\'t got a pencil.' },
-    hana: { late: 'I walk in with Teacher Yun. Then we\'d both be late.', scarf: 'Teacher Yun ties my scarf!', laugh: 'I never know which bit\'s the joke.' },
-    min: { scarf: 'But I didn\'t do that one.', hum: 'I didn\'t, though. I can\'t hum. There\'s a gap.', hand: 'Have you seen my handwriting?', pencil: 'It\'s about this long. I\'d never.', laugh: 'I laughed after. I had to have it explained.' },
-    bora: { late: 'You were on time. You were on time five times, counting Thirty-seven.', scarf: 'Grandma ties your scarf. That\'s Grandma\'s fault, and Grandma is not in this class.' }
+    eunbi: { late: 'I ring the bell. If I’m late, everyone’s late.', scarf: 'I won the Scarf Prize. They’d have to ask for it back.', hand: 'I’ve been proud of my handwriting three weeks running. People will think I’m proud.' },
+    chol: { late: 'I’ve been late twice already. The third one’s a different form.', hum: 'I was asleep for the singing. Please don’t bring up the singing.', hand: 'I haven’t got a pencil. They’d ask what I was proud with.', pencil: 'I haven’t got a pencil.' },
+    hana: { late: 'I walk in with Teacher Yun. Then we’d both be late.', scarf: 'Teacher Yun ties my scarf!', laugh: 'I never know which bit’s the joke.' },
+    min: { scarf: 'But I didn’t do that one.', hum: 'I didn’t, though. I can’t hum. There’s a gap.', hand: 'Have you seen my handwriting?', pencil: 'It’s about this long. I’d never.', laugh: 'I laughed after. I had to have it explained.' },
+    bora: { late: 'You were on time. You were on time five times, counting Thirty-seven.', scarf: 'Grandma ties your scarf. That’s Grandma’s fault, and Grandma is not in this class.' }
   };
-  const yes = { eunbi: 'Oh, that\'s nice. That\'s small.', chol: 'Mm. That\'ll do. Is it over?', hana: 'I\'ll practice being sorry!', min: 'I was late! That\'s true, that one. It was a lot more than one, though.', bora: 'Yours! You can feel yourself starting to have done it.' };
+  const yes = { eunbi: 'Oh, that’s nice. That’s small.', chol: 'Mm. That’ll do. Is it over?', hana: 'I’ll practice being sorry!', min: 'I was late! That’s true, that one. It was a lot more than one, though.', bora: 'Yours! You can feel yourself starting to have done it.' };
   openOv(`<h2>Share out the faults</h2><div class="pic"><div id="mk"></div></div><p class="cap">Everyone needs one small fault for this evening. Pick a fault, then pick who did it.</p><div class="row" id="cards"></div>`, 'top');
   await new Promise(done => {
     const draw = () => {
       ov.querySelector('#mk').innerHTML = Object.keys(who).map(k => `<button class="seat" data-w="${k}">${bust(k)}<b>${who[k]}</b><span>${got[k] ? FAULTS[got[k]][0] : 'Faultless, so far'}</span></button>`).join('');
-      ov.querySelector('#cards').innerHTML = Object.keys(FAULTS).filter(c => !Object.values(got).includes(c)).map(c => `<button class="card ${sel === c ? 'on' : ''}" data-c="${c}" aria-pressed="${sel === c}">${FAULTS[c][0]}</button>`).join('') + (Object.keys(got).length === 5 ? '<button id="ok">That\'s everyone!</button>' : '');
+      ov.querySelector('#cards').innerHTML = Object.keys(FAULTS).filter(c => !Object.values(got).includes(c)).map(c => `<button class="card ${sel === c ? 'on' : ''}" data-c="${c}" aria-pressed="${sel === c}">${FAULTS[c][0]}</button>`).join('') + (Object.keys(got).length === 5 ? '<button id="ok">That’s everyone!</button>' : '');
       ov.querySelectorAll('[data-c]').forEach(b => b.onclick = () => { sel = b.dataset.c; Snd.fx('pop'); cap(`“${FAULTS[sel][1]}.” Who did that?`); draw(); });
       ov.querySelectorAll('[data-w]').forEach(b => b.onclick = () => {
         const w = b.dataset.w;
@@ -530,8 +530,8 @@ async function stonesTask() {
   openOv(`<h2>Pass the stones along</h2><div class="pic">${svg(800, 320, R(0, 0, 800, 320, '#c5cdc6', 12) + P('M0 250q400-30 800 0v70H0z', '#b3a67c') + view)}</div><p class="cap">Take each stone as it reaches you, and pass it on. In time with the song, if you like the song.</p><div class="row"><b id="cnt">Stones moved: 0 of 10</b><button id="hv">Heave!</button></div>`);
   const st = ov.querySelector('#st'), b = ov.querySelector('#hv'), cnt = ov.querySelector('#cnt');
   const arc = (from, to, ms, id) => new Promise(r => { const t0 = performance.now(); const f = t => { if (my !== run) return; const p = Math.min(1, (t - t0) / ms), x = from + (to - from) * p, y = 208 - Math.sin(p * Math.PI) * 70; st.innerHTML = G(x, y, stoneArt(id, 1.4)); p < 1 ? requestAnimationFrame(f) : r(); }; requestAnimationFrame(f); });
-  const say = { 4: 'Min-ho: “That one\'s got a line on it.”', 10: 'The target has been reached! The target is now twenty.', 13: 'Min-ho: “That one\'s got a line on it as well.”', 17: 'Chol is passing them with both eyes shut. It makes no difference to the stones.', 20: 'Twenty! The target is now all of them.', 22: 'Min-ho: “Bora. That\'s the same one.”', 26: 'Min-ho: “I\'m going to look where they go.”' };
-  const early = () => cap(['Eager! The stone isn\'t here yet.', 'You passed nothing on. It has been counted.', 'Lovely form. No stone.'][n % 3]);
+  const say = { 4: 'Min-ho: “That one’s got a line on it.”', 10: 'The target has been reached! The target is now twenty.', 13: 'Min-ho: “That one’s got a line on it as well.”', 17: 'Chol is passing them with both eyes shut. It makes no difference to the stones.', 20: 'Twenty! The target is now all of them.', 22: 'Min-ho: “Bora. That’s the same one.”', 26: 'Min-ho: “I’m going to look where they go.”' };
+  const early = () => cap(['Eager! The stone isn’t here yet.', 'You passed nothing on. It has been counted.', 'Lovely form. No stone.'][n % 3]);
   for (n = 1; n <= N; n++) {
     const id = (n - 1) % 9 + 1; b.onclick = () => { early(); moved++; };
     await arc(140, 400, Math.max(560, 1250 - n * 30), id); st.innerHTML = G(400, 204, stoneArt(id, 1.4)); b.classList.add('now'); b.onclick = null; Snd.note(196, Snd.now(), .2, .18, 'sine');
@@ -586,7 +586,7 @@ async function roadTask() {
       const c = leaves.filter(off).length / L0; pct.textContent = `Spotless: ${Math.round(c * 100)}%`; if (c >= .92) done(); requestAnimationFrame(draw);
     };
     requestAnimationFrame(draw); await swept;
-    Snd.fx('horn'); pct.textContent = 'Spotless: 99%'; cap(['A horn! No car is coming. Quick, turn round and admire the wall!', 'The horn again! Nothing is coming, very fast!', 'Horn! You know what isn\'t coming!'][round]); turn.hidden = false;
+    Snd.fx('horn'); pct.textContent = 'Spotless: 99%'; cap(['A horn! No car is coming. Quick, turn round and admire the wall!', 'The horn again! Nothing is coming, very fast!', 'Horn! You know what isn’t coming!'][round]); turn.hidden = false;
     const ok = await Promise.race([press(turn).then(() => 1), wait(6000).then(() => 0)]); on = false;
     if (!ok) { saw++; Snd.fx('car'); openOv(`<h2>Oh!</h2><div class="pic">${svg(800, 330, R(0, 0, 800, 330, '#7f7d7c', 12) + R(0, 150, 800, 90, '#1f1d24', 0, 'opacity=".85"') + [...Array(7)].map((_, i) => R(i * 120, 160, 90, 26, '#3a3740')).join('') + [...Array(9)].map((_, i) => L(`M0 ${40 + i * 32}H800`, '#fff', 2, 'opacity=".18"')).join(''))}</div><p class="cap">You saw a car! It had curtains. Luckily you saw it so briefly that it was a bus.</p><button data-p="1">What a nice bus</button>`); await pickOne(); }
     else {
@@ -602,8 +602,8 @@ async function roadTask() {
 
 // ---- iron ----
 async function ironTask() {
-  const I = { nail: ['A nail', .1], bell: ['Bicycle bell', .3], hinge: ['Gate hinge', .4], ladle: ['Ladle', .4], medal: ['Medal for collecting iron', .2], lever: ['Pump handle', 1.6], pot: ['Hana\'s pot', 2] }, my = run;
-  const line = { nail: 'A nail. It was holding something up, but nobody can remember what.', bell: 'It rings when you put it on the scale. Goodbye!', hinge: 'From the school gate. The gate is very nearly still a gate.', ladle: 'It has always wanted to be a tractor.', medal: 'Last year\'s medal for collecting iron. It is mostly last year\'s iron.', lever: 'The pump handle from your courtyard. It wasn\'t doing anything. It never was.', pot: 'Hana: “Mom said bring the small one. There\'s only the one, so I brought that.”' };
+  const I = { nail: ['A nail', .1], bell: ['Bicycle bell', .3], hinge: ['Gate hinge', .4], ladle: ['Ladle', .4], medal: ['Medal for collecting iron', .2], lever: ['Pump handle', 1.6], pot: ['Hana’s pot', 2] }, my = run;
+  const line = { nail: 'A nail. It was holding something up, but nobody can remember what.', bell: 'It rings when you put it on the scale. Goodbye!', hinge: 'From the school gate. The gate is very nearly still a gate.', ladle: 'It has always wanted to be a tractor.', medal: 'Last year’s medal for collecting iron. It is mostly last year’s iron.', lever: 'The pump handle from your courtyard. It wasn’t doing anything. It never was.', pot: 'Hana: “Mom said bring the small one. There’s only the one, so I brought that.”' };
   const on = new Set(); let trick = false, told = false, res;
   const art = { nail: L('M0 0v-26M-7-26h14', '#5b6266', 5), bell: P('M-18 0q0-26 18-26t18 26z', '#9aa3a8') + C(0, -28, 4, '#5b6266'), hinge: R(-20, -22, 18, 22, '#6d6a66', 2) + R(2, -22, 18, 22, '#6d6a66', 2) + L('M0-26V2', '#4b4846', 5), ladle: L('M-20-34L6-8', '#7d8488', 6) + P('M-6-12h32q-2 16-16 16T-6-12z', '#7d8488'), medal: P('M-9-40h18l-5 18h-8z', '#d9322e') + C(0, -12, 12, '#dba83c') + smile(0, -14, .4), lever: L('M-30-4q30-24 58-16', '#2f4f55', 9) + C(30, -20, 7, '#d9322e'), pot: potArt(0, -8, .8) };
   const weight = G(0, 0, R(-24, -40, 48, 40, '#3b4043', 5) + R(-8, -52, 16, 13, '#3b4043', 3) + T(0, -13, 20, '5', '#fff'));
@@ -620,8 +620,8 @@ async function ironTask() {
       const wt = ov.querySelector('#wt'); if (wt) { const mv = () => { trick = true; Snd.fx('clank'); draw(); cap('Min-ho has a point. The weight is made of iron. It weighs exactly five kilos.'); }; wt.onclick = mv; wt.onkeydown = e => { if (e.key === 'Enter') mv(); }; }
       const ok = ov.querySelector('#ok'); if (ok) ok.onclick = () => done();
     };
-    const hint = async () => { await wait(1500); if (my === run && !trick && !on.has('pot')) cap('Everything but the pot comes to three kilos. Min-ho is looking at the other side of the scales. “What\'s that weight made of?”'); };
-    draw(); setTimeout(() => { if (my === run && !told && !trick && !ov.hidden && ov.querySelector('#its')) { told = true; cap('Min-ho is looking at the other side of the scales. “What\'s that weight made of?”'); } }, 40000);
+    const hint = async () => { await wait(1500); if (my === run && !trick && !on.has('pot')) cap('Everything but the pot comes to three kilos. Min-ho is looking at the other side of the scales. “What’s that weight made of?”'); };
+    draw(); setTimeout(() => { if (my === run && !told && !trick && !ov.hidden && ov.querySelector('#its')) { told = true; cap('Min-ho is looking at the other side of the scales. “What’s that weight made of?”'); } }, 40000);
   });
   res = { pot: on.has('pot'), kg: total() }; Snd.fx('ok');
   openOv(`<h2>Target met!</h2><div class="pic">${svg(400, 220, P('M150 10h100l-22 80h-56z', '#d9322e') + P('M185 10h30l-6 80h-18z', '#fff') + C(200, 142, 62, '#b98a2c') + C(200, 142, 53, '#ffd34d') + smile(200, 134, 2))}</div><p class="cap">${res.kg > 5.01 ? `Eun-bi: “${res.kg.toFixed(1)} kilos. That's… is that the…” She looks at the empty scale. “It's iron,” says Min-ho. “It is iron,” says Eun-bi, and writes it down.` : 'Eun-bi: “Five kilos exactly. Well done.”'} You have won a medal for collecting iron. It contains about four nails.</p><button data-p="1">Pin it on</button>`);
@@ -636,15 +636,15 @@ async function buildTask() {
     + (o.art ? `<image href="${o.art}" x="-45" y="-58" width="90" height="116"/>` : '') + (o.st ? `<g transform="rotate(${o.st[0]})">${L('M0-70V-16M0 16V70', '#b08a4a', 3.4)}</g><g transform="rotate(${o.st[1]})">${L('M0-70V-16M0 16V70', '#b08a4a', 3.4)}</g>` + L('M-47-57h94', '#b08a4a', 4) : '')) + '</g>';
   const show = (o, c, b) => openOv(`<h2></h2><div class="pic">${svg(600, 310, K(o))}</div><p class="cap">${c}</p>${b}`, 'plain');
   show({ face: 1 }, 'The sun, off its sky.', '<button data-p="1">Turn it over</button>'); await pickOne(); Snd.fx('peel');
-  show({ sums: 1 }, '“It\'s got sums on the back. It\'s somebody\'s exercise book.”', '<button data-p="1">Look closer</button>'); await pickOne();
-  show({ sums: 1 }, '“They got nine out of ten. That\'s good. I wonder who they were.”', '<button class="hold"><i></i>Hold to cut the hole</button>');
+  show({ sums: 1 }, '“It’s got sums on the back. It’s somebody’s exercise book.”', '<button data-p="1">Look closer</button>'); await pickOne();
+  show({ sums: 1 }, '“They got nine out of ten. That’s good. I wonder who they were.”', '<button class="hold"><i></i>Hold to cut the hole</button>');
   await hold(ov.querySelector('.hold'), 3200, () => cap('“Keep going round. It has to join up.”')); Snd.fx('peel');
-  show({ sums: 1, hole: 1 }, '“That\'s so the wind can get through. If you don\'t give it a hole, it makes one.”', '<button data-p="1">Pick up the bamboo</button>'); await pickOne();
+  show({ sums: 1, hole: 1 }, '“That’s so the wind can get through. If you don’t give it a hole, it makes one.”', '<button data-p="1">Pick up the bamboo</button>'); await pickOne();
   const st = [-20, 8];
   show({ sums: 1, hole: 1, st }, '“Two sticks, crossed. However you think.”', `<div class="row"><input type="range" id="s0" min="-80" max="80" value="${st[0]}" aria-label="First stick"><input type="range" id="s1" min="-80" max="80" value="${st[1]}" aria-label="Second stick"><button data-p="1">Like that</button></div>`);
   ov.querySelectorAll('input').forEach((n, i) => n.oninput = () => { st[i] = +n.value; ov.querySelector('.pic').innerHTML = svg(600, 310, K({ sums: 1, hole: 1, st })); }); await pickOne();
-  show({ sums: 1, hole: 1, st, tear: 1 }, '“Is it straight?” “Not very.” “That\'s all right. Oh. The corner\'s torn.”', '<button data-p="1">What have we got that\'s cloth?</button>'); await pickOne(); Snd.fx('peel');
-  show({ sums: 1, hole: 1, st, patch: 1 }, 'He bites the end off his scarf. “It\'s only the end. Nobody looks at the end.”', '<button data-p="1">Sew it on</button>'); await pickOne();
+  show({ sums: 1, hole: 1, st, tear: 1 }, '“Is it straight?” “Not very.” “That’s all right. Oh. The corner’s torn.”', '<button data-p="1">What have we got that’s cloth?</button>'); await pickOne(); Snd.fx('peel');
+  show({ sums: 1, hole: 1, st, patch: 1 }, 'He bites the end off his scarf. “It’s only the end. Nobody looks at the end.”', '<button data-p="1">Sew it on</button>'); await pickOne();
   // the one thing in the game that is up to you
   openOv(`<h2></h2><div class="pic"><div id="dr">${svg(180, 232, `<g transform="translate(90 116) scale(2)">${kiteArt('', 0)}</g>`)}<canvas width="360" height="464" aria-label="The kite. Draw on it if you like."></canvas></div></div><p class="cap">“There's a bit of charcoal. Do you want to put something on it? I don't mind what.”</p><div class="row"><button data-p="wipe">Rub it out</button><button data-p="ok">It's done</button></div>`, 'plain');
   const cv = ov.querySelector('canvas'), x = cv.getContext('2d'); let last = null, any = false; x.strokeStyle = '#3b3436'; x.lineWidth = 9; x.lineCap = x.lineJoin = 'round';
@@ -653,9 +653,9 @@ async function buildTask() {
   cv.onpointerdown = e => { try { cv.setPointerCapture(e.pointerId); } catch (_) {} last = at(e); any = true; line(last, [last[0] + .1, last[1]]); }; cv.onpointermove = e => { if (!last) return; const p = at(e); line(last, p); last = p; }; cv.onpointerup = cv.onpointercancel = () => last = null;
   while (await pickOne() === 'wipe') { x.clearRect(0, 0, 360, 464); any = false; Snd.fx('sweep'); }
   let art = ''; if (any) { x.globalCompositeOperation = 'destination-out'; x.beginPath(); x.arc(180, 232, 70, 0, 7); x.fill(); const s = document.createElement('canvas'); s.width = 180; s.height = 232; s.getContext('2d').drawImage(cv, 0, 0, 180, 232); art = s.toDataURL('image/png'); }
-  show({ sums: 1, hole: 1, st, patch: 1, art }, any ? '“I like it. I don\'t know what it is, but I like it.”' : '“Plain\'s good. You can see it better.”', '<button class="hold"><i></i>Hold to tie the string</button>');
-  await hold(ov.querySelector('.hold'), 2600, () => cap('“Tighter than that. It\'s got to go a long way.”'));
-  show({ sums: 1, hole: 1, st, patch: 1, art }, S.knows ? '“The string\'s from Uncle Pak. He said it was only good for one thing.”' : '“The string\'s from the man on the bench. He said it was only good for one thing.”', '<button data-p="1">Stand up in the wind</button>'); await pickOne(); closeOv();
+  show({ sums: 1, hole: 1, st, patch: 1, art }, any ? '“I like it. I don’t know what it is, but I like it.”' : '“Plain’s good. You can see it better.”', '<button class="hold"><i></i>Hold to tie the string</button>');
+  await hold(ov.querySelector('.hold'), 2600, () => cap('“Tighter than that. It’s got to go a long way.”'));
+  show({ sums: 1, hole: 1, st, patch: 1, art }, S.knows ? '“The string’s from Uncle Pak. He said it was only good for one thing.”' : '“The string’s from the man on the bench. He said it was only good for one thing.”', '<button data-p="1">Stand up in the wind</button>'); await pickOne(); closeOv();
   return art;
 }
 
@@ -670,7 +670,7 @@ async function flyTask(art) {
   let down = false; const on = e => { if (e.type === 'keydown') { if (!/^( |Enter)$/.test(e.key)) return; e.preventDefault(); } down = true; b.classList.add('now'); }, up = () => { down = false; b.classList.remove('now'); };
   [b, cv].forEach(n => { n.addEventListener('pointerdown', on); n.addEventListener('contextmenu', e => e.preventDefault()); }); b.addEventListener('keydown', on); b.addEventListener('keyup', up); addEventListener('pointerup', up); addEventListener('pointercancel', up);
   let len = 90, th = .5, t = 0, cam = 0, alt = 0, kx = 0, ky = 0, mode = 'fly', loose = 0, best = 0, sway = 0, above = 0, tight = 0, full = 0, low = 0; const MAX = 3000;
-  const caps = [[150, '“It\'s up! It\'s up!”'], [420, '“Not so hard. It goes if you let it.”'], [700, '“You can see our building. It\'s quite small.”'], [950, '“What can it see? Can it see who\'s eating the buns?”'], [1150, '“It\'s a kite, Bora. It can\'t tell us.”'], [1320, '“I hadn\'t thought about that part.”'], [1620, '“It\'s gone in the cloud.”'], [1820, '“It\'s still pulling, though.”']]; let ci = 0;
+  const caps = [[150, '“It’s up! It’s up!”'], [420, '“Not so hard. It goes if you let it.”'], [700, '“You can see our building. It’s quite small.”'], [950, '“What can it see? Can it see who’s eating the buns?”'], [1150, '“It’s a kite, Bora. It can’t tell us.”'], [1320, '“I hadn’t thought about that part.”'], [1620, '“It’s gone in the cloud.”'], [1820, '“It’s still pulling, though.”']]; let ci = 0;
   const clouds = [...Array(26)].map((_, i) => [i * 137 % 1000 - 100, 1560 + i * 83 % 520, 90 + i * 47 % 120]);
   const lerp = (a, c, k) => a.map((v, i) => v + (c[i] - v) * k), rgb = c => `rgb(${c.map(Math.round)})`;
   const loop = done => { let prev = performance.now(); const f = now => {
@@ -679,13 +679,13 @@ async function flyTask(art) {
     if (mode === 'fly') {
       if (down) { th += (1.28 - th) * dt * .9 * gust; len = Math.max(80, len - 24 * dt); tight = Math.min(1, tight + dt); }
       else { const sp = Math.max(0, th - .3) * 118 * gust; len = Math.min(MAX, len + sp * dt); th -= dt * .13 * (1.35 - th * .5); if (len < MAX) tight = Math.max(0, tight - dt * 2); }
-      if (th < .34) { th = .34; if (!down && !low) { low = 1; cap('“It\'s dropping! Hold it!”'); } } if (low && th > 1) { low = 0; cap('“That\'s it. Now let it go a bit.”'); }
+      if (th < .34) { th = .34; if (!down && !low) { low = 1; cap('“It’s dropping! Hold it!”'); } } if (low && th > 1) { low = 0; cap('“That’s it. Now let it go a bit.”'); }
     }
     sway += dt * gust; const wob = Math.sin(sway * 1.7) * .035;
     if (mode === 'loose') loose += dt;
     kx = Math.cos(th + wob) * len * .16 + 60; alt = Math.sin(th + wob) * len; if (mode === 'loose') { alt = Math.max(60, best - loose * loose * 260); kx = 60 + 40 * loose + Math.cos(th) * len * .16; }
     ky = alt; cam += ((mode === 'loose' ? Math.max(0, ky - 200) : Math.max(0, ky - 210)) - cam) * Math.min(1, dt * 2.6);
-    if (len >= MAX && !full) { full = 1; cap('“That\'s nearly all of it. Hold it now, it\'ll climb.”'); }
+    if (len >= MAX && !full) { full = 1; cap('“That’s nearly all of it. Hold it now, it’ll climb.”'); }
     while (ci < caps.length && mode === 'fly' && alt > caps[ci][0]) cap(caps[ci++][1]);
     draw(); if (mode === 'fly' && alt > 2250) above += dt;
     if (done()) return; requestAnimationFrame(f); }; requestAnimationFrame(f); };
@@ -718,9 +718,9 @@ async function flyTask(art) {
   Snd.lev('windG', .2, 2);
   await new Promise(r => loop(() => { if (above > 2.5) r(); return mode === 'done'; }));
   // above the cloud
-  cap(''); Snd.fx('above'); await wait(5200); cap('“What\'s it like up there, do you think?”'); await wait(3600);
+  cap(''); Snd.fx('above'); await wait(5200); cap('“What’s it like up there, do you think?”'); await wait(3600);
   b.outerHTML = '<div class="row" id="fr"><button data-p="1">“Sunny.”</button></div>'; await pickOne(); ov.querySelector('#fr').innerHTML = ''; await wait(5000);
-  cap('“That\'s it. That\'s all the string there is.”'); Snd.lev('windG', .42, 2); tight = 1; await wait(3400);
+  cap('“That’s it. That’s all the string there is.”'); Snd.lev('windG', .42, 2); tight = 1; await wait(3400);
   cap('It is pulling very hard.'); ov.querySelector('#fr').innerHTML = '<button data-p="hold">Hold on</button><button data-p="go">Let it go</button>'; const k = await pickOne(); ov.querySelector('#fr').innerHTML = '';
   if (k === 'hold') { cap('You both hold on.'); await wait(3000); Snd.fx('snap'); cap('The string breaks.'); } else { Snd.fx('snap'); cap('You open your hand.'); }
   best = ky; mode = 'loose'; Snd.lev('windG', .16, 3); await wait(4200); cap('“Oh.”'); await wait(1600); cap('It goes over the wall.'); await wait(3200); mode = 'done';
@@ -748,8 +748,8 @@ async function confessTask(fault) {
 // He has said it, so it is written down. It can't be unsaid. It can be finished.
 async function coverTask() {
   const my = run, R3 = [
-    ['My kite went over the wall', 'Min-ho: “I was late because my kite went over the wall.”', [['and we want it back', 0], ['as our gift', 1], ['by accident', 0], ['and we followed it', 0]], 'Leader Ri: “I didn\'t catch the end of that. My hearing is very poor this evening.”', 'Leader Ri: “A gift. I see. And they were… glad to have it?”'],
-    ['Nobody lives there', 'Min-ho: “I don\'t know. We knocked. Nobody lives there.”', [['any more', 0], ['and we listened for ages', 0], ['who isn\'t thinking of us', 1], ['as far as we could tell', 0]], 'Teacher Yun\'s chalk snaps in half. Teacher Yun spends a long time looking for the other half.', 'Leader Ri: “…who isn\'t thinking of us. No. Quite right. Nobody.”'],
+    ['My kite went over the wall', 'Min-ho: “I was late because my kite went over the wall.”', [['and we want it back', 0], ['as our gift', 1], ['by accident', 0], ['and we followed it', 0]], 'Leader Ri: “I didn’t catch the end of that. My hearing is very poor this evening.”', 'Leader Ri: “A gift. I see. And they were… glad to have it?”'],
+    ['Nobody lives there', 'Min-ho: “I don’t know. We knocked. Nobody lives there.”', [['any more', 0], ['and we listened for ages', 0], ['who isn’t thinking of us', 1], ['as far as we could tell', 0]], 'Teacher Yun’s chalk snaps in half. Teacher Yun spends a long time looking for the other half.', 'Leader Ri: “…who isn’t thinking of us. No. Quite right. Nobody.”'],
     ['It smelled of our buns', 'Min-ho: “It smelled of our buns, though. The burnt one and everything.”', [['because they were ours', 0], ['and we were hungry', 0], ['which is how we knew they had arrived', 1], ['all of them', 0]], 'Eun-bi coughs. Then Chol coughs. Then all thirty-six children cough, and Thirty-seven.', 'Leader Ri: “…how we knew they had arrived.” Leader Ri is writing very neatly.']
   ];
   const lines = [];
@@ -760,7 +760,7 @@ async function coverTask() {
     const write = async (txt, from = '') => { for (let i = 1; i <= txt.length; i++) { cur.textContent = from + txt.slice(0, i); if (i % 2) Snd.fx('pen'); await wait(46); } };
     await wait(1600); await write(a); await wait(500);
     while (!ok) {
-      blot.style.animation = 'none'; void blot.offsetWidth; blot.style.animation = 'blot 16s linear forwards'; cap('It is written down. You can\'t take it out. You can finish it.');
+      blot.style.animation = 'none'; void blot.offsetWidth; blot.style.animation = 'blot 16s linear forwards'; cap('It is written down. You can’t take it out. You can finish it.');
       ov.querySelector('#tl').innerHTML = o.map(([t], i) => gone.has(i) ? '' : `<button data-p="${i}">…${t}.</button>`).join('');
       const k = await Promise.race([pickOne(), wait(16000).then(() => 'late')]); ov.querySelector('#tl').innerHTML = ''; blot.style.animation = 'none';
       if (k !== 'late' && o[k][1]) { await write(' ' + o[k][0] + '.', a); lines.push(cur.textContent); Snd.fx('stamp'); cap(good); ok = true; await wait(400); ov.querySelector('#tl').innerHTML = '<button data-p="n">Next</button>'; await pickOne(); }
@@ -797,13 +797,13 @@ const ITEMS = {
   letter: ['A letter', () => 'It came back marked "no such sender". It is having a rest from being sent.'],
   thread: ['A loose thread', () => 'It was holding a sack together. The sack is happy to be a sheet. It is forty meters long.'],
   bamboo: ['Two bits of broom', () => 'Bamboo. The broom is lighter now, and sweeps just as much.'],
-  tin: ['An empty tin', () => 'Full of potential! It isn\'t iron, so it didn\'t count.'],
+  tin: ['An empty tin', () => 'Full of potential! It isn’t iron, so it didn’t count.'],
   paper: ['The sun (face down)', () => 'You are looking after the sun. Please put it back when you have finished.'],
-  kite: ['Nothing', () => 'You aren\'t holding anything.'],
+  kite: ['Nothing', () => 'You aren’t holding anything.'],
   medal: ['Medal', () => 'For collecting iron. It is made of iron. Next year it can be collected.'],
   stone: ['A small stone', () => 'It has a line on it. It must be a chip off a bigger one.'],
   cert: ['Certificate', () => '"Bora volunteered, and was chosen, in that order."'],
-  string: ['A tin of string', () => 'What was left. It isn\'t attached to anything.']
+  string: ['A tin of string', () => 'What was left. It isn’t attached to anything.']
 };
 
 const three = () => S.f.stones && S.f.road && S.f.iron;
@@ -881,7 +881,7 @@ const back = (text) => { S.next = ''; if (text) note(text); };
 const X = {
   async open() {
     render(1);
-    await say('spk', 'Good morning, happy residents of Building 14! The Special Guest enjoyed yesterday\'s visit very much.', 'Today is Volunteer Day. You will be delighted to hear that you have already signed up.');
+    await say('spk', 'Good morning, happy residents of Building 14! The Special Guest enjoyed yesterday’s visit very much.', 'Today is Volunteer Day. You will be delighted to hear that you have already signed up.');
     back('School! Teacher Yun is taking the register. Go and be counted!');
   },
   async climb() {
@@ -890,41 +890,41 @@ const X = {
     Object.assign(S, { scene: 'hill', bx: 400 }); render(1); $('#panel').innerHTML = ''; document.body.classList.add('fading'); Snd.lev('windG', .1, 3); music(.2, 1);
     note('What a lovely tidy hill! The Marsh'); await wait(3000); music(.06, 1); note('What a    ely  idy   ll'); await wait(2300); note('   t           y'); music(0, .6); Snd.lev('windG', .17, 2); await wait(2200); note('');
     document.body.classList.remove('fading'); await wait(1600);
-    await say('min', 'That\'s the last one. The wire stops there. I walked along it once, to see.', 'You can hear it stop, if you stand here.');
-    const k = await ask('min', 'Listen.', ['It\'s so quiet.', 'So it can\'t hear us?', '(Listen.)']);
-    await say('min', ...[['There\'s a bird, though. And the grass does that.'], ['I don\'t think so. I said some things to check. Nothing happened.', 'I said "bucket". That was the first one.'], ['…', 'There. That\'s the wind on its own.']][k]);
-    await say('min', 'I\'ve got everything. Do you want to help me make it?'); back();
+    await say('min', 'That’s the last one. The wire stops there. I walked along it once, to see.', 'You can hear it stop, if you stand here.');
+    const k = await ask('min', 'Listen.', ['It’s so quiet.', 'So it can’t hear us?', '(Listen.)']);
+    await say('min', ...[['There’s a bird, though. And the grass does that.'], ['I don’t think so. I said some things to check. Nothing happened.', 'I said "bucket". That was the first one.'], ['…', 'There. That’s the wind on its own.']][k]);
+    await say('min', 'I’ve got everything. Do you want to help me make it?'); back();
   },
   async evening() {
     document.body.classList.add('fading'); music(.5, 1); Snd.lev('windG', 0, 1); await curtain('Back down, and one minute late');
     document.body.classList.remove('fading'); Object.assign(S, { scene: 'class', night: true, bx: 625 }); lose('paper'); lose('thread'); lose('bamboo'); lose('tin'); oldJoys = []; render(1); Snd.fx('ok');
     note('There you are! Nothing happened this afternoon, and it was all counted.'); warm(60);
     await say('spk', 'Good evening, happy volunteers! Today you moved four thousand stones, and the American imperialists moved none. There is electricity for this.');
-    await say('yun', 'Sit down, sit down. Everybody\'s here. Leader Ri has come to listen.', 'Remember, a small one each. And then one for a friend.');
-    await say('ri', 'Please don\'t mind me. I\'m only the pen.');
+    await say('yun', 'Sit down, sit down. Everybody’s here. Leader Ri has come to listen.', 'Remember, a small one each. And then one for a friend.');
+    await say('ri', 'Please don’t mind me. I’m only the pen.');
     const F = k => FAULTS[S.got[k] || { eunbi: 'pencil', chol: 'scarf', hana: 'hum', min: 'late', bora: 'hand' }[k]][1];
     await say('eunbi', `${F('eunbi')}. I think about it at night. I have stopped.`);
     await say('yun', 'Thank you, Eun-bi. Very clear. You could hear the full stop.');
-    await say('chol', `${F('chol')}.`, 'I\'m sorry about it with my eyes open.');
+    await say('chol', `${F('chol')}.`, 'I’m sorry about it with my eyes open.');
     await say('yun', 'Thank you, Chol. You may close them now, in reflection.');
     await say('hana', `${F('hana')}! I'm very sorry! And I was cold.`);
     note('Hana was cold'); music(.1, .2); await wait(1700);
-    await say('yun', '…Cold with excitement.', 'She hadn\'t finished her sentence. She was cold with excitement. Weren\'t you, Hana?');
+    await say('yun', '…Cold with excitement.', 'She hadn’t finished her sentence. She was cold with excitement. Weren’t you, Hana?');
     music(.5, .3); note('Hana was cold with excitement!'); await say('hana', 'Yes! I was! I still am!'); await say('ri', '"With excitement." Got that.');
-    await say('yun', 'Bora. When you\'re ready. That\'s now.');
+    await say('yun', 'Bora. When you’re ready. That’s now.');
     await confessTask(S.got.bora || 'hand'); warm(50); render(1);
-    await ask('yun', 'Beautiful. And one for a friend. You have something about Min-ho, I think.', ['Min-ho was one minute late.', 'He was late, by one minute!', 'One minute late, was Min-ho!'], 'It\'s only a minute, Bora. He can spare it.');
-    await say('yun', 'One minute. Thank you. That\'s just the right size. And why were you late, Min-ho?');
+    await ask('yun', 'Beautiful. And one for a friend. You have something about Min-ho, I think.', ['Min-ho was one minute late.', 'He was late, by one minute!', 'One minute late, was Min-ho!'], 'It’s only a minute, Bora. He can spare it.');
+    await say('yun', 'One minute. Thank you. That’s just the right size. And why were you late, Min-ho?');
     S.f.hush = 1; render(1); music(0, .15); note(''); $('#panel').innerHTML = ''; await wait(1700);
-    await say('yun', 'No. You don\'t have to…'); $('#panel').innerHTML = '';
+    await say('yun', 'No. You don’t have to…'); $('#panel').innerHTML = '';
     await coverTask();
     S.f.hush = 0; S.f.shared = 1; render(1); await wait(900);
-    await say('ri', '"My kite went over the wall as our gift. Nobody lives there who isn\'t thinking of us. It smelled of our buns, which is how we knew they had arrived."', 'That\'s…', 'I\'ve been writing these down for twenty-six years. That\'s the best one I\'ve ever had.');
+    await say('ri', '"My kite went over the wall as our gift. Nobody lives there who isn’t thinking of us. It smelled of our buns, which is how we knew they had arrived."', 'That’s…', 'I’ve been writing these down for twenty-six years. That’s the best one I’ve ever had.');
     music(.5, .1); Snd.fx('ok'); note('What a heartwarming evening! Nobody said anything!'); warm(200);
-    await say('ri', 'A gift, though. From Building 14. That went up there on its own, without a form.', 'It\'ll have to go again. Properly. Something in a box, carried by hand. By a volunteer.');
-    await ask('ri', 'You signed up for "Anything else" this morning, Bora.', ['What an honor!', 'I was hoping it was me!', 'I remember deciding that!'], 'It\'s a very nice signature. It\'s even in the right place.');
+    await say('ri', 'A gift, though. From Building 14. That went up there on its own, without a form.', 'It’ll have to go again. Properly. Something in a box, carried by hand. By a volunteer.');
+    await ask('ri', 'You signed up for "Anything else" this morning, Bora.', ['What an honor!', 'I was hoping it was me!', 'I remember deciding that!'], 'It’s a very nice signature. It’s even in the right place.');
     give('cert'); Snd.fx('ok'); note('You have been chosen! Tomorrow you will carry Building 14\'s gift to the house on the hill!'); render(1);
-    await say('ri', 'Tomorrow morning. Clean shoes.', 'You finish other people\'s sentences very well, Bora. I\'d only do it when you have to.');
+    await say('ri', 'Tomorrow morning. Clean shoes.', 'You finish other people’s sentences very well, Bora. I’d only do it when you have to.');
     await say('yun', 'Class dismissed. Straight home, please. All forty.');
     await step('dusk');
   },
@@ -939,85 +939,85 @@ const D = {
     const f = S.f;
     if (S.scene === 'class') {
       if (f.lesson) return;
-      await say('yun', 'Good morning, all forty. We have arithmetic first. Don\'t work it out. Just think how it makes you feel.');
+      await say('yun', 'Good morning, all forty. We have arithmetic first. Don’t work it out. Just think how it makes you feel.');
       await lessonTask(); f.lesson = 1; warm(30);
-      await say('yun', 'Well done. Now, this evening is Sharing Circle. Everybody shares one fault of their own, and one of a friend\'s.', 'A small one, please. Not nothing. Nothing worries people. But small.', 'You have fifteen minutes of recess. Eun-bi has a list, in case anyone hasn\'t done anything.');
+      await say('yun', 'Well done. Now, this evening is Sharing Circle. Everybody shares one fault of their own, and one of a friend’s.', 'A small one, please. Not nothing. Nothing worries people. But small.', 'You have fifteen minutes of recess. Eun-bi has a list, in case anyone hasn’t done anything.');
       await go('school', 463); return note('Recess! Please run about. Running about ends at ten forty-five.');
     }
     if (!f.count) {
-      await say('yun', 'Good morning, Bora. Stand on your number. There\'s one on the ground, under the frost.');
-      await ask('yun', 'I\'ll need somebody with a good loud voice today. Somebody with several.', ['I have several!', 'I can be loud in all of them!', 'How many would you like?'], 'It\'s only counting. We already know what it comes to.');
+      await say('yun', 'Good morning, Bora. Stand on your number. There’s one on the ground, under the frost.');
+      await ask('yun', 'I’ll need somebody with a good loud voice today. Somebody with several.', ['I have several!', 'I can be loud in all of them!', 'How many would you like?'], 'It’s only counting. We already know what it comes to.');
       await registerTask(); f.count = 1; warm(20);
-      await say('min', 'There\'s thirty-six. I counted shoes and halved it.');
-      await say('yun', 'Forty, Min-ho. You\'ve… forgotten to count the ones who are being modest.', 'Inside, everyone. It\'s nearly as warm as out here.');
+      await say('min', 'There’s thirty-six. I counted shoes and halved it.');
+      await say('yun', 'Forty, Min-ho. You’ve… forgotten to count the ones who are being modest.', 'Inside, everyone. It’s nearly as warm as out here.');
       return note('Full attendance! The classroom is open.');
     }
-    if (!f.market) return say('yun', f.lesson ? 'Go on, play. I\'ll be here. I\'m correcting the marks, before you\'ve done the work. It saves disappointment.' : 'In you go, Bora. Wipe your feet, if there\'s anywhere to wipe them.');
-    await say('yun', 'All settled? Good. I didn\'t see anything. I was admiring the gate.', 'Now, then. Volunteering. I have your form here.');
+    if (!f.market) return say('yun', f.lesson ? 'Go on, play. I’ll be here. I’m correcting the marks, before you’ve done the work. It saves disappointment.' : 'In you go, Bora. Wipe your feet, if there’s anywhere to wipe them.');
+    await say('yun', 'All settled? Good. I didn’t see anything. I was admiring the gate.', 'Now, then. Volunteering. I have your form here.');
     await formTask(); f.form = 1; warm(30);
-    await say('yun', 'Thank you, Bora. It\'s so much easier when people decide for themselves.', 'Down to the embankment. Stay together. And wear your scarf up, there\'s a… lot of sunshine coming off that river.');
+    await say('yun', 'Thank you, Bora. It’s so much easier when people decide for themselves.', 'Down to the embankment. Stay together. And wear your scarf up, there’s a… lot of sunshine coming off that river.');
     await go('bank', 420); note('The embankment! Help wherever you like, as long as it is all three.');
   },
   async school() { const f = S.f; if (S.night) return note('School is over. It was a great success, and will be repeated.'); if (!f.count) return note('Be counted first! Otherwise who would be going in?'); if (f.lesson) return note('The classroom is resting its voice.'); await go('class', 325); if (!f.seen) { await wait(500); f.seen = 1; note('Every seat is taken! Some of them have been taken very quietly.'); } },
   async eunbi() {
     const f = S.f;
     if (S.scene === 'class') return note('Eun-bi is sitting up straighter than the chair.');
-    if (S.scene === 'bank') return f.iron ? say('eunbi', 'I\'ve written "over target". There isn\'t a box for how.') : D.scales();
+    if (S.scene === 'bank') return f.iron ? say('eunbi', 'I’ve written "over target". There isn’t a box for how.') : D.scales();
     if (f.market) return say('eunbi', 'Practice yours in your head. Not out loud. Somebody might think you meant it.');
     if (!f.m_eunbi) {
-      f.m_eunbi = 1; await say('eunbi', 'I\'ve got the list. Six faults, and five of us, so there\'s one to spare if somebody\'s isn\'t good enough.', 'They\'re all quite small. I washed them up a bit.');
-      await say('eunbi', 'I can\'t have Late, because I ring the bell. I can\'t have Scarf, because I won the prize. And I\'ve been proud of my handwriting three weeks running.');
-      return say('eunbi', 'Go and ask the others what they\'ve had already. It has to be something they might have done.');
+      f.m_eunbi = 1; await say('eunbi', 'I’ve got the list. Six faults, and five of us, so there’s one to spare if somebody’s isn’t good enough.', 'They’re all quite small. I washed them up a bit.');
+      await say('eunbi', 'I can’t have Late, because I ring the bell. I can’t have Scarf, because I won the prize. And I’ve been proud of my handwriting three weeks running.');
+      return say('eunbi', 'Go and ask the others what they’ve had already. It has to be something they might have done.');
     }
-    if (!['chol', 'hana', 'min'].every(k => f['m_' + k])) return say('eunbi', 'Ask everyone first. It\'s no good giving somebody a fault that doesn\'t fit.');
-    await say('eunbi', 'Right. Who\'s done what?'); S.got = await marketTask(); f.market = 1; warm(40);
-    await say('eunbi', 'And then one for a friend. You say Min-ho\'s, he says yours, I\'ll say Chol\'s, and we all look surprised.');
-    await say('min', 'What if I want to say something nice about somebody?'); await say('eunbi', '…There\'s no form for that.');
+    if (!['chol', 'hana', 'min'].every(k => f['m_' + k])) return say('eunbi', 'Ask everyone first. It’s no good giving somebody a fault that doesn’t fit.');
+    await say('eunbi', 'Right. Who’s done what?'); S.got = await marketTask(); f.market = 1; warm(40);
+    await say('eunbi', 'And then one for a friend. You say Min-ho’s, he says yours, I’ll say Chol’s, and we all look surprised.');
+    await say('min', 'What if I want to say something nice about somebody?'); await say('eunbi', '…There’s no form for that.');
     Snd.fx('bell'); note('Recess was spontaneous, and is over. Teacher Yun has something for you to decide!');
   },
   async chol() {
     const f = S.f; if (S.scene === 'class') return note('Chol is listening with both eyes shut, to let more in.');
-    if (f.market || !f.m_eunbi) return say('chol', f.market ? 'Is it evening yet?' : 'Mm? Present. I\'m present.');
-    f.m_chol = 1; await say('chol', 'Mm. Is it a fault you want? Don\'t give me anything with singing in it. I was asleep for the singing.');
-    await ask('chol', 'That\'s not a fault. That\'s a real one.', ['We\'ll keep that one safe.', 'Nobody saw. I was singing loudly.', 'You were humming. In your sleep.']);
-    await say('chol', 'I\'ve been late twice, too. And I haven\'t got a pencil, so nothing with a pencil in it.', 'My mom\'s on nights, and there\'s the little one. It\'s fine. I sleep in the songs.');
+    if (f.market || !f.m_eunbi) return say('chol', f.market ? 'Is it evening yet?' : 'Mm? Present. I’m present.');
+    f.m_chol = 1; await say('chol', 'Mm. Is it a fault you want? Don’t give me anything with singing in it. I was asleep for the singing.');
+    await ask('chol', 'That’s not a fault. That’s a real one.', ['We’ll keep that one safe.', 'Nobody saw. I was singing loudly.', 'You were humming. In your sleep.']);
+    await say('chol', 'I’ve been late twice, too. And I haven’t got a pencil, so nothing with a pencil in it.', 'My mom’s on nights, and there’s the little one. It’s fine. I sleep in the songs.');
   },
   async hana() {
     const f = S.f; if (S.scene === 'class') return note('Hana is trying so hard that the desk is shaking.');
     if (S.scene === 'bank') return f.iron ? note('Hana has gone to stand by the river.') : D.scales();
-    if (f.market || !f.m_eunbi) return say('hana', f.market ? 'I\'ve been practicing! I\'m sorry! I\'m so sorry! Was that good?' : 'It\'s my first Sharing Circle! I\'ve got loads!');
-    f.m_hana = 1; await say('hana', 'I\'ve got eleven! I wrote them on my arm. Do you want to hear?', 'I was cold. I was cold again. I told my mom I was hungry. I had a dream about my dad. I was cold in the dream.');
-    await ask('hana', 'Which one\'s the best?', ['Those are too good to use up.', 'Save those. Keep them for best.', 'Pull your sleeve down, Hana.']);
-    await say('hana', 'Oh. All right. Can I have one of Eun-bi\'s, then?', 'Teacher Yun ties my scarf, and we walk in together. And I never know which bit of a joke is the joke.');
+    if (f.market || !f.m_eunbi) return say('hana', f.market ? 'I’ve been practicing! I’m sorry! I’m so sorry! Was that good?' : 'It’s my first Sharing Circle! I’ve got loads!');
+    f.m_hana = 1; await say('hana', 'I’ve got eleven! I wrote them on my arm. Do you want to hear?', 'I was cold. I was cold again. I told my mom I was hungry. I had a dream about my dad. I was cold in the dream.');
+    await ask('hana', 'Which one’s the best?', ['Those are too good to use up.', 'Save those. Keep them for best.', 'Pull your sleeve down, Hana.']);
+    await say('hana', 'Oh. All right. Can I have one of Eun-bi’s, then?', 'Teacher Yun ties my scarf, and we walk in together. And I never know which bit of a joke is the joke.');
   },
   async min() {
     const f = S.f;
     if (S.scene === 'hill') return f.flown ? (f.talked ? null : D.wallTalk()) : D.build();
     if (S.night) return D.bench();
-    if (S.scene === 'class') return say('min', 'Those ones at the back have been smiling since nine o\'clock. I\'ve been watching. They don\'t blink.');
+    if (S.scene === 'class') return say('min', 'Those ones at the back have been smiling since nine o’clock. I’ve been watching. They don’t blink.');
     if (S.scene === 'bank') {
       if (!f.met) {
-        f.met = 1; await say('min', 'I\'m going to do it today. The kite. I need two sticks, and some paper, and something to wind the string on.', 'And more string. I\'ve only got eleven meters. I measured it on the stairs.');
-        await ask('min', 'I told Teacher Yun about it. Teacher Yun said "that\'s nice" and went a funny color.', ['What a tidy idea!', 'I\'ll look out for some rubbish!', 'I didn\'t hear anything, and it sounds lovely!']);
+        f.met = 1; await say('min', 'I’m going to do it today. The kite. I need two sticks, and some paper, and something to wind the string on.', 'And more string. I’ve only got eleven meters. I measured it on the stairs.');
+        await ask('min', 'I told Teacher Yun about it. Teacher Yun said "that’s nice" and went a funny color.', ['What a tidy idea!', 'I’ll look out for some rubbish!', 'I didn’t hear anything, and it sounds lovely!']);
         return note('Volunteering has begun! If you see any rubbish, such as sticks, you may tidy it up.');
       }
-      if (!three()) return say('min', f.stones || f.road || f.iron ? `That's ${[0, 'one', 'two'][[f.stones, f.road, f.iron].filter(Boolean).length]}. There's more over there.` : 'The broom\'s got sticks in it. The sacks have got string in them. I\'m just saying what\'s there.');
+      if (!three()) return say('min', f.stones || f.road || f.iron ? `That's ${[0, 'one', 'two'][[f.stones, f.road, f.iron].filter(Boolean).length]}. There's more over there.` : 'The broom’s got sticks in it. The sacks have got string in them. I’m just saying what’s there.');
       if (!f.parts) {
-        f.parts = 1; await say('min', 'Two sticks. String. A tin to wind it on. That only leaves paper.', 'There isn\'t any paper. I asked. They\'re saving it for certificates.');
-        await say('min', 'That\'s coming loose, though. Look. The corner.', 'The sun.'); return note('The sun is perfectly secure!');
+        f.parts = 1; await say('min', 'Two sticks. String. A tin to wind it on. That only leaves paper.', 'There isn’t any paper. I asked. They’re saving it for certificates.');
+        await say('min', 'That’s coming loose, though. Look. The corner.', 'The sun.'); return note('The sun is perfectly secure!');
       }
-      return say('min', f.sunoff ? 'Come on, then. Before anyone starts singing.' : 'It\'s flapping. Suns don\'t normally flap.');
+      return say('min', f.sunoff ? 'Come on, then. Before anyone starts singing.' : 'It’s flapping. Suns don’t normally flap.');
     }
-    if (!f.count) return say('min', 'Morning. I\'m number twenty-six. I checked, and there\'s nobody standing on twenty-two.');
-    if (f.market || !f.m_eunbi) return say('min', f.market ? 'I\'m good at late. I\'ve got lots of examples.' : 'Eun-bi\'s got a list of things we did wrong. I wanted to see if I was on it.');
-    f.m_min = 1; await say('min', 'I don\'t need one. I\'ve got one. I was late.', 'I was counting trucks. They go up the hill full and come down empty. You can tell by the tires.');
-    await ask('min', 'Nineteen. Do you want to know what was in them?', ['Just say you were late!', 'One minute late. That\'s all!', 'Late is lovely! Stop there!']);
-    await say('min', 'It was forty minutes.', '…One minute. All right. It\'s still true, it\'s just not all of it.');
+    if (!f.count) return say('min', 'Morning. I’m number twenty-six. I checked, and there’s nobody standing on twenty-two.');
+    if (f.market || !f.m_eunbi) return say('min', f.market ? 'I’m good at late. I’ve got lots of examples.' : 'Eun-bi’s got a list of things we did wrong. I wanted to see if I was on it.');
+    f.m_min = 1; await say('min', 'I don’t need one. I’ve got one. I was late.', 'I was counting trucks. They go up the hill full and come down empty. You can tell by the tires.');
+    await ask('min', 'Nineteen. Do you want to know what was in them?', ['Just say you were late!', 'One minute late. That’s all!', 'Late is lovely! Stop there!']);
+    await say('min', 'It was forty minutes.', '…One minute. All right. It’s still true, it’s just not all of it.');
   },
   gate() { note(S.f.iron ? 'The gate has given its hinge. It is open to everyone, all the time, whatever happens.' : '"Let us learn!" The gate has two hinges, which is one more than some gates.'); },
   tally() { note('Volunteers: 100%. Yesterday was a rest day, and that was 100% as well.'); },
   banner() { note('"Volunteering is joyful." Attendance is taken.'); },
-  hill() { note('The house on the hill. It has a wall round it, so that it won\'t be disturbed by how much we love it.'); },
+  hill() { note('The house on the hill. It has a wall round it, so that it won’t be disturbed by how much we love it.'); },
   speaker() { note(S.scene === 'class' ? 'It can hear a pin drop, but it would prefer you to hand the pin in.' : 'The loudspeaker wishes you a happy morning. It has a wire that goes all the way back to somewhere.'); },
   // ---- classroom ----
   window() { note('The window has a lovely view of outside. It is letting some of it in.'); },
@@ -1028,44 +1028,44 @@ const D = {
   // ---- embankment ----
   async stones() {
     const f = S.f; if (!f.met) return note('Say hello to Min-ho first! He is standing very near some sacks.'); if (f.stones) return note('The stones have all been moved. They are exactly where they were.');
-    await say('chol', 'You stand here. They come from that side, they go to that side. Don\'t think about it. That\'s what makes your arms hurt.');
+    await say('chol', 'You stand here. They come from that side, they go to that side. Don’t think about it. That’s what makes your arms hurt.');
     const r = await stonesTask(); S.stones = r.moved; f.stones = 1; if (r.down) { f.down = 1; give('stone'); } give('thread'); warm(70); render(1);
-    await say('min', 'I went all the way round. It\'s the same nine.', ...(r.down ? ['A bit came off the one with the line, when you put it down. You should have it. You\'re the only one who\'s ever let it stop.'] : []), 'This was coming out of one of the sacks.');
+    await say('min', 'I went all the way round. It’s the same nine.', ...(r.down ? ['A bit came off the one with the line, when you put it down. You should have it. You’re the only one who’s ever let it stop.'] : []), 'This was coming out of one of the sacks.');
     note('You tidied up a loose thread! It was forty meters long.');
   },
   async broom() {
-    const f = S.f; if (!f.met) return note('Say hello to Min-ho first! The leaves will keep coming.'); if (f.road) return note('The road is spotless. Please don\'t look at it, in case it stops.');
+    const f = S.f; if (!f.met) return note('Say hello to Min-ho first! The leaves will keep coming.'); if (f.road) return note('The road is spotless. Please don’t look at it, in case it stops.');
     S.saw = await roadTask(); f.road = 1; S.land = 'clean'; give('bamboo'); warm(70); render(1);
-    await say('min', 'The broom\'s got nine sticks in the handle, all tied up. It only needs seven.', 'I tried it with seven. It\'s the same broom.');
+    await say('min', 'The broom’s got nine sticks in the handle, all tied up. It only needs seven.', 'I tried it with seven. It’s the same broom.');
     note('You tidied up a worn broom! Two bits of it, anyway.');
   },
   async scales() {
     const f = S.f; if (!f.met) return note('Say hello to Min-ho first! He weighs less than five kilos of iron looks.'); if (f.iron) return note('The scales are level. They have never been happier.');
     const r = await ironTask(); S.kg = r.kg; f.iron = 1; f.pot = r.pot ? 1 : 0; give('medal'); give('tin'); warm(70); render(1);
-    if (r.pot) await say('hana', 'Do they make it into something? Mom\'ll want to know what it is now.');
-    else await say('hana', 'I can take it home? The pot?', 'I\'ll say it was too good.');
-    await say('min', 'Eun-bi threw this back. It\'s only tin. It\'s round, though.'); note('An empty tin! What a lot of room there is in it.');
+    if (r.pot) await say('hana', 'Do they make it into something? Mom’ll want to know what it is now.');
+    else await say('hana', 'I can take it home? The pot?', 'I’ll say it was too good.');
+    await say('min', 'Eun-bi threw this back. It’s only tin. It’s round, though.'); note('An empty tin! What a lot of room there is in it.');
   },
   async sun() {
     const f = S.f; if (!f.parts || f.sunoff) return;
     const e = document.querySelector('[data-h="stk:sun"]'); Snd.fx('peel'); if (e) { e.classList.add('off'); } note('That is the sun. It comes off, but it should n'); await wait(1300);
     f.sunoff = 1; give('paper'); render(1); note(''); music(.12, .3); await wait(1700);
-    await say('min', 'It\'s not even warm.', 'It\'s good paper, though. Put it up your sweater.'); music(.5, .5);
+    await say('min', 'It’s not even warm.', 'It’s good paper, though. Put it up your sweater.'); music(.5, .5);
     S.spare = 1; render(1); Snd.fx('pop'); note('There! The sun is out, as it has been all day. It is a little further away than usual.');
   },
   async path() {
     const f = S.f; if (!three()) return note('The path goes up to the wall. There is nothing to volunteer for up there yet.'); if (!f.sunoff) return note(f.parts ? 'The path goes up to the wall. Min-ho is still looking at the sun.' : 'Min-ho has something to tell you first.');
-    await say('eunbi', 'Where are you two going? Circle\'s at five.');
-    await ask('eunbi', 'I have to write down where you\'re going.', ['To see how clean the hill is!', 'To admire the wall!', 'To volunteer for more hill!'], 'I\'ll put "hill". You can\'t go wrong with "hill".');
-    await say('eunbi', 'One minute late, remember. That\'s all you\'ve got. Don\'t use it all at once.');
+    await say('eunbi', 'Where are you two going? Circle’s at five.');
+    await ask('eunbi', 'I have to write down where you’re going.', ['To see how clean the hill is!', 'To admire the wall!', 'To volunteer for more hill!'], 'I’ll put "hill". You can’t go wrong with "hill".');
+    await say('eunbi', 'One minute late, remember. That’s all you’ve got. Don’t use it all at once.');
     await step('climb');
   },
   // ---- the hill ----
   async build() {
-    await say('min', 'Sit here. It\'s out of the wind. Bring the sun.');
+    await say('min', 'Sit here. It’s out of the wind. Bring the sun.');
     S.art = await buildTask(); S.f.made = 1; lose('paper'); lose('bamboo'); try { S.art ? localStorage.setItem('pyongyang-morning-kite', S.art) : localStorage.removeItem('pyongyang-morning-kite'); } catch (e) {}
     render(1); save();
-    await say('min', 'You hold it first. I\'ll run.'); $('#panel').innerHTML = '';
+    await say('min', 'You hold it first. I’ll run.'); $('#panel').innerHTML = '';
     S.f.held = await flyTask(S.art) === 'hold' ? 1 : 0; S.f.flown = 1; S.bx = 600; Snd.lev('windG', .12, 2); render(1);
   },
   wall() { if (S.f.flown) return S.f.talked ? null : D.wallTalk(); note('A wall. It is taller than it looks from the bottom.'); },
@@ -1073,13 +1073,13 @@ const D = {
   async wallTalk() {
     const f = S.f;
     await say('min', 'It went down on the other side. I saw the tail go.'); Snd.fx('knock'); await wait(1300);
-    await say('min', 'I\'ve knocked. I knocked twice.', 'Put your ear on it. Go on.');
+    await say('min', 'I’ve knocked. I knocked twice.', 'Put your ear on it. Go on.');
     $('#panel').innerHTML = ''; Snd.lev('windG', .04, 2); Snd.lev('rainG', .05, 3); note('Water, falling on water. Nothing else.'); await wait(4200); note('It smells of bread.'); await wait(3400); note(''); Snd.lev('rainG', 0, 2); Snd.lev('windG', .12, 2);
-    await say('min', 'That\'s Comrade Jin\'s buns. That\'s the one that got burnt on the side. I\'d know it anywhere.');
+    await say('min', 'That’s Comrade Jin’s buns. That’s the one that got burnt on the side. I’d know it anywhere.');
     const left = [
-      ['Do you think somebody will throw it back?', ['No.', 'You\'d hear feet. There aren\'t any feet.']],
-      [S.knows ? 'Uncle Pak. He gave you the string.' : 'The man on the bench. The one who gave you the string.', ['Is he in there?'], async () => { const a = await ask('min', '…Is he?', ['I don\'t know.', 'I don\'t think so.', '(Say nothing.)']); await say('min', ...[['Me neither. I looked in the places I could think of.'], ['No. He\'d have knocked back.'], ['He\'d have liked the kite. He\'d have said it was crooked, and then he\'d have liked it.']][a]); }],
-      ['Are you scared of anything?', ['Dogs. Big ones.', 'And when grown-ups stop in the middle of what they\'re saying. I always think they\'ve seen a dog.']]
+      ['Do you think somebody will throw it back?', ['No.', 'You’d hear feet. There aren’t any feet.']],
+      [S.knows ? 'Uncle Pak. He gave you the string.' : 'The man on the bench. The one who gave you the string.', ['Is he in there?'], async () => { const a = await ask('min', '…Is he?', ['I don’t know.', 'I don’t think so.', '(Say nothing.)']); await say('min', ...[['Me neither. I looked in the places I could think of.'], ['No. He’d have knocked back.'], ['He’d have liked the kite. He’d have said it was crooked, and then he’d have liked it.']][a]); }],
+      ['Are you scared of anything?', ['Dogs. Big ones.', 'And when grown-ups stop in the middle of what they’re saying. I always think they’ve seen a dog.']]
     ];
     while (left.length) {
       const o = left.map(l => l[0]).concat(left.length < 3 ? ['We should go back down.'] : []);
@@ -1087,9 +1087,9 @@ const D = {
       const [, l, more] = left.splice(i, 1)[0]; await say('min', ...l); if (more) await more();
     }
     Snd.fx('bell'); await wait(1500);
-    await say('min', 'That\'s Circle. We\'re really late.');
-    const k = await ask('min', 'What do I say, if they ask me?', ['Say one minute. Only that. Please, Min-ho.', 'Whatever you say, don\'t say this.', 'What do you want to say?']);
-    await say('min', ...[['One minute. Only that.', 'What if they ask why?'], ['Which bit?', 'There\'s quite a lot of it.'], ['What happened.', 'It isn\'t anything bad. It\'s just what happened.']][k]);
+    await say('min', 'That’s Circle. We’re really late.');
+    const k = await ask('min', 'What do I say, if they ask me?', ['Say one minute. Only that. Please, Min-ho.', 'Whatever you say, don’t say this.', 'What do you want to say?']);
+    await say('min', ...[['One minute. Only that.', 'What if they ask why?'], ['Which bit?', 'There’s quite a lot of it.'], ['What happened.', 'It isn’t anything bad. It’s just what happened.']][k]);
     f.talked = 1; await step('evening');
   },
   // ---- dusk ----
@@ -1098,12 +1098,12 @@ const D = {
     await say('min', 'I only said what was there.');
     const a = await ask('min', 'Was it wrong?', ['It was wonderful!', 'Everyone was so happy!', 'I was proud of you!'], null, '(Sit down next to him.)');
     if (a === 'quiet') { S.bx = share(545); render(1); music(.08, 1); note(''); f.sat = 1; await wait(3200); note('Two children are waiting for a bus. There is no bus.'); await wait(2600); }
-    await say('min', a === 'quiet' ? '…' : 'You\'re doing the voice.', 'You kept finishing my sentences.', 'They were finished, though. I\'d finished them.');
-    const b = await ask('min', 'Is it still my kite? Now that it\'s a gift?', ['It\'s everybody\'s kite!', 'It\'s in a lovely place!', 'It was always a gift!'], null, 'Yes.');
-    await say('min', b === 'quiet' ? 'All right.' : 'Oh.', 'You\'re going up there tomorrow. With the box.');
-    await say('min', 'Take this. It\'s what was left. I don\'t need it if there\'s nothing on the end.'); give('string'); Snd.fx('pop');
+    await say('min', a === 'quiet' ? '…' : 'You’re doing the voice.', 'You kept finishing my sentences.', 'They were finished, though. I’d finished them.');
+    const b = await ask('min', 'Is it still my kite? Now that it’s a gift?', ['It’s everybody’s kite!', 'It’s in a lovely place!', 'It was always a gift!'], null, 'Yes.');
+    await say('min', b === 'quiet' ? 'All right.' : 'Oh.', 'You’re going up there tomorrow. With the box.');
+    await say('min', 'Take this. It’s what was left. I don’t need it if there’s nothing on the end.'); give('string'); Snd.fx('pop');
     note(b === 'quiet' ? 'You said nothing to each other, for some time, very cheerfully.' : 'You have been given a tin! There is some rubbish in it.');
-    await say('min', 'If you see it, you don\'t have to say anything. Just see it.'); $('#panel').innerHTML = ''; await wait(1800); music(.5, .5);
+    await say('min', 'If you see it, you don’t have to say anything. Just see it.'); $('#panel').innerHTML = ''; await wait(1800); music(.5, .5);
     await say('spk', 'Good night, happy volunteers! Tomorrow Bora will carry our gift to the house on the hill. Bora is too excited to sleep, and is asleep.');
     S.next = 'end'; save(); end();
   }
@@ -1322,6 +1322,7 @@ const wideYard = S => {
   if (f.pumped && !wet && !n) s += stk('water', 486, 552, -8, 1.1, S.land === 'water' ? 'land' : '');
   return s;
 };
+
 function groupPhoto(o = {}) {
   const who = (x, y, s, w) => `<g transform="translate(${x} ${y}) scale(${s})">${Who[w]()}</g>`, v = Object.assign({ pak: 1, step: 1, num: 1, cup: 1 }, o);
   return R(0, 0, 480, 324, '#cfe0dc') + R(20, 10, 440, 236, '#e7bdb2') + [...Array(10)].map((_, i) => R(40 + i % 5 * 86, 26 + (i / 5 | 0) * 66, 52, 46, '#93a9ae', 2)).join('') + R(0, 246, 480, 78, '#c3b8a6')
