@@ -662,7 +662,8 @@ async function buildTask() {
 // ---- flying it ----
 async function flyTask(art) {
   const my = run, H = 440, W = Math.max(800, Math.round(H * innerWidth / innerHeight));
-  openOv(`<div class="pic"><canvas width="${W}" height="${H}"></canvas></div><p class="cap">“Hold it, and it climbs. Let it go, and it goes.”</p><button class="hold" id="pull"><i></i>Hold the string</button>`, 'plain fly');
+  const fine = Math.min(3, Math.max(1, innerHeight * (window.devicePixelRatio || 1) / H)), kid = async svg => { const m = new Image(); await new Promise(r => { m.onload = m.onerror = r; m.src = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="-70 -170 140 180" width="420" height="540">' + svg + '</svg>'); }); return m; }, kids = [await kid(hero()), await kid(Who.min())];
+  openOv(`<div class="pic"><canvas width="${W * fine | 0}" height="${H * fine | 0}"></canvas></div><p class="cap">“Hold it, and it climbs. Let it go, and it goes.”</p><button class="hold" id="pull"><i></i>Hold the string</button>`, 'plain fly');
   const cv = ov.querySelector('canvas'), x = cv.getContext('2d'), b = ov.querySelector('#pull');
   const img = new Image(); const loaded = new Promise(r => { img.onload = img.onerror = r; }); 
   img.src = 'data:image/svg+xml,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="-50 -64 100 124" width="300" height="372">${kiteArt('', 0)}</svg>`); await loaded;
@@ -678,7 +679,7 @@ async function flyTask(art) {
     const gust = .75 + .3 * Math.sin(t * .7) + .2 * Math.sin(t * 1.9 + 1);
     if (mode === 'fly') {
       if (down) { th += (1.28 - th) * dt * .9 * gust; len = Math.max(80, len - 24 * dt); tight = Math.min(1, tight + dt); }
-      else { const sp = Math.max(0, th - .3) * 118 * gust; len = Math.min(MAX, len + sp * dt); th -= dt * .13 * (1.35 - th * .5); if (len < MAX) tight = Math.max(0, tight - dt * 2); }
+      else { const sp = Math.max(0, th - .3) * 155 * gust; len = Math.min(MAX, len + sp * dt); th -= dt * .13 * (1.35 - th * .5); if (len < MAX) tight = Math.max(0, tight - dt * 2); }
       if (th < .34) { th = .34; if (!down && !low) { low = 1; cap('“It’s dropping! Hold it!”'); } } if (low && th > 1) { low = 0; cap('“That’s it. Now let it go a bit.”'); }
     }
     sway += dt * gust; const wob = Math.sin(sway * 1.7) * .035;
@@ -691,7 +692,7 @@ async function flyTask(art) {
     if (done()) return; requestAnimationFrame(f); }; requestAnimationFrame(f); };
   const Y = a => H - 60 - (a - cam);
   const draw = () => {
-    const h = cam + 200, low = [166, 178, 186], mid = [222, 224, 226], hi = [96, 158, 214], top = [52, 104, 176];
+    x.setTransform(fine, 0, 0, fine, 0, 0); const h = cam + 200, low = [166, 178, 186], mid = [222, 224, 226], hi = [96, 158, 214], top = [52, 104, 176];
     const c1 = h < 1500 ? lerp(low, mid, h / 1500) : h < 2200 ? lerp(mid, hi, (h - 1500) / 700) : lerp(hi, top, Math.min(1, (h - 2200) / 1000)), c0 = h < 1700 ? lerp([214, 214, 208], mid, h / 1700) : h < 2300 ? lerp(mid, [255, 226, 176], (h - 1700) / 600) : [255, 226, 176];
     const g = x.createLinearGradient(0, 0, 0, H); g.addColorStop(0, rgb(c1)); g.addColorStop(1, rgb(c0)); x.fillStyle = g; x.fillRect(0, 0, W, H);
     // the sun, which nobody has drawn a face on
@@ -704,7 +705,7 @@ async function flyTask(art) {
       x.fillStyle = '#eaf4f8'; x.fillRect(598, gy - 104 + Math.sin(t * 9) * 3, 5, 40); x.fillRect(588, gy - 92, 4, 28); x.fillRect(609, gy - 92, 4, 28);
       x.fillStyle = '#d8cdb8'; x.fillRect(530, gy - 62, W, 74); x.fillStyle = '#b0564c'; x.fillRect(522, gy - 70, W, 12);
       x.fillStyle = '#98a46c'; x.beginPath(); x.moveTo(-10, gy + 10); x.quadraticCurveTo(300, gy - 26, W + 20, gy + 2); x.lineTo(W + 20, gy + 400); x.lineTo(-10, gy + 400); x.fill();
-      [[110, '#35507e', '#2d2028'], [150, '#4a7fb0', '#33262a']].forEach(([px, c, hr]) => { x.fillStyle = c; x.fillRect(px - 8, gy - 26, 16, 22); x.fillStyle = '#f5cfb1'; x.beginPath(); x.arc(px, gy - 34, 9, 0, 7); x.fill(); x.fillStyle = hr; x.beginPath(); x.arc(px, gy - 37, 9.5, Math.PI, 0); x.fill(); x.fillStyle = '#d9322e'; x.fillRect(px - 6, gy - 27, 12, 4); });
+      kids.forEach((m, i) => { if (m.width) x.drawImage(m, 62 + i * 70, gy - 104, 91, 117); });
     }
     // cloud
     clouds.forEach(([cx, ca, r], i) => { const yy = Y(ca), xx = (cx + t * (8 + i % 5 * 3)) % (W + 200) - 100; if (yy < -260 || yy > H + 260) return; const cg = x.createRadialGradient(xx, yy, 5, xx, yy, r * 1.5); cg.addColorStop(0, 'rgba(255,255,255,.85)'); cg.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = cg; x.fillRect(xx - r * 1.5, yy - r * 1.5, r * 3, r * 3); });
@@ -1813,10 +1814,70 @@ Object.assign(D, {
 });
 end = () => {
   document.body.className = ''; music(.5, 1); const f = S.f;
-  const rows = [['Weather', 'Sunny (spare)'], ['Warmth', S.warm + '%'], ['Present', '40 of 40'], ['Volunteered', 'Willingly, yesterday'], ['Americans caught', '265, before breakfast'], ['Remainder', 'None. See drawer'], ['Rainbows', '2'], ['Trees hit by the Marshal', 'None'], ['Children on the metro', f.ninth ? 'Eight, or nine' : 'Eight'], ['Juche Tower', 'Clean, on one stone'], ['Stones moved', S.stones], ['Stones', '9'], ['Iron collected', S.kg.toFixed(1) + ' kg'], ['Pots', f.pot ? '1, delighted to help' : '1, still a pot'], ['Your fault', (FAULTS[S.got.bora] || FAULTS.hand)[0]], ['Kites', '1, given'], ['Min-ho', 'One minute late'], ['Times you hesitated', S.hes ? `${S.hes}, noted` : '0, noted'], ['Suns', '1. Please return the other']];
+  const rows = [['Weather', 'Sunny (spare)'], ['Warmth', S.warm + '%'], ['Present', '40 of 40'], ['Volunteered', 'Willingly, yesterday'], ['Americans caught', '265, before breakfast'], ['Remainder', 'None. See drawer'], ['Rabbits', f.rabbits ? f.hook ? '1,000. The hook was up' : '1,000. One box' : '1,000'], ['Rainbows', '2'], ['Trees hit by the Marshal', 'None'], ['Children on the metro', f.ninth ? 'Eight, or nine' : 'Eight'], ['Juche Tower', 'Clean, on one stone'], ['Stones moved', S.stones], ['Stones', '9'], ['Iron collected', S.kg.toFixed(1) + ' kg'], ['Pots', f.pot ? '1, delighted to help' : '1, still a pot'], ['Your fault', (FAULTS[S.got.bora] || FAULTS.hand)[0]], ['Kites', '1, given'], ['Min-ho', 'One minute late'], ['Times you hesitated', S.hes ? `${S.hes}, noted` : '0, noted'], ['Suns', '1. Please return the other']];
   $('#full').innerHTML = `<div id="end"><h1>You’ve been chosen!</h1><p>Act three is complete. Here is what happened.</p><dl>${rows.map(r => `<div><dt>${r[0]}</dt><dd>${r[1]}</dd></div>`).join('')}</dl><p>In act four you will be delighted to go up the hill.</p><button id="re">Volunteer again</button></div>`;
   $('#full').scrollTop = 0; $('#re').onclick = () => title();
 };
+
+// ======== act 3: rooms/act3-d-more.js ========
+// One more thing to play in act three: a thousand rabbits, of which there are four.
+// Schools have been told to breed a thousand rabbits each, for the army (Radio Free Asia, April 2025).
+
+NAMES.jang3 ||= ['The inspector', '검열원']; 
+Who.jang3 = (m, down) => E(0, 0, 46, 8, '#0002') + R(-17, -36, 14, 36, '#4c4a52', 4) + R(4, -36, 14, 36, '#4c4a52', 4) + R(-23, -10, 20, 11, '#231d26', 5) + R(3, -10, 20, 11, '#231d26', 5)
+  + P('M-34-136q34-12 68 0l6 102q-40 10-80 0z', '#8a7f9c') + P('M6-142q18 1 28 6l6 102q-17 4-31 5z', '#766b88') + L('M0-134v94', '#645a75', 3) + R(-26, -100, 18, 5, '#645a75', 2) + C(16, -116, 5, '#d9322e')
+  + L('M33-128q18 34-6 50', '#766b88', 17) + L('M-33-128q-20 34 2 50', '#8a7f9c', 17) + G(-6, -84, R(-20, -14, 40, 26, '#8a3b3b', 3) + R(-16, -11, 32, 20, '#fbf6ec', 1) + L('M-10-5h20M-10 2h14', '#a39a90', 2))
+  + (down ? '' : P('M-14-140l14 13 14-13z', '#f3ece2')) + E(0, down ? -158 : -166, 27, 28, '#ecc09c') + P(`M-29 ${down ? -166 : -176}q4-24 29-24t29 24q-14-9-29-9t-29 9z`, '#3b3436') + L(`M-14 ${down ? -158 : -166}h10M4 ${down ? -158 : -166}h10`, '#33222b', 2) + face(down ? -152 : -162, 27, m) + C(-9, down ? -152 : -162, 8, 'none', 'stroke="#33222b" stroke-width="2"') + C(9, down ? -152 : -162, 8, 'none', 'stroke="#33222b" stroke-width="2"');
+Bust.jang3 = '-50 -214 100 100';
+
+const FUR = [['#fffaf0', '#f0b8b0'], ['#b98a5c', '#e8b8a0'], ['#8f8a92', '#e0b0b0'], ['#4b4346', '#c08a8a']];
+const bunny = (i, k = 1, back) => { const [c, pink] = FUR[i % 4]; return `<g transform="scale(${k})">` + E(0, 0, 24, 4, '#0002') + P('M-9-30q-13-30-6-38 10 0 12 34zM9-30q13-30 6-38-10 0-12 34z', c) + (back ? '' : P('M-9-34q-7-20-4-28 5 2 6 26zM9-34q7-20 4-28-5 2-6 26z', pink)) + E(0, -13, 22, 14, c) + C(0, -25, 15, c) + (back ? C(0, -12, 7, '#fff', 'opacity=".85"') : C(-6, -26, 2.4, '#33222b') + C(6, -26, 2.4, '#33222b') + P('M-3-21h6l-3 3z', '#d97b7b') + E(-11, -20, 3.4, 2.2, '#e58f86', 'opacity=".6"') + E(11, -20, 3.4, 2.2, '#e58f86', 'opacity=".6"') + R(-12, -5, 9, 6, c, 3) + R(3, -5, 9, 6, c, 3)) + '</g>'; };
+
+// The inspector counts from the left, along the front. Bora takes the ones that have been counted round the back.
+async function rabbitTask() {
+  const N = 10, X = i => 62 + i * 70.5, LOOK = ['“A thousand,” says the inspector, “is a feeling. But I still have to feel it ten times.”', '“This one has a very familiar face.” “They’re all from one family,” says Eun-bi.', '“Did that one just run?” “They’re growing so fast,” says Teacher Yun.', '“White again. Good. White is an orderly color.”', '“This one’s out of breath.” “It’s excited to be counted.”'];
+  page2('Rabbits: 0 of 1,000', R(-1800, -900, 4400, 2400, '#a9c9d3') + R(-1800, 60, 4400, 100, '#f0dfb4') + R(-1800, 52, 4400, 10, '#b0564c') + [...Array(34)].map((_, i) => R(-900 + i * 78, 78, 40, 50, '#8ea6b0', 2)).join('') + R(-1800, 158, 4400, 1500, '#d6bf94') + R(-1800, 156, 4400, 6, '#ad9a72') + '<g id="rb"></g>', 'Ten hutches, and four rabbits. When one’s been counted, take it round the back to a hutch that hasn’t.', BTN('left', '◀', 'Left') + BTN('down', '▼', 'Duck') + BTN('a', '', 'Pick up') + BTN('right', '▶', 'Right'), '0 26 760 288');
+  ov.classList.add('own', 'rabbits'); const h = hands(), hut = [...Array(N)].map((_, i) => i < 4 ? i : -1); let bx = X(4), hold = -1, from = 0, t = 0, face3 = 1, ix = -90, at = 0, st = 'walk', st2 = 0, n = 0, moves = 0, seen = 0, wait3 = 0, look = 0, next = 9, duck = 0, want = null, wantA = 0, open = -1, lines = 0, looks = 0, end = 0;
+  mouse2((x, y, d) => { if (d) { want = x; wantA = 1; if (y > 250) { want = null; wantA = 0; } } });
+  const near = () => { const i = Math.round((bx - 62) / 70.5); return i >= 0 && i < N && Math.abs(X(i) - bx) < 30 ? i : -1; };
+  await frames(dt => {
+    h.read(); t += dt; const low = h.y > .5; duck += ((low ? 1 : 0) - duck) * Math.min(1, dt * 14); const was = bx;
+    if (h.x) want = null; if (!low) { if (h.x) bx += h.x * 285 * dt; else if (want !== null) bx += Math.max(-285 * dt, Math.min(285 * dt, want - bx)); } bx = Math.max(20, Math.min(740, bx)); if (Math.abs(bx - was) > .3) face3 = bx > was ? 1 : -1;
+    const k = near(), act = h.a || wantA && want !== null && Math.abs(want - bx) < 4; if (act) { wantA = 0; want = null; if (k >= 0) { if (hold < 0 && hut[k] >= 0) { if (open === k) cap('Not that one! He’s got his hand on it.'); else { hold = hut[k]; hut[k] = -1; from = k; Snd.fx('pop'); } } else if (hold >= 0 && hut[k] < 0) { hut[k] = hold; hold = -1; moves++; Snd.fx('peel'); } else if (hold >= 0) cap('Somebody already lives there.'); } }
+    // the inspector
+    if (look > 0) { look -= dt; if (look < 1.7 && look > .2 && duck < .55 && !end) { look = .2; seen++; Snd.fx('ri'); if (hold >= 0) { const b = [from, 0, 1, 2, 3].find(i => hut[i] < 0); hut[b] = hold; hold = -1; cap(['“What’s that you’ve got?” “A hat.” “Put it back, then. It isn’t cold.”', '“Is that a rabbit?” “It’s a volunteer.” “Then it can walk.”', '“You’re the hat girl.” The rabbit goes back where it came from.'][(seen - 1) % 3]); } else cap(['“What are you doing back there?” “Admiring the backs.”', '“You’re very tall, for a hutch.”', '“I thought I saw a girl.” “It’s a school,” says Teacher Yun.'][(seen - 1) % 3]); } if (look <= 0) next = 6.5 + n % 3 * 1.6; }
+    else if (st !== 'end' && at > 0 && (next -= dt) < 0) { look = 2.6; Snd.fx('creak'); if (looks++ < 2) cap('He’s looking up! Duck!'); }
+    else if (st === 'walk') { const to = at < N ? X(at) : 900; ix += Math.min(to - ix, 62 * dt); if (to - ix < .5) { st = 'open'; st2 = 0; open = at; Snd.fx('click'); } }
+    else if (st === 'open') { st2 += dt; if (hut[at] >= 0 && st2 > .7) { n++; st = 'count'; st2 = 0; wait3 = 0; Snd.fx('ok'); if (n === 1) cap('“One rabbit. I count in hundreds, it’s quicker. One hundred.”'); else if (n % 2 === 0) cap(LOOK[lines++ % LOOK.length]); } else if (hut[at] < 0) { wait3 += dt; if (wait3 > 1 && wait3 - dt <= 1) cap(['“This one’s empty.” “It’s shy,” says Eun-bi. “If you look at your pencil, it comes out.”', '“Nobody’s in.” “It’ll be at a meeting.”', '“Empty.” “It’s resting, from being so many.”'][at % 3]); } }
+    else if (st === 'count') { st2 += dt; if (st2 > 1.1) { open = -1; at++; if (at >= N) { st = 'end'; end = .01; } else st = 'walk'; } }
+    if (end) end += dt; head2(`Rabbits: ${(n * 100).toLocaleString('en-US')} of 1,000`);
+    const B = 176, up = look > 0 && look < 2.1, warn = look >= 2.1;
+    let s = G(bx, 222 + duck * 30, (hold >= 0 ? G(0, -146, bunny(hold, .92), `opacity="${1 - duck}"`) : '') + `<g transform="scale(${face3 * .86} ${.86 - duck * .42})">${hero()}</g>` + (hold >= 0 && duck < .3 ? L('M-24-66L-20-140M24-66L20-140', '#fffaf0', 9) : ''));
+    s += hut.map((r, i) => { const o = open === i, on = k === i && !end; return G(X(i), B, R(-33, 0, 66, 74, '#a9764c', 4) + P('M-37 3h74l-7-12h-60z', on ? '#ffd34d' : '#7d5136') + R(-26, 8, 52, 54, '#4b3324', 3) + (r >= 0 ? G(0, 60, bunny(r, .8, 0)) : '') + (o ? '' : [-18, -9, 0, 9, 18].map(q => L(`M${q} 9v52`, '#cdb98a', 1.6)).join('') + L('M-26 26h52M-26 44h52', '#cdb98a', 1.6)) + (i < at || i === at && st === 'count' ? C(24, 6, 10, '#4fb286') + L('M19 6l4 4 7-8', '#fff', 3) : '') + R(-28, 74, 9, 18, '#7d5136') + R(19, 74, 9, 18, '#7d5136') + (r >= 0 ? L(`M-16 66q6-9 12 0M4 66q6-9 12 0`, '#8fb08a', 3) : '')); }).join('');
+    s += G(ix, 312, `<g transform="scale(.92)">${Who.jang3(0, !up && !warn)}</g>` + (warn ? G(34, -186, C(0, 0, 15, '#fff8ee') + T(0, 8, 24, '?', '#d9322e')) : up ? G(34, -186, C(0, 0, 17, '#d9322e') + T(0, 9, 25, '!', '#fff')) : '') + (st === 'count' ? T(0, -204 - st2 * 14, 24, '+100', '#d9322e', 'stroke="#fff8ee" stroke-width="5" paint-order="stroke"') : ''));
+    put2('#rb', s); return end > 1.6;
+  });
+  h.off(); ov.onpointermove = ov.onpointerdown = null; Snd.fx('ok'); cap(`A thousand! The order has been carried out. So have the rabbits, ${moves} times.`); await done2('Congratulate all four'); closeOv(); return { moves, seen };
+}
+X.rabbits = async () => {
+  S.next = 'rabbits'; save();
+  await say('yun', 'All settled? Good. I didn’t see anything. I was admiring the gate.', 'Before you go. The Youth League has asked every school to raise a thousand rabbits, for the army. And today they’ve sent somebody to count ours.', 'We’ve got four.');
+  await ask('yun', 'I don’t want anybody to tell a lie, Bora. I only want the rabbits to be… very present.', ['They’re quick for their size!', 'They could each do several!', 'Like the shoes, this morning!'], 'Hana’s fed them. They think it’s a party.');
+  const r = await rabbitTask(); S.f.rabbits = 1; S.f.rseen = r.seen; warm(60); render(1); save();
+  await say('jang3', 'A thousand. The regiment will be delighted. It’s asked for four hundred of them on Friday.'); await say('yun', 'We’ve only… just got to know them.'); await say('jang3', 'Send what you can carry. Write four hundred on the box.');
+  await say('hana', 'Bora? What are they volunteering for?'); await ask('yun', 'It’s a great honor, Hana. They’re going to keep a soldier’s ears warm.', ['They’ll like that.', 'All of them?', 'I’ll go and shut the hutches.'], 'She has understood it. Look at her. Quick, somebody, ask her what seven eights are.');
+  S.next = 'latch'; save(); await X.latch();
+};
+// Four hutches, one hook each. Nobody asks what you did about it, and nobody ever will.
+X.latch = async () => {
+  await wait(500); page2('', R(-1800, -900, 4400, 2400, '#8f8672') + R(-1800, 250, 4400, 1400, '#a8966f') + '<g id="rl"></g>', 'There’s a hook on the hutch. It goes up as easily as it goes down.', BTN('up', '▲', 'Lift it') + BTN('down', '▼', 'Leave it down'));
+  ov.classList.add('own', 'still'); const draw = o => put2('#rl', R(180, 20, 400, 232, '#8a6444', 6) + P('M160 26h440l-24-40H184z', '#6b4a34') + R(206, 48, 348, 180, '#3f2c22', 4) + [0, 1, 2, 3].map(i => G(252 + i * 86, 224, bunny(i, 1.5))).join('') + (o ? '' : [...Array(12)].map((_, i) => L(`M${222 + i * 29} 48v180`, '#c9b88f', 2.4)).join('') + L('M206 108h348M206 168h348', '#c9b88f', 2.4)) + G(566, 138, C(0, 0, 6, '#33302e') + L(o ? 'M0 0l14-26' : 'M0 0h-26v8', '#33302e', 5)));
+  draw(0); const h = hands(); let k = -1, t = 0; await frames(dt => { h.read(); t += dt; if (t > .6 && h.dir) k = h.dir === 'up' ? 1 : h.dir === 'down' ? 0 : -1; return k >= 0; }); h.off(); q2('.moves').innerHTML = ''; Snd.fx(k ? 'click' : 'pop');
+  if (k) { draw(1); q2('.cap').textContent = 'Nobody comes out. It’s warm in there, and there’s cabbage. But it’s up.'; } else q2('.cap').textContent = 'It’s a good hook.';
+  S.f.hook = k; save(); await wait(3600); ov.className = ''; closeOv(); S.next = ''; save(); await X.toBank();
+};
+X.toBank = async () => { await say('yun', 'Down to the embankment, then. You volunteered for stones, and iron. Wear your scarf up. There’s a… lot of sunshine coming off that river.'); await go('bank', 420); note('The embankment! Help wherever you like, as long as it’s all of it.'); };
+D.yun = (old => async function () { const f = S.f; if (S.scene === 'class' || !f.count || !f.market || f.rabbits) return old.call(this); await X.rabbits(); })(D.yun);
 
 // ======== joined game ========
 const ownTitle = title, ownEnd = end;

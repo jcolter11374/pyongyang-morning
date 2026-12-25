@@ -1,4 +1,10 @@
 export default [
+  ['js/tasks3.js', `Math.max(0, th - .3) * 118 * gust`, `Math.max(0, th - .3) * 155 * gust`],
+  // The kite: drawn as sharply as the window allows, and flown by the real Bora and the real Min-ho.
+  ['js/tasks3.js', `openOv(\`<div class="pic"><canvas width="\${W}" height="\${H}"></canvas></div><p class="cap">“Hold it, and it climbs.`, `const fine = Math.min(3, Math.max(1, innerHeight * (window.devicePixelRatio || 1) / H)), kid = async svg => { const m = new Image(); await new Promise(r => { m.onload = m.onerror = r; m.src = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="-70 -170 140 180" width="420" height="540">' + svg + '</svg>'); }); return m; }, kids = [await kid(hero()), await kid(Who.min())];
+  openOv(\`<div class="pic"><canvas width="\${W * fine | 0}" height="\${H * fine | 0}"></canvas></div><p class="cap">“Hold it, and it climbs.`],
+  ['js/tasks3.js', `    const h = cam + 200, low = [166, 178, 186]`, `    x.setTransform(fine, 0, 0, fine, 0, 0); const h = cam + 200, low = [166, 178, 186]`],
+  ['js/tasks3.js', /\[\[110, '#35507e', '#2d2028'\][^\n]*/, `kids.forEach((m, i) => { if (m.width) x.drawImage(m, 62 + i * 70, gy - 104, 91, 117); });`],
   ['js/tasks3.js', `It sends one persimmon to a Special Guest.`, `It sends one persimmon to the Marshal.`],
   // Bora still has Pak's letter from act one.
   ['js/game3.js', `  thread: ['A loose thread'`, `  letter: ['A letter', () => 'It came back marked "no such sender". It is having a rest from being sent.'],\n  thread: ['A loose thread'`],
