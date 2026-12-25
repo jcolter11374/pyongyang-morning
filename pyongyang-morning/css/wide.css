@@ -116,3 +116,15 @@ body.dark .talk .who small{display:none}
 #cover .page:has(#acts:not([hidden])) p,#cover .page:has(#acts:not([hidden])) .ko{display:none}
 #cover #acts,.hh #cover #acts{grid-template-columns:repeat(2,minmax(0,1fr));margin-top:1.8vh;gap:1.2vh .8vw;padding:0;background:none}#cover #acts [data-n],.hh #cover #acts [data-n]{padding:.7vh .8vw;grid-template-columns:2.6vw minmax(0,1fr);gap:.7vw;font-size:max(15px,min(1.5vw,4vh));line-height:1.2}#cover #acts b{font-size:max(20px,2.2vw)}
 .xs #cover .page>div,.xs #cover .page.act>div{width:70vw}.xs #cover .page.act>div{width:57vw}.xs #cover svg.bg{width:126vw;left:36.7vw;height:84vw}.xs #cover .page:has(#acts:not([hidden]))>div{width:136vw;z-index:1}.xs #cover #acts{grid-template-columns:repeat(3,minmax(0,1fr))}.xs #cover #acts [data-n]{grid-template-columns:30px minmax(0,1fr)}.xs #cover h1,.xs #cover .act h1{font-size:34px}}
+/* A low, wide window (the Retroid with the browser's bars showing): the words and the buttons side by side in one row, so that the picture gets the height. */
+@media(min-aspect-ratio:2/1){
+#ov.own .cap:not(:has(+.moves[hidden])):not(:has(+.moves:empty)){left:1.2vw;translate:0;bottom:calc(11px*var(--u));width:auto;max-width:47vw;min-height:calc(44px*var(--u));box-sizing:border-box;display:flex;align-items:center;font-size:calc(17px*var(--u));line-height:1.22}
+#ov.own .cap:not(:has(+.moves[hidden])):empty{display:none}
+#ov.own .moves,#ov.own.draw3 .moves,#ov.confess .moves,#ov.register .moves,#ov.paw .moves:has(button:nth-child(3)),#ov.weigh .moves,#ov.peek .moves:not([hidden]){left:auto;right:1.2vw;translate:0;width:49vw}
+#ov.own .moves:has(button.full:only-child){width:max-content}
+#ov.own .moves button{font-size:calc(16px*var(--u));padding:0 .25em}
+#ov.own .call{left:1.2vw;right:auto;width:max-content;max-width:60vw;text-align:left}#ov.own .call b{max-width:100%}#ov.own.sort4 .scene{top:calc(74px*var(--u))}#ov.own:is(.seat5,.strike5,.smile5,.confess,.weep6,.tear6,.stay6,.lights6,.pick,.bath) .scene{top:calc(54px*var(--u))}#ov.tea .scene{top:calc(16px*var(--u));bottom:calc(62px*var(--u))}#ov.cert .paper,#ov.desk .sheet{bottom:calc(60px*var(--u))}#ov.clapping .lvl{bottom:calc(62px*var(--u))}
+}
+/* the button that A does, marked like the arrows */
+#ov.own .moves button[data-m=a]:not(:has(i))::before{content:"●";color:#d9322e;margin-right:.4em;font-size:.8em}
+#ov.own.still .moves button[data-m=a]:not(:has(i))::before{color:#fff}

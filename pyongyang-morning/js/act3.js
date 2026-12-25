@@ -1216,7 +1216,7 @@ const wideApt = S => {
   s += G(400, 14, R(1156, 306, 190, 11, '#8a5c3b', 3) + L('M1174 317v20M1328 317v20', '#6d4a2e', 6) + [1184, 1222].map(x => P(`M${x - 17} 284h34q-2 21-12 21h-10q-10 0-12-21z`, '#f4efe6') + L(`M${x - 15} 291h30`, '#6fa3b8', 2.5)).join('') + [0, 1, 2].map(i => E(1272, 302 - i * 6, 24, 5, i % 2 ? '#e4d9c9' : '#f4efe6')).join('') + R(1310, 272, 22, 33, '#cc8b82', 6) + R(1313, 266, 16, 8, '#a65f3c', 3));
   // the lamp, for show
   s += L('M1100-10V96', '#5b4a44', 3) + P('M1066 118q4-26 34-26t34 26z', '#d9695f') + C(1100, 121, 9, n && !d ? '#fff3c4' : '#d8d0c4') + (n && !d ? C(1100, 124, 90, 'url(#cn)') : '');
-  if (f.ri1 && S.day === 1 && !n) s += G(1140, 560, Who.ri(1));
+  if (f.ri1 && S.day === 1 && !n) s += G(856, 560, Who.ri(1));
   // Grandma and the table
   s += E(1562, 566, 200, 16, '#0002') + HS('gran', 'Grandma Sun-hee', E(1460, 548, 96, 14, '#8c4a5c') + G(1460, 546, `<g class="gran"><g transform="scale(1.06)">${Who.gran(d)}</g></g>`)) + (S.temp < 12 && !f.end ? fog(1488, 412) : '');
   s += HS('table', 'Low table', R(1572, 534, 15, 40, '#6b3f28', 3) + R(1736, 534, 15, 40, '#6b3f28', 3) + R(1552, 518, 222, 19, '#8f5638', 7) + R(1552, 518, 222, 7, '#b0724f', 3));
@@ -1498,12 +1498,14 @@ registerTask = async function () {
     if (look && !eyes && once(seen, 'l' + look[0])) cap('Teacher Yun is about to look up. Stand still.');
     q2('#rw').setAttribute('transform', `translate(${380 - cam} 0)`); shout -= dt;
     put2('#yn', G(380 + Math.max(-300, Math.min(300, (X(n) - cam) * .3)), 236, R(-52, -22, 104, 40, '#a9764c', 3) + G(0, -22, `<g transform="scale(.94)">${Who.yun(eyes ? 0 : 1)}</g>`) + (eyes ? G(40, -80, R(-26, -4, 52, 8, '#d9322e', 2)) : R(-42, -204, 84, 62, '#d9322e', 4) + T(0, -166, 21, '출석', '#fff8ee') + C(-42, -170, 7, '#eec4a4') + C(42, -170, 7, '#eec4a4'))));
-    put2('#bo', G(380 + x - cam, 322 - Math.abs(v ? Math.sin(t * 15) * 7 : 0), `<g transform="scale(${v < 0 ? -.98 : .98} .98)">${hero()}</g>`) + (shout > 0 ? G(380 + x - cam + 66, 178, C(0, 0, 0, '') + P('M-54-26h108q14 0 14 14v24q0 14-14 14H-36l-22 18 6-18q-16 0-16-14v-24q0-14 14-14z', '#fffdf8') + T(0, 8, 21, '네!', '#d9322e')) : '')); return false;
+    put2('#bo', G(380 + x - cam, 322 - Math.abs(v ? Math.sin(t * 15) * 7 : 0), `<g transform="scale(${v < 0 ? -.98 : .98} .98)">${hero()}</g>`) + (shout > 0 ? G(380 + x - cam + 30, 176, '<g transform="scale(.6)">' + P('M-54-26h108q14 0 14 14v24q0 14-14 14H-36l-22 18 6-18q-16 0-16-14v-24q0-14 14-14z', '#fffdf8') + T(0, 9, 26, '네!', '#d9322e') + '</g>') : '')); return false;
   });
   h.off(); ov.onpointermove = ov.onpointerdown = null; Snd.fx('ok'); head2('Forty of forty'); cap('Full attendance, by thirty-six children! Five of them were you.'); await done2('Hooray!'); closeOv();
 };
 
 // ---- soldier sums ----
+const sumRoom = () => wall3('#efdfb2', '#c49a5a', 232) + R(-6, -300, 772, 524, '#8a5c3b', 4) + R(4, -300, 752, 512, '#2f5a50') + R(-1800, 226, 4400, 8, '#a9824a') + G(-96, 262, `<g transform="scale(1.02)">${Who.yun()}</g>`)
+  + G(862, 246, R(-9, -500, 18, 420, '#5d5560') + R(-44, -84, 88, 84, '#55505e', 8) + R(-26, -60, 52, 36, '#26222c', 5) + P('M-12-28q-4-18 12-28 14 12 10 28z', '#f0913e')) + G(-236, 60, R(-44, -40, 88, 120, '#fffaf0', 4) + T(0, 0, 40, '7', '#d9322e') + T(0, 40, 19, '10월', '#3a2430'));
 async function sumsTask() {
   const heroes = { 3: [210, 420, 630], 4: [190, 350, 510, 670], 1: [420] }, kids = ['eunbi', 'chol', 'min', 'hana'], DR = 66;
   const Q = [
@@ -1513,7 +1515,7 @@ async function sumsTask() {
   ];
   for (let i = 0; i < 2; i++) {
     const [q, H, N, each] = Q[i], xs = heroes[H], got = Array(H).fill(0); let sel = 0, left = N, put = 0, extra = 0, t = 0, over = 0, gone = 0;
-    page2('Soldier sums', wall3('#2f5a50', '#c49a5a', 232) + R(-1800, 226, 4400, 10, '#8a5c3b') + T(400, 22, 22, q, '#f4f1e4') + '<g id="sm"></g>', i ? 'Go on. It comes out just the same.' : 'Give each hero the same number. They’re only cardboard. They come back every year.', BTN('left', '◀', 'Left') + BTN('a', '', 'Give him one') + BTN('right', '▶', 'Right')); ov.classList.add('sums'); const h = hands();
+    page2('Soldier sums', sumRoom() + T(400, 22, 22, q, '#f4f1e4') + '<g id="sm"></g>', i ? 'Go on. It comes out just the same.' : 'Give each hero the same number. They’re only cardboard. They come back every year.', BTN('left', '◀', 'Left') + BTN('a', '', 'Give him one') + BTN('right', '▶', 'Right')); ov.classList.add('sums'); const h = hands();
     const no = ['Eun-bi: “Three each. If I have four, I’m greedy, and heroes aren’t.”', 'Chol: “I’ve got my three. I’m tired from catching them.”', 'Min-ho: “Then I’d have more than Eun-bi. She’d write it down.”']; let nx = 0;
     const spots = () => extra ? [DR, ...xs] : xs, draw = () => put2('#sm', (extra ? G(DR, 262, R(-52, -58, 104, 72, '#8a5c3b', 4) + R(-44, -50, 88, 50 , '#a9764c', 3) + C(0, -26, 6, '#e8c867') + (gone ? [-26, 0, 26].map((k, j) => G(k, -48, `<g transform="scale(.42)">${yank({ scarf: j === 1 })}</g>`)).join('') + R(-48, -52, 96, 10, '#8a5c3b', 3) : '')) + T(DR, 296, 15, 'chalk', '#3a2430') : '')
       + xs.map((x, k) => { const w = kids[k]; return man(x, 254, w, .92) + [...Array(got[k])].map((_, j) => G(x - 42 + j % 4 * 28, 304 + (j / 4 | 0) * 14, `<g transform="scale(.5)">${yank({ patch: j % 3 === 1 })}</g>`)).join(''); }).join('')
@@ -1530,7 +1532,7 @@ async function sumsTask() {
     h.off(); Snd.fx('ok'); head2(i ? 'Three each, exactly' : 'Four each'); cap(i ? 'He isn’t alone in there. There are eight more from other years, and somebody has given one of them a scarf.' : 'Yun: “Correct. And what do we feel about them?” All: “Hatred!” Hana has made hers sit down, because he looked tired.'); await done2(i ? 'Shut the drawer' : 'Next sum');
   }
   // two hundred and sixty-five
-  const [q] = Q[2]; page2('Before breakfast', wall3('#2f5a50', '#c49a5a', 232) + R(-1800, 226, 4400, 10, '#8a5c3b') + '<g id="sm"></g>', q + ' You be the hero. Hold out your arms.', BTN('left', '◀', 'Left') + BTN('right', '▶', 'Right')); ov.classList.add('sums'); const h = hands();
+  const [q] = Q[2]; page2('Before breakfast', sumRoom() + '<g id="sm"></g>', q + ' You be the hero. Hold out your arms.', BTN('left', '◀', 'Left') + BTN('right', '▶', 'Right')); ov.classList.add('sums'); const h = hands();
   let x = 380, n = 0, t = 0, next = 0, fall = [], miss = 0, to = null, pile = 0; mouse2(mx => to = mx);
   await frames(dt => {
     h.read(); t += dt; if (h.x) { to = null; x += h.x * 430 * dt; } else if (to !== null) x += Math.max(-430 * dt, Math.min(430 * dt, to - x)); x = Math.max(40, Math.min(720, x));

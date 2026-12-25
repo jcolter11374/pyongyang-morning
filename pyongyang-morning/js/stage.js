@@ -15,6 +15,7 @@
   const scene = () => { const g = Game.running(), s = g && g.root.querySelector('#scroll'); return s && s.firstElementChild; };
   Game.far = () => { const v = scene(); return v && +v.dataset.far || 0; };                     // nobody walks past this point
   Game.width = () => { const v = scene(); return v && +v.dataset.w || 1000; };
+  const tops = new WeakMap(), leaders = v => { const p = v.querySelector('[data-h="portraits"],[data-h="ports"],[data-h="dports"]'); if (!p) return 0; if (!tops.has(p)) tops.set(p, p.getBBox().y); return tops.get(p); };
   function look(t) {
     requestAnimationFrame(look); ask(); const dt = Math.min(.05, (t - last) / 1000), v = scene(), w = v && +v.dataset.w; last = t;
     if (Game.full) return Game.wide(true);                     // a set piece has the whole window
@@ -22,10 +23,12 @@
     const g = Game.running(), S = g.game.bridge.S(), W = innerWidth, H = innerHeight, talk = g.root.querySelector('#panel .talk'), ov = g.root.querySelector('#ov'), b = v.querySelector('#bora');
     if (!talk && Game.lookAt !== null) Game.lookAt = null;
     let x = S.bx * w / 1000; if (b) { const m = getComputedStyle(b).transform.match(/matrix\(([^)]+)\)/); if (m) x = +m[1].split(',')[4]; }
-    const near = Game.close, tall = near ? near.h : Math.min(600, Math.max(470, 800 * H / W)), ease = k => cam === null ? 1 : 1 - Math.exp(-dt * k);
+    const near = Game.close, under = talk && ov.hidden ? talk.parentElement.getBoundingClientRect().top : 0, top = under ? leaders(v) : 0;
+    // while somebody talks, the leaders on the wall are whole: nobody crops a portrait
+    const tall = near ? near.h : Math.max(Math.min(600, Math.max(470, 800 * H / W)), top ? Math.min(700, (614 - top) * H / under) : 0), ease = k => cam === null ? 1 : 1 - Math.exp(-dt * k);
     zoom = cam === null ? tall : zoom + (tall - zoom) * ease(4); const s = Math.max(H / zoom, W / w), vw = W / s, vh = H / s;
     if (near) x = near.x; else if (Game.lookAt !== null) x = clamp((x + Game.lookAt) / 2, x - vw / 2 + 90, x + vw / 2 - 90);
-    const box = talk && ov.hidden ? (H - talk.parentElement.getBoundingClientRect().top) / s - 34 : 0; lift += ((near ? near.y : Math.max(0, box)) - lift) * ease(7);
+    const box = under ? (H - under) / s - 34 : 0; lift += ((near ? near.y : Math.max(0, box)) - lift) * ease(7);
     const to = clamp(x - vw / 2, 0, w - vw); cam = cam === null ? to : clamp(cam + (to - cam) * ease(5), 0, Math.max(0, w - vw));
     v.style.width = w * s + 'px'; v.style.height = FLOOR * s + 'px'; v.style.transform = `translate3d(${-cam * s}px,${-(FLOOR - vh + lift) * s}px,0)`;
   }
