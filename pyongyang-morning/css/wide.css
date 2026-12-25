@@ -83,7 +83,7 @@ html.wide,html.wide body{overflow:hidden}
 #ov.desk{background:#a87a4c}#ov.desk .sheet{position:absolute;inset:calc(62px*var(--u)) 0 calc(112px*var(--u));display:grid;place-items:center}#ov.desk .ink{box-sizing:border-box;width:min(94vw,calc(780px*var(--u)));padding:calc(16px*var(--u)) calc(30px*var(--u));background:#fffaf0;color:#3a3f6b;font:400 calc(21px*var(--u))/1.62 "Gowun Batang",serif;rotate:-.6deg;box-shadow:0 5px 0 #0002}
 #ov.desk .slip{display:inline-block;padding:0 .45em;margin:0 .1em;line-height:1.35;background:#ffe9a8;color:#d9322e;font:400 .94em Jua,sans-serif;rotate:-1deg;box-shadow:0 1px 0 #0003}#ov.desk .slip.now{outline:none;background:#ffd34d;color:#3a2430;scale:1.08;animation:pop .2s}#ov.desk .slip.now.raw{background:#fff;color:#3a3f6b;font-family:"Gowun Batang",serif;box-shadow:0 0 0 3px #ffd34d}
 #ov.own .cap.air{background:#26324d;color:#e8f0ff;font-family:"Gowun Batang",serif}
-#ov.own.dark,.wide body.dark #ov.own{background:#17131f}#ov.own.still.dark .cap{color:#cfc8dc}#ov.own.still.dark .moves button{background:#3b3049}
+#ov.own.dark,.wide body.dark #ov.own{background:#17131f}#ov.own.still.dark .cap{color:#e9e2f2;background:#2c2540}#ov.own.still.dark .moves button{background:#3b3049}
 /* ======== Mansu Hill ======== */
 #ov.photo .vf{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}#ov.photo .flash{position:absolute;inset:0;z-index:3;background:#fff;opacity:0;pointer-events:none}#ov.photo .flash.go{animation:flash .5s}@keyframes flash{0%{opacity:1}100%{opacity:0}}
 .bird{animation:cl .5s infinite}
@@ -104,6 +104,8 @@ body.dark .talk .who small{display:none}
 .wide #hud h1.take,.wide #hud h1.rip{display:block;flex:none;width:auto;height:34px;padding:0 14px;margin:0;border-radius:17px;background:#fff8f4;color:#d9322e;font-size:18px;line-height:34px}
 /* The page at the end of an act: two columns, so that a wide screen shows all of it at once. */
 @media(min-width:700px) and (min-aspect-ratio:5/4){#end{max-width:min(94vw,170vh);padding:2.6vh 0 1vh!important;text-align:left}#end h1{font-size:7.6vh}#end>p{margin:.4vh 0;font-size:max(12px,2.8vh)}#end dl{display:grid;grid-template-columns:1fr 1fr;gap:0 4vh;margin:1.6vh 0;padding:.6vh 3vh;border-radius:2.6vh}#end dl div{padding:.95vh 0;font-size:max(11.5px,2.6vh);line-height:1.25;align-items:baseline}#end dl div:nth-last-child(2):nth-child(odd){border:0}#end button{margin:.4vh 1vh 0 0;padding:1.5vh 2.6vh;font-size:max(13px,2.9vh)}}
+/* a low, wide window has the width for three columns, and not the height for two */
+@media(min-width:700px) and (min-aspect-ratio:2/1){#end{max-width:96vw}#end dl{grid-template-columns:repeat(3,minmax(0,1fr));gap:0 1.6vw}}
 /* The title and the act cards on a wide window: words on the left, the neighbors on the right, nothing on top of anybody. */
 @media(min-aspect-ratio:13/10){
 #cover .page,.hh #cover .page,.hh #cover .page.act{--c:max(1vw,1.2vh);justify-items:start;align-content:center;padding:2vh 2.4vw}
@@ -123,7 +125,7 @@ body.dark .talk .who small{display:none}
 #ov.own .moves,#ov.own.draw3 .moves,#ov.confess .moves,#ov.register .moves,#ov.paw .moves:has(button:nth-child(3)),#ov.weigh .moves,#ov.peek .moves:not([hidden]){left:auto;right:1.2vw;translate:0;width:49vw}
 #ov.own .moves:has(button.full:only-child){width:max-content}
 #ov.own .moves button{font-size:calc(16px*var(--u));padding:0 .25em}
-#ov.own .call{left:1.2vw;right:auto;width:max-content;max-width:60vw;text-align:left}#ov.own .call b{max-width:100%}#ov.own.sort4 .scene{top:calc(74px*var(--u))}#ov.own:is(.seat5,.strike5,.smile5,.confess,.weep6,.tear6,.stay6,.lights6,.pick,.bath) .scene{top:calc(54px*var(--u))}#ov.tea .scene{top:calc(16px*var(--u));bottom:calc(62px*var(--u))}#ov.cert .paper,#ov.desk .sheet{bottom:calc(60px*var(--u))}#ov.clapping .lvl{bottom:calc(62px*var(--u))}
+#ov.own .call{left:1.2vw;right:auto;width:max-content;max-width:60vw;text-align:left}#ov.own .call b{max-width:100%}#ov.own.sort4 .scene{top:calc(74px*var(--u))}#ov.own:is(.seat5,.strike5,.smile5,.confess,.weep6,.tear6,.stay6,.lights6,.frame6,.bow6,.hum6,.pick,.bath) .scene{top:calc(54px*var(--u))}#ov.tea .scene{top:calc(16px*var(--u));bottom:calc(62px*var(--u))}#ov.cert .paper,#ov.desk .sheet{bottom:calc(60px*var(--u))}#ov.clapping .lvl{bottom:calc(62px*var(--u))}
 }
 /* the button that A does, marked like the arrows */
 #ov.own .moves button[data-m=a]:not(:has(i))::before{content:"●";color:#d9322e;margin-right:.4em;font-size:.8em}

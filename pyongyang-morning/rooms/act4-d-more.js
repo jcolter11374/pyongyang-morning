@@ -10,17 +10,17 @@ const SEW = { patch: [
 ], folk: { shin: 120, cook: 250, bora: 380, jang: 510, doo: 640, yun: 760 }, name: { jang: 'Jang', cook: 'Ok-ja', doo: 'Mr. Do', shin: 'Shin', yun: 'Han' } };
 async function sewTask(sewn, till) {
   const ST = 12, px = i => 65 + i * 126, art = { shin: () => Who.shin(), cook: () => Who.cook(), jang: () => Who.jang(), doo: () => Who.doo(), yun: () => (Who.han || Who.yun)(), bora: () => hero() };
-  page2('', R(-1800, -900, 4400, 2400, '#2f2938') + [...Array(80)].map((_, i) => R(-700 + i % 20 * 110 + (i / 20 | 0) % 2 * 55, -190 + (i / 20 | 0) * 92, 104, 86, '#393145', 16)).join('') + '<g id="qf"></g><g id="qq"></g>', sewn.length ? 'What else?' : 'The quilt has come undone at the patches. You can sew, and you can ask. It doesn’t go anywhere.', '', '0 0 760 330');
-  ov.classList.add('own', 'still', 'dark', 'sew4'); const buttons = () => { q2('.moves').innerHTML = BTN('left', '◀', '') + BTN('up', '▲', 'Needle up') + BTN('down', '▼', 'Needle down') + BTN('right', '▶', '') + (sewn.length >= 3 ? BTN('a', '', 'Just sit') : ''); h.on(); };
-  const h = hands(); buttons(); let sel = QUIET.findIndex(q => !sewn.includes(q[0])), k = 0, up = 1, needle = 0, t = 0, who = '', lines = null, li = 0, shown = 0, goal = 0, hold = 0, rest = 0; const did = sewn.length;
+  page2('', R(-1800, -900, 4400, 2400, '#2f2938') + [...Array(80)].map((_, i) => R(-700 + i % 20 * 110 + (i / 20 | 0) % 2 * 55, -190 + (i / 20 | 0) * 92, 104, 86, '#393145', 16)).join('') + '<g id="qf"></g><g id="qq"></g>', '', '', '0 -14 760 344'); head2(sewn.length ? '' : 'Mend a patch, and they’ll talk');
+  ov.classList.add('own', 'still', 'dark', 'sew4'); const buttons = () => { q2('.moves').innerHTML = BTN('left', '◀', '') + BTN('up', '▲', 'Needle up') + BTN('down', '▼', lines ? 'Needle down' : 'Sew: ask') + BTN('right', '▶', '') + (sewn.length >= 3 ? BTN('a', '', 'Just sit') : ''); h.on(); };
+  const h = hands(); let sel = QUIET.findIndex(q => !sewn.includes(q[0])), k = 0, up = 1, needle = 0, t = 0, who = '', lines = null, li = 0, shown = 0, goal = 0, hold = 0, rest = 0; const did = sewn.length;
   const ask4 = () => cap(sewn.includes(QUIET[sel][0]) ? 'That one’s mended.' : `“${QUIET[sel][1]}”`), c = q2('.cap'), put = (s, n) => { const a = document.createElement('span'), b = document.createElement('span'); a.textContent = s.slice(0, n); b.textContent = s.slice(n); b.style.opacity = 0; const o2 = document.createElement('span'); o2.append(a, b); c.replaceChildren(o2); };
-  mouse2((x, y, dn) => { if (!dn || lines) return; const i = Math.round((x - 65) / 126); if (y > 175 && i >= 0 && i < 6) { sel = i; ask4(); } }); let sits = 0;
+  mouse2((x, y, dn) => { if (!dn || lines) return; const i = Math.round((x - 65) / 126); if (y > 175 && i >= 0 && i < 6) { sel = i; ask4(); } }); let sits = 0; buttons(); ask4();
   await frames(dt => {
     h.read(); t += dt; needle += ((up ? 0 : 1) - needle) * Math.min(1, dt * 16);
     if (!lines) {
       if (h.dir === 'left' || h.dir === 'right') { let n = sel; do n = (n + (h.dir === 'left' ? 5 : 1)) % 6; while (sewn.includes(QUIET[n]?.[0])); sel = n; ask4(); Snd.fx('click'); }
       if (h.a && sewn.length >= 3 && t > .5) { sits = 1; return true; }
-      if ((h.dir === 'up' || h.dir === 'down') && t > .5 && !sewn.includes(QUIET[sel][0])) { lines = QUIET[sel][2].flatMap(([w, ...l]) => l.map(x => [w, x])); li = -1; goal = shown = 0; k = 0; hold = 0; up = h.dir === 'up'; }
+      if ((h.dir === 'up' || h.dir === 'down') && t > .5 && !sewn.includes(QUIET[sel][0])) { lines = QUIET[sel][2].flatMap(([w, ...l]) => l.map(x => [w, x])); li = -1; goal = shown = 0; k = 0; hold = 0; up = h.dir === 'up'; head2(''); q2('[data-m=down]').lastChild.textContent = 'Needle down'; }
     }
     if (lines) {
       // a stitch: the needle goes the other way from last time
@@ -33,8 +33,9 @@ async function sewTask(sewn, till) {
       hold -= dt; if (lines && li >= 0) { shown = Math.min(goal, shown + dt * 46); put(`${SEW.name[who]}: “${lines[li][1]}”`, SEW.name[who].length + 3 + Math.ceil(shown) + (shown >= lines[li][1].length ? 1 : 0)); }
       q2('.moves').querySelectorAll('button').forEach(b => b.classList.toggle('hint', b.dataset.m === (up ? 'down' : 'up')));
     }
+    if (!lines && !rest) q2('.moves').querySelectorAll('button').forEach(b => b.classList.toggle('hint', b.dataset.m === 'down'));
     const all = lines ? lines.reduce((a, l) => a + Math.ceil(l[1].length / 24), 0) : 1;
-    put2('#qf', Object.entries(SEW.folk).map(([w, x]) => G(x, 214 + (w === who ? Math.sin(t * 7) * 1.5 : 0), `<g transform="scale(${w === 'bora' ? 1.02 : .98})" opacity="${w === who || w === 'bora' ? 1 : .55}">${art[w]()}</g>`)).join(''));
+    put2('#qf', Object.entries(SEW.folk).map(([w, x]) => G(x, 214 + (w === who ? Math.sin(t * 7) * 1.5 : 0), `<g transform="scale(${w === 'bora' ? 1.02 : w === 'doo' ? .9 : .98})" opacity="${w === who || w === 'bora' ? 1 : .55}">${art[w]()}</g>`)).join(''));
     put2('#qq', P('M-700 206q380-32 640-10 120-22 220-6 110 14 220-4 110-16 220 4 100 14 220-6 300-20 700 14v300H-700z', '#463c55') + QUIET.map((q, i) => {
       const ok = sewn.includes(q[0]), on = i === sel && !rest, n = ok ? ST * 2 + 14 : lines && on ? Math.round(k / all * (ST * 2 + 14)) : 0, X = px(i), Y = 254, w = 104, hh = 92, per = 2 * (w + hh), open = !ok && !(lines && on);
       const st = [...Array(n)].map((_, j) => { let d = (j + .5) / (ST * 2 + 14) * per, a, b, v = 0; if (d < w) { a = -w / 2 + d; b = -hh / 2; } else if ((d -= w) < hh) { a = w / 2; b = -hh / 2 + d; v = 1; } else if ((d -= hh) < w) { a = w / 2 - d; b = hh / 2; } else { a = -w / 2; b = hh / 2 - (d - w); v = 1; } return v ? L(`M${a - 5} ${b}h10`, '#e9dfe6', 2.500) : L(`M${a} ${b - 5}v10`, '#e9dfe6', 2.500); }).join('');

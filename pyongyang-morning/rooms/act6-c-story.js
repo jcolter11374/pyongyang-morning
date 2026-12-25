@@ -27,7 +27,7 @@ Object.assign(X, {
     await say('dir', 'Now, that chair’s for the Marshal. He’s never come up to a roof, but it’s there on every one, in case. There’s a bell in the cushion.'); await wait(1500); Snd.fx('ok');
     await say('spk', 'The Marshal’s seat is occupied! The seat reports a weight of four kilos, and tremendous warmth! Long life! Long life!');
     await say('ri', is('blank') ? 'I’m only a resident. But there’s someone in that chair.' : 'There’s… someone in the Marshal’s seat.'); await say('jin', 'Everybody down. It’s rung. If it’s rung, we bow. I’m not finding out what happens if we don’t.');
-    note('Everybody is bowing.'); Snd.fx('nabi'); await wait(1900);
+    S.f.bow = await bowTask(); render(1);
     await say('dir', 'Small. Good whiskers. Doesn’t acknowledge anybody. Keep rolling, it’s the best likeness we’ve had.');
     note('The Marshal’s seat was filled at last! Building 14 bowed for a whole minute!'); warm(300); return X.power();
   },

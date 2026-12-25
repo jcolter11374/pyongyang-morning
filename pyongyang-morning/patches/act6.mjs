@@ -41,4 +41,6 @@ export default [
   ['js/game.js', `['Tears', 'Happy ones']`, `['Tears', 'In time, except for one']`],
   ['js/game.js', `['I went in the house on the hill. There\\'s nobody there.', ['…No. I don\\'t suppose there is.', 'All my life I\\'ve kept my voice down for them.']]`, `S.f.house === 0 ? ['Did you mind, about the house? That there\\'s nobody?', ['I\\'ve been turning it over all evening.', 'All my life I\\'ve kept my voice down for them.']] : ['I went in the house on the hill. There\\'s nobody there.', ['…No. I don\\'t suppose there is.', 'All my life I\\'ve kept my voice down for them.']]`],
   ['js/game.js', `await say('jin', 'That\\'s the lot, then. They even took the string.');`, `await say('jin', 'That\\'s the lot, then. They even took the string.', 'The hotel\\'s gone out as well. A hundred and five floors, and nobody had to be woken.');`],
+  // the song is hummed, not clicked through
+  ['js/game.js', /const lines = \[\['Grandma hums it\.[\s\S]*?await press\(b\.firstChild\); \}\n    await wait\(1800\);/, "await humTask(); render(1); $('#panel').innerHTML = ''; await wait(1200);"],
 ];
