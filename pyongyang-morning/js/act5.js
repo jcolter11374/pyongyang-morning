@@ -1059,6 +1059,7 @@ function end() {
   $('#full').scrollTop = 0; $('#re').onclick = title;
 }
 
+
 // ======== joined game ========
 const ownTitle = title, ownEnd = end;
 title = env.title;

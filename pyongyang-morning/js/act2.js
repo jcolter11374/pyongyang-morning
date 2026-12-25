@@ -1058,6 +1058,7 @@ ACTS[2] = { fresh, joys, goal, X, D, end, spot, yesterday: ['Found your umbrella
   hood: () => S.p < 2 ? ['gran', 'ri', 'nabi'] : ['gran', 'oh', 'mrs', ...(S.p >= 6 ? ['min'] : []), ...(S.p >= 9 ? ['jin'] : []), 'ri', 'nabi'] };
 }
 
+
 // ======== joined game ========
 const ownTitle = title, ownEnd = endPage;
 title = env.title;

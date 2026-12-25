@@ -11,12 +11,13 @@
   // Wider and shorter still (a browser with its bars showing, or a small frame): the scene takes the whole height
   // on the left, and the words get a column of their own beside it (html.dk).
   const fit = () => {
-    const w = innerWidth, h = innerHeight, small = h <= 580 && w > h * 1.15, dock = small && (w / h >= 2 || h < 300), css = root.style;
+    const w = innerWidth, h = innerHeight, wide = root.classList.contains('wide'), small = !wide && h <= 580 && w > h * 1.15, dock = small && (w / h >= 2 || h < 300), css = root.style;
     root.classList.toggle('hh', small); root.classList.toggle('dk', dock); root.classList.toggle('xs', dock && h < 260);
+    css.setProperty('--u', clamp(Math.min(.5 + h / 900, w / 540), .66, 2).toFixed(3)); // the size of the words in a wide room
     css.setProperty('--col', Math.round(Math.max(w - h * 5 / 3, Math.min(290, w * .46))) + 'px');
     css.setProperty('--z', dock ? Math.max(.74, Math.min(1, h / 300)).toFixed(3) : 1); css.setProperty('--tz', small ? Math.max(.6, Math.min(1, h / 320)).toFixed(3) : 1);
   };
-  addEventListener('resize', fit); fit();
+  addEventListener('resize', fit); addEventListener('fit', fit); fit();
 
   // ---- what is on the screen besides the game ----
   const el = (id, html = '') => { const d = document.createElement('div'); d.id = id; d.innerHTML = html; d.hidden = true; return d; };
@@ -111,6 +112,7 @@
   }
   const spot = () => { const r = plate.e.getBoundingClientRect(); return [r.left + r.width * px, r.top + r.height * py]; };
   const lift = () => { if (pressing && plate) mouse(plate.e, 'pointerup', ...spot()); pressing = false; };
+  const free = w => w.at === 'task' && w.box.classList.contains('own'); // the task reads Game.pad itself
   function overPlate(w, x, y, dt, aDown, aNew) {
     const p = findPlate(w); if (!p || !plate || p.e !== plate.e && p.words !== plate.words) { if (plate) lift(); plate = p; px = p && /page/.test(p.words + (p.e.ariaLabel || '')) ? .15 : .5; py = .5; onPlate = true; if (p) p.e.setPointerCapture = () => {}; }
     if (!p) return false; plate = p; const r = p.e.getBoundingClientRect(), len = Math.hypot(x, y);
@@ -134,16 +136,16 @@
   function reach(w) {
     const x = w.S.bx, goals = w.g.game.bridge.goal();
     return w.all.map(e => { const p = place(w, e), c = clamp((p.l + p.r) / 2, 30, 970), in_ = Math.min((p.r - p.l) * .3, 90), off = Math.max(0, Math.abs(c - x) - in_), id = e.dataset.h;
-      return { e, id, p, off, far: Math.abs(c - x) * .6 + off + (560 - Math.min(560, p.b)) * .1 + (id.startsWith('stk:') ? 60 : 0) - (goals.includes(id) ? 70 : 0) }; }).filter(o => o.off < 75).sort((a, b) => a.far - b.far);
+      return { e, id, p, off, far: Math.abs(c - x) * .6 + off + (560 - Math.min(560, p.b)) * .1 + (id.startsWith('stk:') ? 60 : 0) - (goals.includes(id) ? 70 : 0) }; }).filter(o => o.off < (Game.width() > 1000 ? goals.includes(o.id) ? 58 : 22 : 75)).sort((a, b) => a.far - b.far);
   }
   function stop(w) { if (!walking) return; walking = false; vx = 0; w && w.bora && w.bora.classList.remove('stroll'); }
   function walk(w, x, dt, fast) {
     if (goalX !== null) { const d = goalX - w.S.bx; if (x || Math.abs(d) < 8) goalX = null; else x = Math.sign(d); }
-    const want = x * (fast ? 620 : 370); vx += (want - vx) * Math.min(1, dt * 12); if (!x && Math.abs(vx) < 25) vx = 0;
+    const U = Game.width() > 1000 ? 1.12 / Game.width() * 1000 : 1, want = x * (fast ? 620 : 370) * U; vx += (want - vx) * Math.min(1, dt * 12); if (!x && Math.abs(vx) < 18) vx = 0;
     if (!vx) return stop(w);
     if (!walking) { walking = true; w.bora.style.transition = 'none'; w.bora.classList.remove('walk'); }
-    w.bora.classList.add('stroll'); w.bora.style.transition = 'none'; w.S.bx = clamp(w.S.bx + vx * dt, 36, 964);
-    w.bora.style.transform = w.bora.style.transform.replace(/translate\([^,]+,/, `translate(${w.S.bx.toFixed(1)}px,`); w.bora.classList.toggle('left', vx < 0);
+    w.bora.classList.add('stroll'); w.bora.style.transition = 'none'; const W = Game.width(), edge = 60000 / W; w.S.bx = clamp(w.S.bx + vx * dt, W > 1000 ? edge : 36, 1000 - (W > 1000 ? edge : 36));
+    w.bora.style.transform = w.bora.style.transform.replace(/translate\([^,]+,/, `translate(${(w.S.bx * W / 1000).toFixed(1)}px,`); w.bora.classList.toggle('left', vx < 0);
     const s = w.box; if (s.scrollWidth > s.clientWidth + 4) s.scrollLeft = w.S.bx / 1000 * s.scrollWidth - s.clientWidth / 2; chosen = ''; fadeNote(1);
   }
   function aim(w, dy) {
@@ -152,7 +154,8 @@
     if (near && (!o || near !== o.e)) near.classList.remove('near'); near = o ? o.e : null; if (!o) { pill.hidden = true; return; }
     near.classList.add('near'); const r = near.getBoundingClientRect(), v = w.box.firstElementChild.getBoundingClientRect(), label = near.getAttribute('aria-label') || '';
     const html = `${btnA()}<span></span>${all.length > 1 ? '<i>▲▼</i>' : ''}`; if (pill._h !== html + label) { pill._h = html + label; pill.innerHTML = html; pill.querySelector('span').textContent = label; }
-    pill.hidden = false; const wd = pill.offsetWidth, x = clamp(r.left + r.width / 2 - wd / 2, Math.max(6, v.left), Math.min(innerWidth, v.right) - wd - 6), y = clamp(r.top - pill.offsetHeight - 8, Math.max(v.top, 0) + 4, innerHeight - 50); pill.style.transform = `translate(${x}px,${y}px)`;
+    pill.hidden = false; if (root.classList.contains('wide')) { const b = w.bora.querySelector('.head').getBoundingClientRect(); pill.hidden = !!w.bora.querySelector('.got-it'); pill.style.transform = `translate(${clamp(b.left + b.width / 2 - pill.offsetWidth / 2, 6, innerWidth - pill.offsetWidth - 6)}px,${b.top - pill.offsetHeight - 10}px)`; return; }
+    const wd = pill.offsetWidth, x = clamp(r.left + r.width / 2 - wd / 2, Math.max(6, v.left), Math.min(innerWidth, v.right) - wd - 6), y = clamp(r.top - pill.offsetHeight - 8, Math.max(v.top, root.classList.contains('wide') ? parseFloat(root.style.getPropertyValue('--u')) * 50 : 0) + 4, innerHeight - 50); pill.style.transform = `translate(${x}px,${y}px)`;
   }
   // Before an act takes over and walks Bora to the spot itself, give it back its own way of walking.
   const act = w => { if (!near) return; const e = near; stop(w); goalX = null; w.bora.style.transition = ''; void w.bora.getBoundingClientRect(); if (e.dataset.h) mouse(e, 'click', undefined, undefined, MouseEvent); };
@@ -215,6 +218,7 @@
   }
 
   // ---- reading the buttons ----
+  Game.pad = { on: false, keys: false, A: 'A', x: 0, y: 0, a: false, aNew: false };
   let on = false, keys = false; const show = v => { if (on !== v) { on = v; root.classList.toggle('pad', v); } };
   addEventListener('pointerdown', e => { if (e.isTrusted) { show(false); if (near) near.classList.remove('near'); } }, true);
   const kd = new Set(), ARROW = { ArrowLeft: 'l', ArrowRight: 'r', ArrowUp: 'u', ArrowDown: 'd', a: 'l', d: 'r', w: 'u', s: 'd' }; let kNew = new Set();
@@ -250,6 +254,8 @@
     if (!a && was.a) up(); was = { a, y_: p.y_ || kd.has('y') };
     const w = where(); if (w.ctl) listen(); tidy(w); if (w.at !== lastAt) { lastAt = w.at; grab = null; if (w.at !== 'walk') { stop(w); goalX = null; } }
     if (w.at === 'walk') { if (goalX !== null || walking) { if (!on) { walk(w, 0, dt, p.b); } } } else { pill.hidden = true; if (near) { near.classList.remove('near'); near = null; } }
+    Object.assign(Game.pad, { on, keys, A: swap ? 'B' : 'A', x: clamp(p.x + p.dx + (kx || kNew.has('r') - kNew.has('l')), -1, 1), y: clamp(p.y + p.dy + (ky || kNew.has('d') - kNew.has('u')), -1, 1), a, aNew }); // kNew: keys tapped quicker than a frame
+    if (free(w)) { light(null); plate = null; kNew.clear(); pill.hidden = ring.hidden = hint.hidden = true; return; }
     if (!on) { kNew.clear(); if (cur) light(null); pill.hidden = ring.hidden = hint.hidden = true; plate = null; return; }
     // the stick counts as a direction, once per push and then repeating
     const sx = p.x + p.dx + kx, sy = p.y + p.dy + ky, dir = Math.abs(sx) > .45 && Math.abs(sx) >= Math.abs(sy) ? (sx > 0 ? 'r' : 'l') : Math.abs(sy) > .45 ? (sy > 0 ? 'd' : 'u') : ''; let step = '';
