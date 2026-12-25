@@ -758,7 +758,7 @@ Object.assign(ITEMS, {
   cup: ['A cup marked ㅂ', () => 'ㅂ is for Bora! You must have had it for years. It’s a grown-up’s cup, with a chip where the thumb goes.'],
   coupon: ['Bun coupon', () => '"Good for 100 buns." It is much nicer than a bun, because it is good for a hundred.'],
   bun: ['Nothing', () => S.hr > 3 ? 'There is nothing in your bag. It has nearly gone cold.' : S.p >= 13 ? 'There is nothing in your bag. It is still a bit warm.' : 'There is nothing in your bag. Careful, it’s hot.'],
-  cert: ['Certificate', () => '"With gratitude for your buns, which were enjoyed by a Special Guest." It is dated yesterday.']
+  cert: ['Certificate', () => '"With gratitude for your buns, which were enjoyed by the Marshal." It is dated yesterday.']
 });
 SCENES.lobby = { name: 'The lobby', ko: '현관', draw: lobbyScene, marks: { d101: [705, 112], up: [120, 150], out: [921, 122], oh: [705, 262] }, foot: 582 };
 SCENES.ave = { name: 'Abundance Avenue', ko: '풍요 거리', draw: aveScene, marks: { get min() { return S.p >= 8 ? [724, 360] : S.p === 7 ? [604, 380] : [268, 382]; }, queue: [740, 330], shopdoor: [934, 204], home: [55, 188] }, foot: 584 };

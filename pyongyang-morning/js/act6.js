@@ -1157,7 +1157,7 @@ async function start(state) {
 }
 // Act five decides this. Played alone, this act asks.
 function formPage() {
-  const O = [['blank', '(Leave it empty.)'], ['cheerful', '"Cheerful."'], ['told', 'What he really said.'], ['mine', '"It was me. I said it."']];
+  const O = [['blank', '(Leave it empty.)'], ['cheerful', '“Cheerful.”'], ['told', 'What he really said.'], ['mine', '“It was me. I said it.”']];
   $('#full').innerHTML = `<div id="form"><div><p>Earlier this evening the lights went out, and you had a form on your knee. Nobody was looking.</p><div class="box">Flat 502. Min-ho. Is he happy?<b></b></div>${O.map(o => `<button data-f="${o[0]}">${o[1]}</button>`).join('')}<small>This happens at the end of act five. Your answer changes who is on the roof.</small></div></div>`;
   $('#full').scrollTop = 0; $('#form').querySelectorAll('button').forEach(b => b.onclick = () => start(fresh(b.dataset.f)));
 }

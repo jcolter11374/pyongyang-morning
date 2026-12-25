@@ -4,11 +4,11 @@ const Game = { acts: {} };
 (() => {
   const ACTS = [null,
     { name: 'A Perfect Day', ko: '완벽한 하루', when: 'Sunday, October 4, and Monday', word: 'one', go: 'Begin happily', about: 'Dust, brew, weigh, applaud and smile through one perfect day with the neighbors of Building 14.' },
-    { name: 'The Special Guest', ko: '특별한 손님', when: 'Tuesday', word: 'two', go: 'Begin very happily', about: 'Scrub, queue, bake and welcome! Somebody wonderful is coming to Building 14, and he has never been late.' },
-    { name: 'Happy Volunteers', ko: '행복한 자원 봉사', when: 'Wednesday', word: 'three', go: 'Volunteer', about: 'Go to school, move some stones, share a fault and be chosen. You have already agreed.' },
-    { name: 'The House on the Hill', ko: '언덕 위의 집', when: 'Thursday', word: 'four', go: 'Climb happily', about: 'Sort, pour, polish and light one beautiful house for a Guest who is expected at any moment.' },
-    { name: 'The Rehearsal', ko: '총연습', when: 'Friday and Saturday', word: 'five', go: 'Begin spontaneously', about: 'Fold lanterns, hand out smiles and practice being surprised. A camera is coming to see how happy you are.' },
-    { name: 'Lantern Night', ko: '등불의 밤', when: 'Saturday night, October 10', word: 'six', go: 'Go up to the roof', about: 'Hang the moon, weep on time and be filmed having the happiest night of your life.' }];
+    { name: 'The Marshal Is Coming', ko: '원수님께서 오신다', when: 'Tuesday', word: 'two', go: 'Begin very happily', about: 'Practice, scrub, bake and direct the traffic! Marshal Kim Jong Un is coming to Building 14, and he has never been late.' },
+    { name: 'Kings of the Country', ko: '나라의 왕', when: 'Wednesday', word: 'three', go: 'Volunteer', about: 'Act out three perfect childhoods, polish the Juche Tower and share a fault. You have already volunteered.' },
+    { name: 'The House on the Hill', ko: '언덕 위의 집', when: 'Thursday', word: 'four', go: 'Climb happily', about: 'Taste, float, tuck in and light one beautiful house for the Marshal, who is expected at any moment.' },
+    { name: 'The Rehearsal', ko: '총연습', when: 'Friday and Saturday', word: 'five', go: 'Begin spontaneously', about: 'Fold lanterns, water the General’s flower and be one square of a very large picture. Everybody is practicing being surprised.' },
+    { name: 'Lantern Night', ko: '등불의 밤', when: 'Saturday night, October 10', word: 'six', go: 'Go up to the roof', about: 'Weep on time, light an empty hotel and be filmed having the happiest night of your life.' }];
   const $ = q => document.querySelector(q), cover = $('#cover');
 
   // ---- one save ----
@@ -91,13 +91,17 @@ const Game = { acts: {} };
     if (n < 6 || form) return g.start(carry(n, g.fresh(form)));
     g.formPage();                                                // act six on its own still has to ask
   }
+  // The picture stands to the right of the words, so its sky and its ground go on to the left.
+  const far = m => m.replace(/ width="[^"]*"/, ' width="3600"').replace(/ x="[^"]*"/, ' x="-1800"');
+  const spread = art => art.replace(/(<svg[^>]*>)(<rect[^>]*>)/, (m, svg, sky) => svg.replace(' slice', '') + far(sky).replace(/ y="[^"]*"/, ' y="-1800"').replace(/ height="[^"]*"/, ' height="2600"')).replace(/<rect[^>]*y="750"[^>]*>/, far)
+    .replace(/V-20"/g, 'V-900"').replace('M-20 800V640q', 'M-1800 800V700Q-700 700-20 640q').replace(/M0 760Q(.*?)H0z/, 'M-1800 760H0Q$1H-1800z');
   function card(n, over) {
-    const a = ACTS[n], art = enter(n).game.poster();
+    const a = ACTS[n], art = spread(enter(n).game.poster());
     hang(`<div class="page act">${art}<div><div class="ko">${a.when}</div><h1>${a.name}</h1><div class="ko">${a.ko} · Act ${a.word} of six</div><p>${a.about}</p><div class="row"><button id="go">${!over && midway(n) ? 'Continue happily' : a.go}</button></div></div></div>`);
     $('#go').onclick = () => play(n, over); $('#go').focus({ preventScroll: true });
   }
   function title() {
-    const art = enter(1).game.poster(); leave(); const n = save.act, any = n > 0 && !(n === 6 && save.ends[6] && !midway(6));
+    const art = spread(enter(1).game.poster()); leave(); const n = save.act, any = n > 0 && !(n === 6 && save.ends[6] && !midway(6));
     hang(`<div class="page">${art}<div><h1>Pyongyang Morning</h1><div class="ko">평양의 아침 · A cozy tale in six acts</div><p>One perfect week with the neighbors of Building 14, thanks to Respected Comrade Kim Jong Un. Everything has been arranged.</p>
       <div class="row">${any ? `<button id="cont">Continue happily<small>Act ${ACTS[n].word}: ${ACTS[n].name}</small></button>` : ''}<button id="new">${any || save.ends[6] ? 'Begin the week again' : 'Begin happily'}</button></div>
       <button id="list" class="plain" aria-expanded="false">Choose an act</button> <button id="small" class="plain" data-fs>Full screen</button> <button class="plain" data-ctl>Controls</button>

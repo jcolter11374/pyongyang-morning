@@ -1,4 +1,6 @@
 export default [
+  ['js/game.js', `'"Cheerful."'], ['told'`, `'“Cheerful.”'], ['told'`],
+  ['js/game.js', `'"It was me. I said it."']]`, `'“It was me. I said it.”']]`],
   ['js/game.js', `Say good evening to everyone (`, `Say good evening (`],
   // The post opened it and closed it again in act one.
   ['js/game.js', `It came back. It has never been opened.`, `It came back. You haven\\'t read it.`],

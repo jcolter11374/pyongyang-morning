@@ -1431,7 +1431,7 @@ climbTask = async function () {
       if (lvl > 36) { tilt *= .1; vel = 0; gust = 0; ng = 1.4; stun = 1.2; at = Math.max(0, at - 4); Snd.fx('click'); cap('It nearly fell! It didn’t, though, so there’s nothing to write down.'); hint = 3; }
       const i = roped.findIndex(n => Math.abs(at - n - .1) < .45); if (i >= 0 && !y && stun <= 0) { at = roped[i] - 2.2; stun = .9; S.hes++; Snd.fx('click'); cap(who[i % 3] + ' You step back off it, and apologize.'); hint = 2.5; }
       for (const k in says) if (at >= +k && once4(seen, k)) { cap(says[k]); hint = 4; }
-      head2(`${Math.min(214, at | 0)} steps, uncounted`); const by = 246, m = stun > 0 ? 0 : Math.abs(Math.sin(at * Math.PI)) * 4;
+      head2(`${Math.min(214, at | 0)} step${(at | 0) === 1 ? "" : "s"}, uncounted`); const by = 246, m = stun > 0 ? 0 : Math.abs(Math.sin(at * Math.PI)) * 4;
       q2('#st').setAttribute('transform', `translate(${300 - at * W - 23} ${by + at * H})`); q2('#far').setAttribute('transform', `translate(${-at * 1.1} ${at * .34})`);
       put2('#bo', G(300, by - y - m, E(0, y + m, 26, 6, '#0002') + `<g transform="scale(.9)">${hero()}</g><g transform="translate(0 -56) rotate(${tilt})">${giftBox(.62)}${lvl > 15 ? L('M-60 5h120', '#d9322e', 3, 'stroke-dasharray="6 6"') : ''}</g>`));
       put2('#wd', [0, 1, 2, 3, 4].map(k => { const x = ((t * gust * 17 + k * 270) % 1300 + 1300) % 1300 - 270; return L(`M${x} ${40 + k * 44}q30-10 60 0t60 0`, '#fff', 3, `opacity="${Math.min(.75, Math.abs(gust) / 38)}"`); }).join(''));

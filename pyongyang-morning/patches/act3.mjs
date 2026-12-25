@@ -1,4 +1,5 @@
 export default [
+  ['js/tasks3.js', `It sends one persimmon to a Special Guest.`, `It sends one persimmon to the Marshal.`],
   // Bora still has Pak's letter from act one.
   ['js/game3.js', `  thread: ['A loose thread'`, `  letter: ['A letter', () => 'It came back marked "no such sender". It is having a rest from being sent.'],\n  thread: ['A loose thread'`],
   // If Bora told Min-ho Pak's name in act two, they both use it. S.knows is set by js/shell.js.

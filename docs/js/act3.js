@@ -452,7 +452,7 @@ async function registerTask() {
 // ---- the lesson ----
 async function lessonTask() {
   const Q = [
-    ['Building 14 grows one persimmon. It sends one persimmon to a Special Guest. How many persimmons does Building 14 have?', ['None', 'Plenty', 'One certificate'], [[0, 'None… left to worry about! Very good.'], [1, 'Plenty is correct.'], [1, 'One certificate is correct, and shows working.']]],
+    ['Building 14 grows one persimmon. It sends one persimmon to the Marshal. How many persimmons does Building 14 have?', ['None', 'Plenty', 'One certificate'], [[0, 'None… left to worry about! Very good.'], [1, 'Plenty is correct.'], [1, 'One certificate is correct, and shows working.']]],
     ['The plan was ten sacks of rice. The farm grew four. By how many sacks did the farm beat the plan?', ['It didn’t', 'By one. The plan was always three.', 'By four'], [[0, 'It didn’t… stop to count, it was so happy. Look at the plan again.'], [1, 'Correct! The plan was always three. I’ll just fix the board.'], [0, 'Four is how many it grew. That number is not for looking at.']]],
     ['A train leaves the station at nine o’clock. When does it arrive?', ['On time', 'It has arrived', 'Which train?'], [[1, 'On time. Whenever that is.'], [1, 'It has arrived. We are all on it.'], [0, 'The train. There’s no need to see it.']]],
     ['Here is a map of all the happy countries. Point to the happiest.', ['This one', 'This one here', 'It’s this one'], [[1, 'Correct!'], [1, 'Correct!'], [1, 'Correct! And without looking.']]]

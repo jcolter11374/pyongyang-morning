@@ -102,3 +102,17 @@ html.wide,html.wide body{overflow:hidden}
 
 body.dark .talk .who small{display:none}
 .wide #hud h1.take,.wide #hud h1.rip{display:block;flex:none;width:auto;height:34px;padding:0 14px;margin:0;border-radius:17px;background:#fff8f4;color:#d9322e;font-size:18px;line-height:34px}
+/* The page at the end of an act: two columns, so that a wide screen shows all of it at once. */
+@media(min-width:700px) and (min-aspect-ratio:5/4){#end{max-width:min(94vw,170vh);padding:2.6vh 0 1vh!important;text-align:left}#end h1{font-size:7.6vh}#end>p{margin:.4vh 0;font-size:max(12px,2.8vh)}#end dl{display:grid;grid-template-columns:1fr 1fr;gap:0 4vh;margin:1.6vh 0;padding:.6vh 3vh;border-radius:2.6vh}#end dl div{padding:.95vh 0;font-size:max(11.5px,2.6vh);line-height:1.25;align-items:baseline}#end dl div:nth-last-child(2):nth-child(odd){border:0}#end button{margin:.4vh 1vh 0 0;padding:1.5vh 2.6vh;font-size:max(13px,2.9vh)}}
+/* The title and the act cards on a wide window: words on the left, the neighbors on the right, nothing on top of anybody. */
+@media(min-aspect-ratio:13/10){
+#cover .page,.hh #cover .page,.hh #cover .page.act{--c:max(1vw,1.2vh);justify-items:start;align-content:center;padding:2vh 2.4vw}
+#cover .page>div,#cover .page.act>div,.hh #cover .page:has(#acts:not([hidden]))>div{max-width:none;width:49vw;background:#fff8f4f2;border-radius:3vh;padding:min(3.4vh,2.4vw) 2vw}
+#cover .page.act>div{width:39.5vw}
+#cover svg.bg{inset:auto auto 0 25.7vw;width:88vw;height:58.6vw;max-width:none;overflow:visible}
+#cover h1,.hh #cover h1{font-size:min(5.6vw,14vh)}#cover .act h1,.hh #cover .act h1{font-size:min(4.1vw,13vh)}
+#cover .ko,.hh #cover .ko{font-size:max(15px,min(1.9vw,4.4vh));margin:.8vh 0}#cover p,.hh #cover p{font-size:max(15px,min(1.55vw,4vh));margin:.6vh auto 1.8vh;line-height:1.4}#cover .fine,.hh #cover .fine{font-size:max(12px,min(1.15vw,3vh));margin:1.8vh auto 0}
+#cover button,.hh #cover button{font-size:max(16px,min(1.7vw,4.4vh));min-height:max(38px,5.4vh);padding:1.1vh 1.8vw}#cover .plain,.hh #cover .plain{font-size:max(15px,min(1.45vw,4vh))}#cover #list,.hh #cover #list{margin-top:1.8vh}#cover small{font-size:.8em}
+#cover .page:has(#acts:not([hidden])) p,#cover .page:has(#acts:not([hidden])) .ko{display:none}
+#cover #acts,.hh #cover #acts{grid-template-columns:repeat(2,minmax(0,1fr));margin-top:1.8vh;gap:1.2vh .8vw;padding:0;background:none}#cover #acts [data-n],.hh #cover #acts [data-n]{padding:.7vh .8vw;grid-template-columns:2.6vw minmax(0,1fr);gap:.7vw;font-size:max(15px,min(1.5vw,4vh));line-height:1.2}#cover #acts b{font-size:max(20px,2.2vw)}
+.xs #cover .page>div,.xs #cover .page.act>div{width:70vw}.xs #cover .page.act>div{width:57vw}.xs #cover svg.bg{width:126vw;left:36.7vw;height:84vw}.xs #cover .page:has(#acts:not([hidden]))>div{width:136vw;z-index:1}.xs #cover #acts{grid-template-columns:repeat(3,minmax(0,1fr))}.xs #cover #acts [data-n]{grid-template-columns:30px minmax(0,1fr)}.xs #cover h1,.xs #cover .act h1{font-size:34px}}
