@@ -135,7 +135,7 @@ sortTask = async function (chat) {
       put2('#bo', G(x - cam + sq, 320 - push * 26, `<g transform="scale(1.02)">${push ? back4('bora') : maid()}</g>` + G(0, push ? -92 : -48, `<g transform="scale(${push ? .5 : .56})">${art()}</g>`))); return push >= 1;
     });
     h.off(); removeEventListener('pointerup', up); ov.onpointermove = ov.onpointerdown = null; Snd.fx('knock'); put2('#dr' + home, gut(home, 0)); cap(line); await pause2(1.9);
-    await stamp4(what, `To ${from}`, n === 7 ? 'There’s one of these at home. You used to wonder who stamped it.' : n ? '' : 'Every gift gets a certificate. Wait until the paper’s under the stamp.', what === 'apology' ? () => chat('apology') : 0);
+    if (n === 0 || n === 7 || what === 'buns' || what === 'apology') await stamp4(what, `To ${from}`, n === 7 ? 'There’s one of these at home. You used to wonder who stamped it.' : n ? '' : 'Every gift gets a certificate. Ok-ja does the plain ones. Wait until the paper’s under the stamp.', what === 'apology' ? () => chat('apology') : 0); else await pause2(1);
   }
   await stamp4('quilt', 'To Bora, Building 14', 'One left over. It’s for your quilt. He enjoys it this evening, so it may as well be done now.', 0, 1); closeOv();
 };
