@@ -569,10 +569,10 @@ async function weighTask() {
     openOv(`<h2>${to}: 500 g</h2><div class="pic"></div><p class="cap">${intro}</p>${btns(['Put on the weight'])}`);
     const draw = () => { o.d = o.w ? (target - o.g) / target * 13 : o.g ? -13 : 0; if (Math.abs(o.d) < .01) o.d = 0; ov.querySelector('.pic').innerHTML = scaleView(o); }; draw();
     await choice(); o.w = 1; Snd.fx(big ? 'knock' : 'pop'); draw();
-    ov.querySelector('.row').outerHTML = btns(['Add a scoop', 'Add a pinch', 'Take a pinch back', 'It balances']); cap(big ? 'That is the Special Guest\'s 500 g. It is the same as anyone\'s 500 g, but more so.' : 'That is a resident\'s 500 g. It has been polished a great deal, over the years.');
+    ov.querySelector('.row').outerHTML = btns(['Add a scoop', 'Add a pinch', 'Take a pinch back', 'It balances']); cap(big ? 'That is the Marshal\'s 500 g. It is the same as anyone\'s 500 g, but more so.' : 'That is a resident\'s 500 g. It has been polished a great deal, over the years.');
     for (;;) {
       const c = await choice(); const left = 1010 - o.used;
-      if (c === 3) { if (Math.abs(target - o.g) < 5) break; Snd.fx('click'); cap(o.g > target ? 'Too much! Imagine if somebody had eaten it.' : big ? 'Not yet. The Special Guest is not a small half kilo.' : 'Not yet. Nearly full is a different color on the form.'); continue; }
+      if (c === 3) { if (Math.abs(target - o.g) < 5) break; Snd.fx('click'); cap(o.g > target ? 'Too much! Imagine if somebody had eaten it.' : big ? 'Not yet. The Marshal is not a small half kilo.' : 'Not yet. Nearly full is a different color on the form.'); continue; }
       if (c === 2) { if (!o.g) continue; const q = Math.min(10, o.g); o.g -= q; o.used -= q; Snd.fx('pop'); draw(); continue; }
       const q = Math.min(c ? 10 : 100, left);
       if (q <= 0) { cap('The bin is empty. This is how you know the harvest has been fully enjoyed.'); Snd.fx('click'); if (thumb) { await wait(2200); break; } continue; }
@@ -582,7 +582,7 @@ async function weighTask() {
     if (thumb) { o.thumb = 1; const real = o.g; o.g = target; draw(); o.g = real; Snd.fx('pop'); ov.querySelector('.row').outerHTML = btns(['It balances']); cap('Comrade Ok rests her thumb on the pan. Everybody looks at the shelf.'); await choice(); }
     used = o.used; Snd.fx('ok');
   };
-  await round('Special Guest', 1, 760, 'The Special Guest is always served first, wherever that may be.');
+  await round('The Marshal', 1, 760, 'The Marshal is always served first, wherever that may be.');
   await round('Apartment 302', 0, 130, 'Next, a household of two. Use the residents\' weight.');
   await round('Apartment 101', 0, 170, 'Comrade Pak. The last portion in the bin.', 1);
   closeOv();
@@ -685,6 +685,7 @@ function joys() {
     j('pum', 'Fill the kettle at the pump', f.pumped, 'Show the kettle to the pump'),
     ...(f.letter ? [] : [post]),
     ...(f.hunt && f.hunt < 4 ? [j('cat', 'Find Nabi: ' + CLUE[f.hunt])] : []),
+    ...(f.letter ? [j('man', 'Bow on Mansu Hill', f.mansu, 'Be looked down on, kindly')] : []),
     j('rat', 'Fetch the ration from the shop', f.ration, 'Receive 500 g'), ...(f.letter ? [post] : []),
     j('rad', 'Help Uncle Pak with his radio', f.radio, 'Admire Uncle Pak\'s radio'),
     j('tea', 'Make Grandma a hot cup of tea', f.tea, 'Give Grandma a cup')
@@ -739,6 +740,7 @@ async function ask(who, text, opts, late) {
 function goal() {
   const f = S.f, c = S.scene, day2 = S.day === 2;
   if (S.dark) return f.blackout ? ['window'] : [];
+  if (c === 'mansu') return hillGoal();
   // where in the building the next thing is, then the way there
   const at = (scene, ...ids) => {
     if (c === scene) return ids;
@@ -793,10 +795,10 @@ const X = {
   },
   async evening() {
     S.dark = false; S.f.blackout = 0; S.f.sill = 0; await curtain('That evening');
-    Object.assign(S, { night: true, dark: false, scene: 'yard', temp: 5, bx: 560 }); render(1); note('The whole building has come down to enjoy the broadcast!');
+    Object.assign(S, { night: true, dark: false, scene: 'yard', temp: 5, bx: yardAt(800) ?? 560 }); render(1); note('The whole building has come down to enjoy the broadcast!');
     await say('ri', 'Everybody\'s here. Twenty-four of twenty-four, counting the cat. We are counting the cat.');
     await say('pak', 'She plays, Leader Ri. Clear as a bell. Bora fixed her.');
-    await say('spk', 'Good evening, happy residents of Building 14! The harvest has been counted, and it is higher than the number.', 'You may respond as you feel.');
+    await say('spk', 'Good evening, happy residents of Building 14! The harvest has been counted, and it is higher than the number.', 'Respected Comrade Kim Jong Un has said one word about it. The word was “Good”.', 'You may now respond as you feel.');
     await applauseTask();
     S.dark = true; note(''); Snd.fx('click'); if (Snd.ctx) Snd.mus.gain.setTargetAtTime(0, Snd.ctx.currentTime, .03); Snd.lev('windG', .16, 2); render(1);
     $('#panel').innerHTML = ''; await wait(3200);
@@ -1058,7 +1060,7 @@ const D = {
   },
   // ---- courtyard ----
   async home() { if (S.day === 2 && !S.f.riDone) return note('Leader Ri is over there. Say good morning first!'); await go('lobby', 160); },
-  async shop() { const f = S.f; if (S.day === 2 && !f.riDone) return note('Leader Ri is standing in front of the sign. Say good morning!'); if (S.day === 1 && !f.letter) return note(f.pumped ? 'Uncle Pak has something for you first!' : 'The pump first! The shop will still have everything later.'); await go('shop', 170); if (!f.shop1) { f.shop1 = 1; warm(10); note('The People\'s Shop! Look at that shelf. That is what it is for.'); } },
+  async shop() { const f = S.f; if (S.day === 2 && !f.riDone) return note('Leader Ri is standing in front of the sign. Say good morning!'); if (S.day === 1 && !f.letter) return note(f.pumped ? 'Uncle Pak has something for you first!' : 'The pump first! The shop will still have everything later.'); if (S.day === 1 && !f.mansu && Game.lying()) return D.climb(); await go('shop', 170); if (!f.shop1) { f.shop1 = 1; warm(10); note('The People\'s Shop! Look at that shelf. That is what it is for.'); } },
   async pump() {
     if (S.day === 2) return note('The pump is still running, in its way.');
     if (S.f.pumped) return note('The pump has given everything it has.');
@@ -1096,7 +1098,7 @@ const D = {
     if (f.hunt && f.hunt < 3) { f.hunt++; S.miss = -1; Snd.fx('pop'); return note(f.hunt === 2 ? 'Nabi looks at the form, and leaves! She has gone to sit beside something she can\'t have.' : 'Nabi has thought it over, and leaves! She has gone to wait her turn, like everybody else.'); }
     note(S.day === 2 ? 'Nabi is looking at nothing. She has been looking at it all morning.' : f.hunt === 4 ? 'Nabi is a full resident now. She looks about the same.' : 'You asked Nabi if she is happy. Nabi is under review.');
   },
-  tree() { note(S.day === 2 ? 'The persimmon has been collected! The Special Guest sends a certificate.' : 'This year\'s persimmon. It is reserved for a Special Guest, and we are all thrilled.'); },
+  tree() { note(S.day === 2 ? 'The persimmon has been collected! The Marshal sends a certificate.' : 'This year\'s persimmon. It is reserved for the Marshal, and we are all thrilled.'); },
   banner() { note('"We are happy." It is there in case anyone needs to check.'); },
   hill() { note('The house on the hill. Nobody lives there, very comfortably.'); },
   ri() { return X.riYard(); }
@@ -1176,11 +1178,11 @@ const inWall = s => `<g transform="translate(640 242) scale(1 .86) translate(-30
 const leader = (id, x, y, w, h, clean) => R(x - 7, y - 5, w + 18, h + 18, '#0002', 4) + R(x - 8, y - 8, w + 16, h + 16, '#8a5a24', 4) + R(x - 4, y - 4, w + 8, h + 8, '#dba83c', 3) + Leaders.svg(id, w, h, x, y) + (clean ? L(`M${x + 12} ${y + h - 14}l22-${h - 30}`, '#fff', 7, 'opacity=".4"') : R(x, y, w, h, '#7c7368', 0, 'opacity=".6"'));
 // The skyline: the Ryugyong Hotel, which is not open, and the Juche Tower, whose torch is never out.
 const skyline = city;
-city = (night, wet) => {
-  const hotel = P('M100 26q7 74 40 136H60q33-62 40-136z', night ? '#2b2a52' : wet ? '#7f95a5' : '#8fb4c6') + P('M100 26q7 74 40 136h-32q-4-70-8-136z', night ? '#23214a' : wet ? '#6e8494' : '#76a0b5') + [56, 78, 100, 122, 144].map((y, i) => L(`M${93 - i * 5.4} ${y}H${107 + i * 5.4}`, night ? '#3a3868' : '#ffffff66', 1.4)).join('')
+const hotelArt = (night, wet) => P('M100 26q7 74 40 136H60q33-62 40-136z', night ? '#2b2a52' : wet ? '#7f95a5' : '#8fb4c6') + P('M100 26q7 74 40 136h-32q-4-70-8-136z', night ? '#23214a' : wet ? '#6e8494' : '#76a0b5') + [56, 78, 100, 122, 144].map((y, i) => L(`M${93 - i * 5.4} ${y}H${107 + i * 5.4}`, night ? '#3a3868' : '#ffffff66', 1.4)).join('')
     + (night ? `<g class="show">${['#ff5a4f', '#ffd34d', '#5fd0ff', '#ff8fc0', '#7ee08a'].map((c, i) => P(`M${98 - i * 6.4} ${50 + i * 22}h${5 + i * 6.2}l3 18h-${11 + i * 7.4}z`, c, `opacity=".85" style="animation-delay:-${i * .6}s"`)).join('')}</g>` : C(100, 27, 1.8, '#fff'));
-  const tower = P('M29 34h12l5 90H24z', night ? '#4a466f' : '#efe6da') + P('M35 34h6l5 90H35z', night ? '#3d395f' : '#d8ccbc') + R(27, 30, 16, 5, night ? '#5a567f' : '#fbf6ec', 1) + R(31, 24, 8, 7, '#c9a24a', 1) + (night ? C(35, 14, 22, '#ff6a3d', 'opacity=".28"') : '') + P('M29 24q-5-9 5-18 0 5 3 6 2-3 1-6 10 9 3 18z', '#e23b2e', 'class="torch"');
-  return skyline(night, wet).replace('<rect x="6" y="78"', G(14, 0, hotel) + G(22, 0, tower) + '<rect x="6" y="78"');
+const towerArt = night => P('M29 34h12l5 90H24z', night ? '#4a466f' : '#efe6da') + P('M35 34h6l5 90H35z', night ? '#3d395f' : '#d8ccbc') + R(27, 30, 16, 5, night ? '#5a567f' : '#fbf6ec', 1) + R(31, 24, 8, 7, '#c9a24a', 1) + (night ? C(35, 14, 22, '#ff6a3d', 'opacity=".28"') : '') + P('M29 24q-5-9 5-18 0 5 3 6 2-3 1-6 10 9 3 18z', '#e23b2e', 'class="torch"');
+city = (night, wet) => {
+  return skyline(night, wet).replace('<rect x="6" y="78"', G(14, 0, hotelArt(night, wet)) + G(22, 0, towerArt(night)) + '<rect x="6" y="78"');
 };
 const wideApt = S => {
   const n = S.night, d = S.dark, f = S.f, wet = S.day === 2, day = !n && !wet; let s = '';
@@ -1247,7 +1249,7 @@ talkBox = (who, ...a) => { if (wideRoom()) { Game.lookAt = WIDE[S.scene].who[who
 
 // ---- the opening's tasks ----
 // These read the stick, the keys and the mouse themselves (Game.pad, from js/pad.js), and take up the whole window.
-const playOv = html => { openOv(html); ov.classList.add('own'); };
+const playOv = html => { $('#panel').innerHTML = ''; openOv(html); ov.classList.add('own'); };
 const closeOv1 = closeOv; closeOv = () => { ov.classList.remove('own'); ov.className = ''; closeOv1(); };
 const frames = (f, my = run) => new Promise(done => { let last = performance.now(); const tick = t => { if (my !== run) return; const dt = Math.min(.04, (t - last) / 1000); last = t; if (f(dt)) return done(); requestAnimationFrame(tick); }; requestAnimationFrame(tick); });
 const keyA = () => `<kbd>${Game.pad.keys ? 'Enter' : Game.pad.on ? Game.pad.A : 'Click'}</kbd>`;
@@ -1573,6 +1575,440 @@ async function offerAt(who, o) {
   playOv(`<div class="call in"><b></b></div><div class="scene"><svg viewBox="0 0 760 360">${R(-1800, -900, 4400, 2400, '#cfdcbf') + R(-1800, 250, 4400, 1200, '#7db3a2') + R(-1800, 242, 4400, 9, '#fbf1e6') + R(84, -900, 592, 2400, '#fbf1e6') + R(106, -900, 548, 2400, who === 'baek' ? '#e5cfae' : '#c9c3d6') + R(106, 292, 548, 1200, who === 'baek' ? '#b98d5f' : '#a58a72') + (who === 'baek' ? room301() : room303()) + doorway(who) + `<g id="pw" class="gran">${G(330, 400, `<g transform="scale(1.85)">${Who[who]()}</g>`)}</g><g id="ph"></g>`}</svg></div><p class="cap" aria-live="polite"></p><div class="moves" hidden></div>`);
   ov.classList.add('tea', 'peek'); return holdOut(ov.querySelector('#pw'), { ...o, who, move: () => 0 });
 }
+
+// ======== act 1: rooms/act1-lobby.js ========
+// The lobby, drawn for the whole window: the elevator that is always about to move, the post, the photograph and the fourth step.
+const LW = 2040;
+const wideLobby = S => {
+  const f = S.f, wet = S.day === 2; let s = `<defs>${radGrad}</defs>` + R(-60, -500, LW + 120, 1020, wet ? '#bdbac2' : '#ecd6c2') + [...Array(32)].map((_, i) => R(i * 68 - 40, -500, 22, 880, '#fff', 0, 'opacity=".16"')).join('') + R(-60, 380, LW + 120, 130, wet ? '#8e6d70' : '#b87c70') + R(-60, 372, LW + 120, 9, '#fbf1e6');
+  s += R(-60, 506, LW + 120, 700, '#aca195') + [548, 604].map(y => L(`M-60 ${y}H${LW + 60}`, '#8f8478', 3)).join('') + [...Array(18)].map((_, i) => L(`M${i * 130} 510L${i * 150 - 180} 690`, '#8f8478', 3)).join('') + R(-60, 502, LW + 120, 9, '#7b7066');
+  s += HS('out', 'To the courtyard', R(40, 190, 200, 318, '#fbf1e6', 5) + R(54, 204, 172, 304, '#5a8f88', 3) + R(66, 220, 66, 150, wet ? '#8c9ba8' : '#bcd6da', 3) + R(148, 220, 66, 150, wet ? '#8c9ba8' : '#bcd6da', 3) + L('M140 204v304', '#40706a', 6) + C(126, 408, 6, '#e8c867') + C(154, 408, 6, '#e8c867') + R(86, 262, 108, 34, '#fff8ee', 4) + T(140, 285, 18, 'courtyard', '#3a2430'));
+  s += HS('post', 'The post boxes', R(310, 230, 170, 206, '#0002', 6, 'transform="translate(4 6)"') + R(310, 230, 170, 206, '#c9423d', 6) + T(395, 262, 24, '우편', '#fff') + [...Array(6)].map((_, i) => R(322 + i % 2 * 76, 276 + (i / 2 | 0) * 50, 70, 42, '#e9635c', 3) + R(334 + i % 2 * 76, 288 + (i / 2 | 0) * 50, 46, 6, '#7d1c1c', 3)).join('') + (f.back === 1 ? R(406, 366, 50, 30, '#fffaf0', 1, 'transform="rotate(-14 430 380)"') + T(430, 386, 10, 'returned', '#d9322e', 'transform="rotate(-14 430 380)"') : ''));
+  s += HS('photo', 'Photograph of the residents', R(540, 196, 250, 176, '#0002', 5, 'transform="translate(4 6)"') + R(540, 196, 250, 176, '#8a5a24', 5) + R(550, 206, 230, 156, '#dba83c', 2) + `<svg x="555" y="211" width="220" height="146" viewBox="0 0 480 324" preserveAspectRatio="xMidYMid slice">${groupPhoto(wet ? { pak: 0, step: 0, num: 0, cup: 0 } : {})}</svg>` + (wet && !f.photo ? R(590, 384, 150, 34, '#fffaf0', 2) + T(665, 407, 20, 'please check', '#d9322e') : ''));
+  s += HS('d101', wet ? 'Door 101' : 'Uncle Pak, 101', landingDoor(850, wet ? '#5fa79a' : '#75805e', wet ? '#74bcae' : '#8a956f', '101', { mat: '#7d7466' }) + (wet ? G(925, 420, R(-62, -20, 124, 40, '#fffaf0', 2, 'transform="rotate(-3)"') + T(0, 7, 20, 'wet paint', '#d9322e', 'transform="rotate(-3)"')) : R(900, 514, 20, 9, '#8a5c3b', 4) + R(930, 514, 20, 9, '#8a5c3b', 4)));
+  s += HS('frame', 'A picture frame', R(1072, 214, 128, 158, '#0002', 4, 'transform="translate(4 6)"') + R(1072, 214, 128, 158, '#8a5a24', 4) + R(1080, 222, 112, 142, '#dba83c', 3) + R(1086, 228, 100, 130, '#fff6cf') + T(1136, 280, 15, 'Reserved for', '#7a6d60') + T(1136, 300, 15, 'the Marshal', '#d9322e') + T(1136, 320, 15, 'visiting us', '#7a6d60') + L('M1136 196v-14h-22', '#8d8797', 5) + P('M1106 196h60l-9-16h-42z', '#e8c867'));
+  s += HS('lift', 'The elevator', R(1250, 176, 200, 334, '#6d6a78', 6) + R(1268, 212, 164, 298, '#a9a6b4', 3) + L('M1350 212v298', '#6d6a78', 6) + R(1284, 226, 50, 270, '#ffffff22', 2) + R(1300, 184, 100, 22, '#2f2b3a', 3) + T(1350, 201, 17, '3   ▲', '#ffb347') + C(1474, 350, 12, '#4b4653') + C(1474, 350, 7, '#ffb347'));
+  if (f.hunt === 1) s += HS('nabi', 'Nabi the cat', G(1350, 562, `<g transform="scale(1.25)">${Who.nabi()}</g>`));
+  // the stairs go up. The fourth step has gone.
+  s += HS('up', 'Up to the third floor', [...Array(13)].map((_, i) => { const x = 1560 + i * 48, y = 472 - i * 36; return R(x, y, 900, 1000, i % 2 ? '#9a8d82' : '#aca094') + R(x, y, 48, 8, i === 3 && !wet ? '#fffdf5' : '#c9bcae') + (i === 3 ? P(`M${x + 2} ${y - 1}l7 17 7-6 6 15 8-11 6 7 9-22z`, '#3f3640') : ''); }).join('') + L('M1552 470V356L2060-24', '#7d5136', 13) + L('M1552 356L2060-24', '#a06c48', 5) + [0, 1, 2, 3, 4].map(i => L(`M${1590 + i * 82} ${330 - i * 61}v108`, '#7d5136', 7)).join('') + C(1552, 350, 14, '#a06c48') + (wet ? '' : G(1790, 452, R(-96, -36, 192, 70, '#fffaf0', 4, 'transform="rotate(-2)"') + `<g transform="rotate(-2)">${T(0, -12, 17, 'Fourth step damaged', '#3a2430') + T(0, 11, 17, 'by the US imperialists', '#d9322e')}</g>`)));
+  s += stk('go', 1404, 160, -7, .85);
+  if (wet) s += R(-60, -500, LW + 120, 1600, '#5a6d86', 0, 'opacity=".12" pointer-events="none"');
+  return s;
+};
+addRoom('lobby', { w: LW, far: 1640, draw: wideLobby, enter: { landing: 1540, yard: 160 }, who: {}, marks: { out: [140, 176], post: [395, 216], photo: [665, 182], lift: [1350, 166], up: [1700, 300], nabi: [1350, 474] }, stand: { out: 140, post: 395, photo: 665, d101: 925, frame: 1136, lift: 1350, nabi: 1270, up: 1560 } });
+Object.assign(D, { frame() { note(S.day === 2 ? 'The frame has been dusted overnight. Somebody expects somebody.' : 'It is for the photograph of the Marshal visiting Building 14. The visit hasn’t happened yet, but people are already nostalgic for it.'); } });
+
+// ---- the elevator ----
+// The elevator doesn't move. The floors do: they are painted on a long sheet, and the passenger pulls the rope.
+const lift1 = liftTask;
+liftTask = async function () {
+  if (!Game.lying()) return lift1();
+  const floor = n => { const y = -n * 330, c = ['#ecd6c2', '#c9d6df', '#cfdcbf'][n]; return R(250, y - 40, 260, 370, c) + R(250, y + 200, 260, 130, ['#b87c70', '#7f93a8', '#7db3a2'][n]) + R(250, y + 194, 260, 7, '#fbf1e6') + R(280, y + 60, 90, 232, ['#75805e', '#8a5f86', '#7d5136'][n], 3) + R(292, y + 74, 66, 80, '#ffffff22', 3) + C(358, y + 180, 6, '#e8c867') + R(400, y + 70, 88, 74, '#fff8ee', 4) + T(444, y + 122, 44, String(n + 1), '#d9322e') + T(444, y + 170, 15, ['the lobby', 'very nice too', 'home!'][n], '#3a2430'); };
+  playOv(`<div class="call in"><b>Going up!</b></div><div class="scene"><svg viewBox="0 0 760 330"><defs><clipPath id="lc">${R(256, 14, 248, 300, '#fff')}</clipPath></defs>${R(-1800, -900, 4400, 2400, '#8d8a9a') + [...Array(30)].map((_, i) => R(-1790 + i * 146, -900, 134, 2400, '#97949f', 4)).join('') + R(-1800, 300, 4400, 1200, '#6d6a78') + R(236, -6, 288, 330, '#5b5866', 6) + `<g clip-path="url(#lc)"><g id="fl">${floor(0) + floor(1) + floor(2)}</g></g>` + L('M380 14v300', '#5b5866', 7) + R(256, 14, 248, 300, 'none', 0, 'stroke="#4b4653" stroke-width="5"') + R(574, 60, 88, 190, '#4b4653', 8) + [5, 4, 3, 2, 1].map((n, i) => C(618, 84 + i * 35, 13, n === 3 ? '#ffb347' : '#a9a6b4') + T(618, 90 + i * 35, 17, n, '#2f2b3a')).join('')}<g id="rp"></g><g id="lb" transform="translate(196 318)"><g transform="scale(1.05)">${hero()}</g></g>${stk('go', 90, 80, -7, 1.3)}</svg></div><p class="cap">The elevator is a triumph of socialist engineering. It stays, and the floors come to you. Pull!</p><div class="moves"><button class="full"><i>▼</i>Pull the rope</button></div>`);
+  ov.classList.add('tea', 'lift'); const q = s => ov.querySelector(s), b = q('#lb'), hero1 = b.firstElementChild; let tap = 0, was = 0, pos = 0, v = 0, r = 0, pulls = 0, stage = 0; q('.moves button').onclick = () => tap = 1; q('.stk').onclick = () => peel(q('.stk'));
+  const lines = [[.18, 'You can hardly feel it moving. That is how good it is.'], [.5, 'Floor 2! If you lived here, you would be admired by floor 1.'], [.78, 'Nearly there. Notice how your arms are traveling, too.']];
+  await frames(dt => {
+    const d = Game.pad.y > .5 || Game.pad.a, go = tap || (d && !was); was = d; tap = 0; if (go) { pulls++; v += .1; r = 1; Snd.fx('creak'); hero1.classList.remove('tug'); void hero1.getBoundingClientRect(); hero1.classList.add('tug'); }
+    v = Math.max(0, v - dt * .14); pos = Math.min(1, pos + v * dt * 1.15); r = Math.max(0, r - dt * 3); q('#fl').setAttribute('transform', `translate(0 ${pos * 660})`); q('#rp').innerHTML = L('M222-400V210', '#c9a24a', 6) + [...Array(14)].map((_, i) => L(`M219 ${-190 + i * 30 + (pos * 900 % 30)}l6 6`, '#8a6a2a', 3)).join('') + G(222, 214 + r * 18, C(0, 0, 9, '#d9322e'));
+    if (stage < 3 && pos > lines[stage][0]) cap(lines[stage++][1]); return pos >= 1;
+  });
+  Snd.fx('ok'); q('.call b').textContent = 'You have arrived'; cap('Welcome to floor 3. Please use the stairs to reach it.'); q('.moves').innerHTML = '<button class="full">Step out</button>'; let o = 0, z = 0; q('.moves button').onclick = () => o = 1; await frames(dt => (z += dt) > .7 && (o || Game.pad.aNew)); closeOv();
+};
+
+// ---- the photograph, checked ----
+// Each difference that is pointed out is corrected, in yesterday.
+const photo1 = photoTask;
+photoTask = async function () {
+  if (!Game.lying()) return photo1();
+  const v = { pak: 1, step: 1, num: 1, cup: 1 }, now = { pak: 0, step: 0, num: 0, cup: 0 }, spots = { num: [240, 18, 70, 24], step: [47, 261, 52, 24], cup: [135, 288, 44, 24], pak: [244, 200, 52, 84] };
+  const said = { num: 'The banner has always said that. Look, so does yesterday’s.', step: 'There was never any white paint. Somebody must have been worrying about the dark.', cup: 'One cup. Who would the other one have been for?', pak: 'Those are flowers. They were flowers yesterday, too. Look.' };
+  playOv(`<div class="call in"><b>There are 0 differences</b></div><div class="scene"><svg viewBox="0 0 1010 390">${R(-2400, -1200, 5800, 3200, '#bdbac2') + R(8, 0, 488, 384, '#8a5a24', 5) + R(514, 0, 488, 384, '#8a5a24', 5)}<g transform="translate(12 4)"><g id="was"></g></g><g transform="translate(518 4)"><g id="is"></g></g>${T(252, 366, 28, 'Yesterday', '#ffe08a') + T(758, 366, 28, 'Today', '#ffe08a')}<g id="ey">${EYES}</g></svg></div><p class="cap">It has been checked against itself. Point at anything different.</p><div class="moves"><button data-m="p" class="on">Point at it</button><button data-m="s">There are none</button></div>`);
+  ov.classList.add('tea', 'peek', 'twice'); const q = s => ov.querySelector(s), svg = q('.scene svg'), eyes = q('.eyes'), g = { x: 505, y: 170 }; let to = null, tap = '', done = 0; q('.moves').hidden = false; const left = () => Object.values(v).filter(Boolean).length;
+  const draw = () => { q('#was').innerHTML = groupPhoto(v); q('#is').innerHTML = groupPhoto(now); }; draw();
+  const move = e => { const m = svg.getScreenCTM(); to = [(e.clientX - m.e) / m.a, (e.clientY - m.f) / m.d]; }; ov.onpointermove = move; ov.onclick = e => { const b = e.target.closest('[data-m]'); if (b) return tap = b.dataset.m; move(e); g.x = to[0]; g.y = to[1]; tap = 'p'; };
+  await frames(dt => {
+    const p = Game.pad; if (p.x || p.y) { to = null; g.x += p.x * 480 * dt; g.y += p.y * 480 * dt; } else if (to) { g.x += (to[0] - g.x) * Math.min(1, dt * 16); g.y += (to[1] - g.y) * Math.min(1, dt * 16); } g.x = Math.max(20, Math.min(990, g.x)); g.y = Math.max(8, Math.min(360, g.y)); eyes.setAttribute('transform', `translate(${g.x} ${g.y})`);
+    const go = tap || (p.aNew ? 'p' : ''); tap = ''; if (go === 'p') { const x = g.x > 506 ? g.x - 518 : g.x - 12, y = g.y - 4, hit = ['num', 'step', 'cup', 'pak'].find(k => Math.abs(x - spots[k][0]) < spots[k][2] + 6 && Math.abs(y - spots[k][1]) < spots[k][3] + 6); if (!hit) { Snd.fx('click'); cap('That is the same. So is everything.'); } else if (!v[hit]) { Snd.fx('click'); cap('No difference there. Not any more.'); } else { v[hit] = 0; Snd.fx('peel'); draw(); cap(said[hit] + (left() ? ' Please keep checking.' : ' That was the last of no differences.')); done = left() ? 0 : .001; } }
+    if (go === 's') { Snd.fx('click'); cap(['', 'Correct! But you are still looking at something.', 'Correct! But please look again, until you are sure.', 'Correct! There are no differences, and you have not found all of them.', 'Correct! Please check anyway. It is only honest.'][left()]); }
+    if (done) done += dt; return done > .9;
+  });
+  ov.onpointermove = null; ov.onclick = null; eyes.remove(); Snd.fx('ok'); q('.moves').innerHTML = '<button class="full">There are no differences</button>'; let o = 0, z = 0; q('.moves button').onclick = () => o = 1; await frames(dt => (z += dt) > .8 && (o || Game.pad.aNew)); closeOv();
+};
+
+// ======== act 1: rooms/act1-mansu.js ========
+// Mansu Hill, on the way to the shop: two bronze leaders, 22 meters high. In the room Bora sees as much of them as Bora would.
+// Anything drawn in color can be cast in bronze.
+const bronze = s => s.replace(/#([0-9a-f]{6}|[0-9a-f]{3})(?![0-9a-f])/gi, (m, h) => { if (h.length === 3) h = [...h].map(c => c + c).join(''); const v = [0, 2, 4].map(i => parseInt(h.slice(i, i + 2), 16)), l = Math.min(1, .16 + (v[0] * .3 + v[1] * .59 + v[2] * .11) / 255 * .78), a = [82, 50, 24], b = [246, 200, 126]; return '#' + a.map((c, i) => Math.round(c + (b[i] - c) * l).toString(16).padStart(2, '0')).join(''); });
+const castSung = bronze(Leaders.stand('sung').replace('class="arm al" style="', 'style="transform:rotate(118deg) scaleY(1.25);')).replace(/<ellipse[^>]*#0003[^>]*>/, ''), castIl = bronze(Leaders.stand('il')).replace(/<ellipse[^>]*#0003[^>]*>/, '');
+const posy = (x, y, k = 1, c = ['#d6568f', '#e23b2e', '#e77fae']) => G(x, y, `<g transform="scale(${k})">${P('M-13-30L0 0l13-30z', '#fff8ee') + P('M-13-30L0 0V-30z', '#e9e0d2') + L('M-7-8h14', '#d9322e', 4) + C(-10, -36, 9, c[0]) + C(9, -37, 9, c[1]) + C(0, -45, 9, c[2]) + C(-10, -36, 3, '#ffe08a') + C(9, -37, 3, '#ffe08a') + C(0, -45, 3, '#ffe08a')}</g>`);
+Object.assign(Who, {
+  guide: m => person({ m, coat: '#7a2f52', shade: '#632443', skin: '#f3c9a8', legs: '#4d3a45', mid: L('M0-130v120', '#4f1c36', 2.5) + C(-15, -116, 6, '#d9322e') + C(-15, -117, 2.6, '#f3c9a8'), back: C(0, -176, 32, '#2d2028') + C(0, -207, 12, '#2d2028'), top: P('M-28-170q0-32 28-32t28 32q-8-16-28-18t-28 18z', '#2d2028') }),
+  flo: m => person({ m, coat: '#d98a4b', shade: '#c07538', skin: '#efc39e', legs: '#5b4a55', mid: P('M-26-108q26 8 52 0l5 76q-31 8-62 0z', '#fff6e4') + L('M-22-108L-14-138M22-108L14-138', '#fff6e4', 5), back: C(0, -174, 32, '#4a3530'), top: P('M-30-172q0-31 30-31t30 31q-12-12-30-12t-30 12z', '#6fa38f') + L('M-29-174q29-16 58 0', '#5a8f7a', 4) })
+});
+Object.assign(Bust, { guide: '-50 -226 100 100', flo: '-50 -226 100 100' }); Object.assign(NAMES, { guide: ['The guide', '안내원'], flo: ['The flower seller', '꽃장수'] });
+Object.assign(ITEMS, { flow: ['Flowers', () => 'Six flowers with a ribbon. The ribbon is a little creased, where other people have been moved.'] });
+ART.flow = () => posy(0, 26, .95); PLACE.mansu = ['Mansu Hill', '만수대'];
+const MW = 2300, stall = (x, mine) => R(x - 92, 340, 9, 230, '#8a5c3b') + R(x + 84, 340, 9, 230, '#8a5c3b') + R(x - 100, 500, 200, 72, '#c99b4e', 4) + R(x - 100, 500, 200, 9, '#e0b562', 3) + P(`M${x - 118} 346l22-52h192l22 52z`, '#d9322e') + [0, 1, 2].map(i => P(`M${x - 72 + i * 58} 346l${6 - i * 2}-52h29l${8 + i * 1}52z`, '#fff8ee')).join('') + [-68, -34, 0, 34].map((d, i) => posy(x + d, 504, .95, i % 2 ? ['#e23b2e', '#d6568f', '#ff8fa8'] : undefined)).join('') + (mine ? posy(x + 70, 504, 1.05) + R(x + 52, 512, 38, 20, '#ffd34d', 2) + T(x + 71, 527, 12, 'fresh', '#3a2430') : posy(x + 68, 504, .95)) + R(x - 62, 524, 104, 34, '#fff8ee', 2) + T(x - 10, 547, 17, '꽃 flowers', '#d9322e');
+const wideMansu = S => {
+  const f = S.f; let s = `<defs><linearGradient id="ms" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#8fbcd6"/><stop offset="1" stop-color="#f6e6d2"/></linearGradient><linearGradient id="mf" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#c9bfae"/><stop offset="1" stop-color="#e0d7c6"/></linearGradient></defs>` + R(-60, -900, MW + 120, 1420, 'url(#ms)');
+  // the museum behind, with the holy mountain on it
+  s += R(620, 40, 1180, 420, '#efe4cf') + R(620, 40, 1180, 14, '#d9cbb0') + P('M640 440V210q120 30 210-60 90-70 170-20 70-90 180-40 130 20 220 80 180 30 360 40v230z', '#7fa8c4') + P('M850 150q90-70 170-20 70-90 180-40l-50 60-70-20-60 50-80-10z', '#fff') + P('M640 440v-90q300-70 560-20t580-30v140z', '#5f8d86');
+  s += [[40, 330, 90], [140, 290, 70], [1890, 300, 120], [2030, 350, 90], [2140, 270, 80]].map(([x, y, w], i) => R(x, y, w, 220, ['#dba8a0', '#a9c2bb', '#cdbca4'][i % 3]) + [...Array(Math.floor(w / 24) * 6)].map((_, k) => R(x + 9 + k % Math.floor(w / 24) * 24, y + 12 + (k / Math.floor(w / 24) | 0) * 28, 11, 14, '#fff8ee', 1, 'opacity=".7"')).join('')).join('');
+  s += [330, 430, 530, 1850, 2250].map((x, i) => R(x - 6, 400, 12, 110, '#6f5240') + E(x, 370, 44, 76, i % 2 ? '#5d8a5a' : '#6b9a62')).join('') + R(-60, 500, MW + 120, 700, 'url(#mf)') + R(-60, 500, MW + 120, 8, '#0002') + [548, 604].map(y => L(`M-60 ${y}H${MW + 60}`, '#00000014', 3)).join('') + [...Array(20)].map((_, i) => L(`M${i * 130} 508L${i * 150 - 200} 690`, '#00000012', 3)).join('');
+  // the two of them
+  s += HS('sung', 'The Great Leader, 22 meters', G(1010, 432, `<g transform="scale(4.1)">${castSung}</g>`)) + HS('il', 'The Dear Leader, 22 meters', G(1390, 432, `<g transform="scale(4.1)">${castIl}</g>`));
+  s += HS('feet', 'Lay flowers and bow', R(760, 428, 880, 90, '#a9a093', 4) + R(760, 428, 880, 12, '#c4bbad', 4) + R(720, 512, 960, 26, '#958c80', 3) + R(720, 512, 960, 7, '#b5ac9e', 3) + [...Array(17)].map((_, i) => posy(790 + i * 50, 526 - i % 3 * 5, .8 + i % 3 * .1, [['#e23b2e', '#d6568f', '#ff8fa8'], ['#d6568f', '#e77fae', '#c23f79'], ['#fff', '#ffd9e4', '#e77fae']][i % 3])).join('') + (f.laid && !f.mansu ? posy(1204, 546, 1.15) : ''));
+  s += HS('rules', 'The rules', E(680, 572, 30, 6, '#0002') + R(674, 440, 12, 130, '#6b4a34') + R(590, 330, 180, 128, '#fff8ee', 5, 'stroke="#d9322e" stroke-width="5"') + ['Both leaders, whole.', 'Bow together.', 'Hands out of pockets.', 'Feel free.'].map((t, i) => T(680, 362 + i * 26, 16, t, i === 3 ? '#d9322e' : '#3a2430')).join(''));
+  s += HS('stand', 'Flowers', E(300, 574, 120, 10, '#0002') + G(300, 560, `<g transform="scale(1.1)">${Who.flo()}</g>`) + stall(300, 0));
+  s += HS('guide', 'The guide', G(1760, 582, `<g transform="scale(1.12)">${Who.guide()}</g>`));
+  if (f.mansu) s += HS('cart', 'Flowers, fresh', E(1990, 574, 120, 10, '#0002') + G(2010, 560, `<g transform="scale(1.1)">${Who.flo()}</g>`) + stall(1990, 1));
+  s += HS('on', 'On to the shop', E(2180, 570, 30, 7, '#0002') + R(2173, 372, 14, 198, '#6b4a34', 3) + P('M2110 380h140l28 28-28 28h-140z', '#fff8ee', 'stroke="#b0564c" stroke-width="5"') + T(2180, 404, 19, '상점', '#d9322e') + T(2180, 425, 16, 'the shop', '#3a2430'));
+  return s;
+};
+SCENE.mansu = wideMansu; MARKS.mansu = {};
+addRoom('mansu', { w: MW, far: 2200, draw: wideMansu, enter: { yard: 120 }, stand: { stand: 452, rules: 680, sung: 1010, feet: 1200, il: 1390, guide: 1650, cart: 1900, on: 2140 }, who: { flo: 300, guide: 1760 },
+  marks: { stand: [300, 270], feet: [1200, 356], guide: [1760, 318], on: [2180, 346] } });
+const hillGoal = () => { const f = S.f; return f.mansu ? ['on'] : f.bowed ? ['guide'] : has('flow') ? ['feet'] : ['stand']; };
+Object.assign(D, {
+  async climb() { await go('mansu', 60); if (!S.f.hill1) { S.f.hill1 = 1; warm(10); note('Mansu Hill! Everybody is free to come here, and nobody is free to go past.'); } },
+  async stand() {
+    if (S.f.mansu || S.f.laid) return say('flo', 'One bunch each, dear. It has to last.');
+    if (has('flow')) return say('flo', 'Carry them in front, with both hands. He likes to see them coming.');
+    await say('flo', 'Fresh flowers for the Great Leader and the Dear Leader!'); await ask('flo', 'Of your own free will?', ['Of my own free will!', 'Of everybody’s free will!', 'As freely as I can!'], '(to the loudspeaker) She’s choosing her will.');
+    await say('flo', 'That’s what everybody says. That’ll be your bus fare.', 'Please don’t smell them. It wears them out.'); Snd.fx('ok'); give('flow'); note('You got flowers! Lay them at the leaders’ feet. You can’t miss the feet.');
+  },
+  rules() { note('Both leaders must be whole in every photograph. Several people have been cut off, but never those two.'); },
+  sung() { note('The Great Leader. He used to look serious, in a tunic. In 2012 he was given a smile, glasses and a suit, and has always had them.'); },
+  il() { note('The Dear Leader. He was put up in a long coat, and changed into a parka the year after. He had been cold, and nobody had liked to say.'); },
+  async feet() {
+    const f = S.f; if (f.mansu) return note('Your flowers have already been appreciated.'); if (f.bowed) return note('You have bowed. The guide at the end has a request!');
+    if (!has('flow')) return note('Nobody comes empty-handed. The flowers are back by the trees!');
+    lose('flow'); f.laid = 1; Snd.fx('pop'); render(1); await wait(900); await bowTask(); f.bowed = 1; warm(30); Snd.fx('ok'); note('Two bows! The leaders did not react, which is the best thing they can do.');
+  },
+  async guide() {
+    const f = S.f; if (f.mansu) return say('guide', 'Come again. It is always an unforgettable day, and we do check.');
+    if (!f.bowed) return say('guide', 'Flowers first, then the bow. You can feel something of your own afterward, if there’s time.');
+    await say('guide', 'You have steady hands. This family has come all the way from Hamhung to be photographed.', 'Both leaders, please. Whole. Head to shoes. The family can go anywhere.');
+    await photoHill(); f.mansu = 1; warm(40); render(1); await say('guide', 'Perfect! They will treasure it. They’re the four dots.'); note('A perfect photograph! On to the shop, past the flowers.');
+  },
+  cart() { return D.on(1); },
+  async on(stay) {
+    const f = S.f; if (!f.mansu) return note(f.bowed ? 'The guide has a request first!' : 'Nobody just walks past them. Flowers first!');
+    if (!f.again) { f.again = 1; await say('flo', 'Fresh flowers! For the Great Leader and the Dear Leader! Laid only once!'); await ask('flo', 'Didn’t I just see you?', ['Those are my flowers!', 'What lovely new flowers!', 'They look very experienced!']); await say('flo', 'They’re everybody’s flowers, dear. That’s what the Party is for.', 'He gets three hundred bunches a day. We’ve got eleven.'); }
+    if (stay === 1) return note('Your ribbon is on the one at the end.'); await go('shop', 170); if (!f.shop1) { f.shop1 = 1; warm(10); note('The People’s Shop! Look at that shelf. That is what it is for.'); }
+  }
+});
+
+// ---- the bow ----
+// Everybody goes down together. Nobody may be the first up, and it does not do to be the last.
+const behind = (c, h, tail) => P('M-34 0q-10-70 6-92 28-16 56 0 16 22 6 92z', c) + P('M4-97q14 1 24 5 16 22 6 92H4z', '#0002') + C(0, -118, 25, h) + (tail ? L('M-20-112q-14 12-10 30M20-112q14 12 10 30', h, 11) + C(-31, -80, 5, '#d9322e') + C(31, -80, 5, '#d9322e') + P('M-20-94h40l-20 26z', '#d9322e') : E(0, -97, 13, 6, '#e6b48d'));
+async function bowTask() {
+  const folk = [['#5d5f86', '#3a3230'], ['#8fa86b', '#4a3530'], ['#c98a4b', '#d9635c'], null, ['#75805e', '#4c4a44'], ['#a8597a', '#2d2028'], ['#4d6d86', '#8f8a88']], xs = [80, 180, 280, 380, 480, 580, 680];
+  playOv(`<div class="call in"><b>Bow together</b></div><div class="scene"><svg viewBox="0 0 760 330">${R(-1800, -900, 4400, 2400, '#a9cbd8') + R(-1800, -900, 4400, 1060, '#efe4cf') + P('M-1800 160V-60q400-90 900-20t900-60 900 40 900-20 700 30 700 30V160z', '#7fa8c4') + G(180, 120, `<g transform="scale(3.4)">${castSung}</g>`) + G(580, 120, `<g transform="scale(3.4)">${castIl}</g>`) + R(-300, 116, 1360, 74, '#a9a093', 4) + R(-300, 116, 1360, 10, '#c4bbad', 4) + R(-1800, 190, 4400, 1200, '#d5cbb9') + R(-1800, 186, 4400, 10, '#958c80') + [...Array(26)].map((_, i) => posy(-270 + i * 52, 200 - i % 3 * 4, .8, [['#e23b2e', '#d6568f', '#ff8fa8'], ['#d6568f', '#e77fae', '#c23f79'], ['#fff', '#ffd9e4', '#e77fae']][i % 3])).join('')}${xs.map((x, i) => `<g class="bw" data-i="${i}">${folk[i] ? behind(...folk[i]) : behind('#f4efe6', '#2d2028', 1)}</g>`).join('')}</svg></div><p class="cap"></p><div class="moves"><button class="full"><i>▼</i>Hold to bow</button></div>`);
+  ov.classList.add('tea', 'bowing'); const g = [...ov.querySelectorAll('.bw')], b = ov.querySelector('.moves button'); let held = 0; b.onpointerdown = () => held = 1; b.onkeydown = e => { if (e.key === ' ' || e.key === 'Enter') held = 1; }; b.onkeyup = () => held = 0; const off = () => held = 0; addEventListener('pointerup', off);
+  const low = xs.map(() => 0), aim = xs.map(() => 0); const put = () => g.forEach((e, i) => e.setAttribute('transform', `translate(${xs[i]} ${326 + low[i] * 10}) scale(${1.12 + low[i] * .05} ${1.12 * (1 - low[i] * .46)})`)); put();
+  for (const [who, first, len, fakes] of [['the Great Leader', 'For the Great Leader. Down, and stay down until everybody is up.', 7.5, [[2.6, 1], [4.8, 5]]], ['the Dear Leader', 'And for the Dear Leader. A little longer, so that he doesn’t feel second.', 9.5, [[2, 4], [3.8, 0], [6.4, 2]]]]) {
+    cap(first); ov.querySelector('.call b').textContent = 'Bow to ' + who; let t = 0, more = 0, was = 0, told = 0, up = 0, end = 0;
+    await frames(dt => {
+      const me = Game.pad.y > .4 || Game.pad.a || held; low[3] += ((me ? 1 : 0) - low[3]) * Math.min(1, dt * 7); if (low[3] > .8) was = 1; if (was || t < .9) t += dt; if (!was) { t = Math.min(t, .9); }
+      const over = t > len + more; xs.forEach((_, i) => { if (i === 3) return; let a = t > .35 + (i % 3) * .1 ? 1 : 0; fakes.forEach(k => { if (k[1] === i && t > k[0] && t < k[0] + .75) a = .35; }); if (over && t > len + more + (i * 37 % 5) * .07) a = 0; low[i] += (a - low[i]) * Math.min(1, dt * 7); });
+      if (was && !over && low[3] < .45 && !up) { up = 1; more = Math.max(more, t + 2.2 - len); S.hes++; Snd.fx('click'); cap(['Somebody was first up. It was you. Down again, and mean it.', 'Not yet. Nobody has ever been told off for bowing too long.', 'The others can hear you standing.'][Math.min(2, told++)]); } if (low[3] > .8) up = 0;
+      if (!told && t > 2.6 && t < 2.7) cap('Somebody thought it was over. Somebody was mistaken.'); if (over && !end) { end = t; Snd.fx('pop'); cap('Everybody is up!'); }
+      put(); return end && (low[3] < .3 && t > end + .5 || t > end + 6);
+    });
+    cap(t - end < 1.7 ? 'Neither first nor last. Nobody noticed you at all. Well done!' : 'You were last. That is very moving, and has been written down.'); t = 0; await frames(dt => { low[3] += (0 - low[3]) * Math.min(1, dt * 7); put(); return (t += dt) > 2.1; });
+  }
+  removeEventListener('pointerup', off); closeOv();
+}
+
+// ---- the photograph ----
+// Both of them, whole, in one picture. The family can go anywhere.
+const hillView = bird => R(-1800, -900, 4400, 2400, '#a9cbd8') + R(60, 40, 640, 240, '#efe4cf') + P('M66 262V160q70 10 120-30 50-40 95-12 40-50 100-22 72 12 122 44 90 16 190 22v100z', '#7fa8c4') + P('M186 130q50-40 95-12 40-50 100-22l-28 34-38-12-34 28-44-6z', '#fff') + R(-1800, 270, 4400, 1200, '#d5cbb9') + G(310, 268, castSung.replace(/^/, '')) + G(450, 268, castIl) + R(240, 266, 280, 24, '#a9a093', 2) + R(240, 266, 280, 4, '#c4bbad', 2) + [...Array(13)].map((_, i) => posy(250 + i * 21.5, 294, .3)).join('')
+  + [[352, '#5d5f86'], [366, '#a8597a'], [381, '#d98a4b'], [392, '#6fa38f']].map(([x, c], i) => G(x, 306, `<g transform="scale(${i > 1 ? .085 : .115})">${R(-34, -140, 68, 140, c, 20) + C(0, -170, 32, '#3a3230') + E(0, -164, 24, 24, '#f1c9a9')}</g>`)).join('') + (bird ? `<g class="bird">${G(311, 40, E(0, 0, 9, 6, '#8d97a8') + C(8, -5, 4, '#6f7a90') + P('M12-5l5 1-5 2z', '#e8a33c') + P('M-7-1l-9 5 9 1z', '#6f7a90'))}</g>` : '');
+async function photoHill() {
+  playOv(`<div class="call in"><b>Both leaders, whole</b></div><div class="scene"><svg viewBox="0 0 760 330"><g id="hv">${hillView(0)}</g><g id="vf"></g></svg></div><div class="flash"></div><p class="cap">Move the camera until neither of them is missing anything.</p><div class="moves"><button class="full">Take it</button></div>`); ov.classList.add('tea', 'photo');
+  const svg = ov.querySelector('.scene svg'), vf = ov.querySelector('#vf'), flash = ov.querySelector('.flash'), hv = ov.querySelector('#hv'), head = ov.querySelector('.call b'), FW = 344, FH = 288, c = { x: 220, y: 215 }; let tap = 0, to = null, t = 0, bird = 0, shot = 0, cool = 0, tries = 0;
+  ov.querySelector('.moves button').onclick = e => { e.stopPropagation(); tap = 1; }; ov.onpointermove = ov.onpointerdown = e => { if (e.target.closest('.moves')) return; const m = svg.getScreenCTM(); to = [(e.clientX - m.e) / m.a, (e.clientY - m.f) / m.d]; };
+  const box = { l: 212, r: 497, t: 38, b: 292 };
+  await frames(dt => {
+    const p = Game.pad, sp = 170; t += dt; cool -= dt; if (p.x || p.y) { to = null; c.x += p.x * sp * dt; c.y += p.y * sp * dt; } else if (to) { c.x += (to[0] - c.x) * Math.min(1, dt * 5); c.y += (to[1] - c.y) * Math.min(1, dt * 5); }
+    c.x = Math.max(120, Math.min(640, c.x)); c.y = Math.max(60, Math.min(290, c.y)); const w = 1 + shot * .5, x = c.x + (Math.sin(t * 1.3) * 13 + Math.sin(t * 2.9) * 5) * w - FW / 2, y = c.y + (Math.cos(t * 1.7) * 5 + Math.sin(t * 3.7) * 2.5) * w - FH / 2;
+    if (shot === 1) { const b = t % 4.2 < 2.3 ? 1 : 0; if (b !== bird) { bird = b; hv.innerHTML = hillView(b); if (b) Snd.note(700, Snd.now(), .12, .05, 'sine'); } }
+    const cut = y > box.t ? 't' : y + FH < box.b ? 'b' : x > box.l ? 'l' : x + FW < box.r ? 'r' : '', col = cut ? '#fff' : '#ffd34d';
+    vf.innerHTML = `<path d="M-1800-900h4400v2400h-4400zM${x} ${y}v${FH}h${FW}v-${FH}z" fill="#1a1622" fill-rule="evenodd" opacity=".55"/>` + [[x, y, 1, 1], [x + FW, y, -1, 1], [x, y + FH, 1, -1], [x + FW, y + FH, -1, -1]].map(a => L(`M${a[0] + 34 * a[2]} ${a[1]}H${a[0]}V${a[1] + 34 * a[3]}`, col, 6)).join('');
+    if ((tap || p.aNew) && cool < 0) { tap = 0; cool = .9; flash.classList.remove('go'); void flash.offsetWidth; flash.classList.add('go'); Snd.fx('click'); Snd.note(1800, Snd.now(), .04, .1, 'square');
+      if (cut) { tries++; cap({ t: 'The tops of the leaders are missing. That is where they keep everything.', b: 'The leaders have no shoes in this one. That has never happened.', l: 'The Great Leader’s hand is missing. He was pointing at the future with it.', r: 'That is only some of the Dear Leader. Please hand over the picture.' }[cut]); }
+      else if (bird) cap('There is a pigeon on the Great Leader. There has never been a pigeon. Take it again.');
+      else { shot++; Snd.fx('ok'); if (shot === 1) { head.textContent = 'One more, to be safe'; cap('Whole! One more, in case anybody questions the first one. Oh. A pigeon.'); } else if (shot === 2) { bird = 0; hv.innerHTML = hillView(0); head.textContent = 'And one with the family in it'; cap('No pigeon! Now one with the family. They are in front of the shoes.'); } else { c.out = [x, y]; return true; } } } tap = 0;
+    return false;
+  });
+  ov.onpointermove = ov.onpointerdown = null; const [x, y] = c.out; closeOv();
+  playOv(`<div class="call in"><b>The family from Hamhung</b></div><div class="paper"><svg viewBox="0 0 420 250">${R(45, 0, 330, 250, '#fffdf6', 3) + `<svg x="57" y="12" width="306" height="204" viewBox="${x} ${y + 14} ${FW} ${FW * 204 / 306}" preserveAspectRatio="xMidYMid slice">${hillView(0)}</svg>` + T(210, 238, 16, 'October 4, 2026. A happy family.', '#3a2430')}</svg></div><p class="cap">Both leaders are whole, and nobody else is in the way.</p><div class="moves"><button class="full">Lovely</button></div>`); ov.classList.add('cert'); let o = 0, z = 0; ov.querySelector('button').onclick = () => o = 1; await frames(dt => (z += dt) > .7 && (o || Game.pad.aNew)); closeOv();
+}
+
+// ======== act 1: rooms/act1-shop.js ========
+// The People's Shop, drawn for the whole window: the queue, the scale and Nabi's papers.
+const SW = 2000;
+const wideShop = S => {
+  const f = S.f, wet = S.day === 2; let s = R(-60, -400, SW + 120, 920, wet ? '#cbc5d1' : '#f5e2c3') + [...Array(31)].map((_, i) => R(i * 68 - 40, -400, 24, 780, '#fff', 0, 'opacity=".22"')).join('') + R(-60, 380, SW + 120, 130, wet ? '#8d86a0' : '#d98f7c') + R(-60, 372, SW + 120, 9, '#fbf1e6');
+  s += R(-60, 506, SW + 120, 700, '#a9b4b8') + [...Array(108)].map((_, i) => (i + (i / 27 | 0)) % 2 ? '' : R(i % 27 * 78 - 40, 510 + (i / 27 | 0) * 46, 78, 46, '#95a1a7')).join('') + R(-60, 502, SW + 120, 9, '#6d767b');
+  s += HS('leave', 'Back to the courtyard', R(60, 200, 180, 308, '#fbf1e6', 5) + R(73, 214, 154, 294, '#b0564c', 3) + R(90, 232, 120, 160, wet ? '#8c9ba8' : '#bcd6da', 3) + `<g transform="rotate(-4 150 300)">${R(104, 276, 92, 42, '#fff8ee', 4) + T(150, 304, 23, 'OPEN', '#d9322e')}</g>` + C(212, 416, 7, '#e8c867'));
+  const ham = (x, y) => G(x, y, `<g transform="scale(1.5)">` + P('M-30-10q6-26 34-22 30 6 24 26-8 18-34 14-26-4-24-18z', '#e58a86') + P('M-22-10q8-14 26-12 18 4 14 16', 'none', 'stroke="#fbe3dc" stroke-width="5"') + L('M28-6l16 8', '#f4efe6', 7) + '</g>'), fruit = (x, y, c) => [0, 36, 72, 18, 54, 36].map((d, i) => C(x + d, y - 18 - [0, 0, 0, 30, 30, 60][i], 18, c) + C(x + d - 5, y - 24 - [0, 0, 0, 30, 30, 60][i], 4, '#fff', 'opacity=".5"')).join('');
+  s += HS('shelf', 'The abundance', R(330, 150, 640, 310, '#0002', 6, 'transform="translate(5 7)"') + R(330, 150, 640, 310, '#a9764c', 6) + R(344, 164, 612, 282, '#7a4f33', 3) + R(344, 296, 612, 13, '#a9764c') + ham(420, 278) + ham(560, 276) + fruit(660, 296, '#d9322e') + fruit(812, 296, '#f0a03c') + [...Array(8)].map((_, i) => R(364 + i * 40, 366, 32, 80, ['#6fb0a0', '#e9b949', '#d9635c'][i % 3], 5) + R(368 + i * 40, 356, 24, 13, '#c9c9c9', 2) + C(380 + i * 40, 404, 9, '#fff8ee')).join('') + ham(752, 430) + fruit(840, 446, '#e9b949') + G(650, 470, `<g transform="rotate(-2)">${R(-74, -20, 148, 38, '#fffaf0', 3) + T(0, 7, 22, 'do not touch', '#d9322e')}</g>`));
+  s += HS('prices', 'The prices', R(1010, 224, 170, 128, '#2f4a45', 5, 'stroke="#8a5c3b" stroke-width="8"') + ['Everything: free', 'Today: later', 'Later: today'].map((t, i) => T(1095, 260 + i * 32, 18, t, '#e8f0e4')).join(''));
+  s += HS('list', 'List of residents', `<g transform="translate(0 22)">` + R(1230, 196, 124, 166, '#0002', 3, 'transform="translate(4 5)"') + R(1230, 196, 124, 166, '#fffaf0', 3) + T(1292, 226, 20, 'Building 14', '#3a2430') + [0, 1, 2, 3, 4].map(i => L(`M1248 ${246 + i * 16}h88`, '#b7ada0', 3)).join('') + T(1292, 348, 30, wet ? '23' : '24', '#d9322e') + '</g>');
+  s += Leaders.ids.map((id, i) => R(1686 + i * 84, 218, 74, 94, '#8a5a24', 3) + R(1690 + i * 84, 222, 66, 86, '#dba83c', 2) + Leaders.svg(id, 58, 78, 1694 + i * 84, 226)).join('') + R(1680, 324, 256, 32, '#d9322e', 3) + T(1808, 346, 18, 'Thank them for the corn', '#fff');
+  s += HS('ok', 'Comrade Ok', G(1600, 590, `<g transform="scale(1.24)" class="gran ok">${Who.ok(wet)}</g>`));
+  s += R(1380, 486, 700, 130, '#a06c48', 5) + R(1364, 468, 720, 24, '#7d5136', 6) + R(1364, 468, 720, 7, '#9a6a48', 4) + [0, 1, 2, 3].map(i => R(1402 + i * 156, 506, 136, 96, '#8e5d3c', 4)).join('');
+  s += HS('spike', 'Coupon spike', `<g transform="translate(-312 0)">` + R(1754, 456, 66, 12, '#6d4a2e', 3) + L('M1787 456v-76', '#8a8a8a', 5) + (f.coup && !f.sugar ? R(1760, 420, 54, 22, '#ffd9cf', 1, 'transform="rotate(-6 1787 430)"') : '') + R(1764, 434, 48, 18, '#e8dcc4', 1, 'transform="rotate(5 1787 443)"') + '</g>');
+  s += HS('scale', 'The scale', G(1810, 468, `<g transform="scale(1.2)">` + R(-30, -10, 60, 10, '#4b4653', 3) + L('M0-10v-56', '#6d6777', 7) + L('M-44-62h88', '#6d6777', 6) + L('M-44-62l-12 26h24zM44-62l-12 26h24z', '#8d8797', 2) + P('M-60-36h32q-4 12-16 12t-16-12zM28-36h32q-4 12-16 12t-16-12z', '#d9a21f') + '</g>'));
+  if (S.day === 1 && !f.queued) {
+    s += L('M700 606H1330', '#fff8ee', 6, 'stroke-dasharray="20 14"');
+    s += HS('q1', 'A brick, first in the queue', E(1262, 588, 48, 9, '#0002') + R(1218, 548, 88, 40, '#b5563f', 3) + L('M1218 568h88M1250 548v20M1274 568v20', '#8f3f2c', 3) + R(1244, 538, 40, 16, '#fffaf0', 1) + T(1264, 550, 11, 'Mr. Cha', '#3a2430'));
+    s += HS('q2', 'A hat, second', E(1070, 588, 56, 10, '#0002') + P('M1020 578q0-48 50-48t50 48z', '#6b5648') + R(1011, 566, 118, 18, '#8a715f', 8) + P('M1020 576q-20 10-14 30l22-16zM1120 576q20 10 14 30l-22-16z', '#8a715f'));
+    s += HS('q3', 'A basket, third', E(880, 588, 56, 10, '#0002') + L('M836 548q44-72 88 0', '#a87a38', 7) + P('M826 545h108l-13 42h-82z', '#c99b4e') + L('M832 560h96M838 574h86', '#a87a38', 4) + R(902, 536, 40, 24, '#fffaf0', 1) + T(922, 554, 16, '302', '#d9322e'));
+  }
+  if (f.hunt === 3) s += HS('nabi', 'Nabi, waiting her turn', G(1090, 584, `<g transform="scale(1.25)">${Who.nabi()}</g>`));
+  if (S.day === 1) s += stk('fresh', 470, 196, -8, 1);
+  if (wet) s += R(-60, -400, SW + 120, 1500, '#5a6d86', 0, 'opacity=".12" pointer-events="none"');
+  return s;
+};
+addRoom('shop', { w: SW, far: 1420, draw: wideShop, enter: { yard: 200, mansu: 200 }, who: { ok: 1600 }, marks: { leave: [150, 184], ok: [1600, 340], q3: [880, 490], nabi: [1090, 500] }, stand: { leave: 150, shelf: 650, prices: 1095, list: 1292, spike: 1400, ok: 1420, scale: 1420, q1: 1180, q2: 990, q3: 800, nabi: 1010 } });
+Object.assign(D, {
+  prices() { note('Everything is free, under socialism. Some of it is also here.'); },
+  list() { note(S.day === 2 ? 'Twenty-three residents. The line where the other name was is very clean.' : S.f.hunt === 4 ? 'Twenty-four residents, all signed. Nabi has approved it.' : 'Twenty-four residents, twenty-three signatures. Somebody is eating without a class background.'); }
+});
+
+// ---- the scale ----
+// Corn is poured from the scoop until it balances. The weights are the same half kilo. They are not the same size.
+const weigh1 = weighTask;
+weighTask = async function () {
+  if (!Game.lying()) return weigh1();
+  playOv(`<div class="call in"><b></b></div><div class="scene"><svg viewBox="0 0 760 330">${R(-1800, -900, 4400, 2400, '#f5e2c3') + [...Array(64)].map((_, i) => R(-1780 + i * 68, -900, 24, 1160, '#fff', 0, 'opacity=".3"')).join('') + R(-1800, 252, 4400, 1200, '#7d5136') + R(-1800, 252, 4400, 9, '#9a6a48') + R(-1800, 300, 4400, 1200, '#8e5d3c') + E(380, 258, 96, 9, '#0003') + R(320, 238, 120, 20, '#4b4653', 5) + R(372, 70, 16, 172, '#6d6777', 4)}<g id="bn"></g><g id="wl"></g><g id="wr"></g><g id="wb"></g>${C(380, 72, 13, '#d9322e')}<g id="sc"></g></svg></div><p class="cap"></p><div class="moves"><button data-m="1"><i>▼</i>Hold to pour</button><button data-m="-1"><i>▲</i>Take some back</button></div>`);
+  ov.classList.add('tea', 'weigh'); const q = s => ov.querySelector(s), svg = (i, s) => q(i).innerHTML = s, moves = q('.moves'); let held = 0, bin = 1010, ang = 0; const bind = () => moves.querySelectorAll('button').forEach(b => { b.onpointerdown = () => held = +b.dataset.m; b.onkeydown = e => { if (e.key === ' ' || e.key === 'Enter') held = +b.dataset.m; }; b.onkeyup = () => held = 0; }); bind(); const off = () => held = 0; addEventListener('pointerup', off);
+  const pan = P('M-62 0h124q-10 30-44 30h-36q-34 0-44-30z', '#d9a21f') + P('M-62 0h124l-3 8h-118z', '#eebb35'), rope = L('M0-92L-54 0M0-92L54 0', '#8d8797', 3);
+  const weight = (big, x) => x === 2 ? '' : (big ? R(-40, -76, 80, 76, '#4b4653', 9) + R(-15, -92, 30, 20, '#4b4653', 5) + R(-40, -76, 80, 10, '#6d6777', 6) + T(0, -28, 24, '500 g', '#fff') : R(-19, -31, 38, 31, '#a5a0b0', 6) + R(-8, -40, 16, 11, '#a5a0b0', 3) + T(0, -10, 12, '500 g', '#3a2430'));
+  const heap = g => g > 4 ? P(`M${-20 - Math.min(38, g * .06)} 2Q0 ${-8 - g * .12} ${20 + Math.min(38, g * .06)} 2z`, '#f2c14e') + [...Array(Math.min(14, g / 40 | 0))].map((_, i) => C(-26 + i * 4.1, -2 - (i % 4) * Math.min(12, g * .02), 2.6, '#ffe08a')).join('') : '';
+  const draw = (o, pour, t) => {
+    const a = ang * Math.PI / 180, lx = 380 - 150 * Math.cos(a), ly = 72 - 150 * Math.sin(a), rx = 380 + 150 * Math.cos(a), ry = 72 + 150 * Math.sin(a);
+    svg('#wb', L(`M${lx} ${ly}L${rx} ${ry}`, '#6d6777', 11)); svg('#wl', G(lx, ly + 92, rope + weight(o.big) + pan)); svg('#wr', G(rx, ry + 92, rope + heap(o.g) + pan + (o.thumb ? L('M40-4q40-30 160-60', '#c98a4b', 34) + E(28, -2, 24, 12, '#eab892', 'transform="rotate(16 28 -2)"') : '')));
+    svg('#bn', R(640, 130, 110, 122, '#a87a38', 5) + R(650, 140, 90, 112, '#6b4a34', 3) + R(650, 140 + 112 * (1 - bin / 1010), 90, 112 * bin / 1010, '#f2c14e') + R(664, 172, 62, 28, '#fff8ee', 2) + T(695, 192, 16, 'corn', '#d9322e'));
+    svg('#sc', o.thumb ? '' : pour > 0 && bin > 0 ? G(rx + 8, 12, `<g transform="rotate(-38)">${P('M-10-20h62q12 20 0 40h-62q-16-20 0-40z', '#c9c9d1') + R(50, -6, 60, 12, '#8a5c3b', 5)}</g>`) + [...Array(12)].map((_, i) => C(rx + (i % 3 - 1) * 5, 26 + ((t * 300 + i * 17) % Math.max(20, ry + 60)), 4, i % 2 ? '#f2c14e' : '#ffe08a')).join('') : G(560, 20, P('M-10-20h62q12 20 0 40h-62q-16-20 0-40z', '#c9c9d1') + E(18, -14, 28, 9, bin > 0 ? '#f2c14e' : '#c9c9d1') + R(50, -6, 60, 12, '#8a5c3b', 5)));
+  };
+  const round = async (to, big, target, first, intro, thumb) => {
+    const o = { g: 0, big, thumb: 0 }, near = Math.max(8, target * .045); q('.call b').textContent = to; cap(first); let t = 0, level = 0, said = 0, dry = 0, tick = 0; moves.hidden = false;
+    await frames(dt => {
+      t += dt; const m = Game.pad.y > .4 || Game.pad.a ? 1 : Game.pad.y < -.4 ? -1 : held, was = o.g; if (m > 0) { const w = Math.min(bin, dt * (big ? 230 : 95)); o.g += w; bin -= w; } else if (m < 0) { const w = Math.min(o.g, dt * 60); o.g -= w; bin += w; }
+      if (o.g !== was && (tick += dt) > .09) { tick = 0; Snd.clap(.05); } const d = (o.g - target) / target, to = Math.max(-13, Math.min(13, d * 24)); ang += (to - ang) * Math.min(1, dt * 5); draw(o, m, t);
+      if (thumb) { if (bin <= 0) { if (!dry++) cap('That was the last of the bin, and the scale still says no.'); dry += dt; return dry > 3; } if (!said && o.g > 60) { said = 1; cap('Comrade Pak’s portion. Pour slowly, so that there is more of it.'); } return false; }
+      if (!said && o.g > (big ? 380 : 50)) { said = 1; cap(intro); } if (o.g > target + near) cap(big ? 'A little over. Take some back, before he hears about it.' : 'Too much! Imagine if somebody had eaten it.');
+      if (Math.abs(o.g - target) < near && !m) level += dt; else level = 0; return level > .55;
+    });
+    if (thumb) { o.thumb = 1; Snd.fx('pop'); cap('Comrade Ok rests her thumb on the pan. Everybody looks at the leaders.'); let z = 0; await frames(dt => { ang += (0 - ang) * Math.min(1, dt * 5); draw(o, 0, z); return (z += dt) > 2.6; }); }
+    Snd.fx('ok'); q('.call b').textContent = 'It balances!'; if (!thumb) cap(big ? 'Exactly half a kilo. His half.' : 'Exactly half a kilo! You could close your hand around it.'); let z = 0; await frames(dt => (z += dt) > 1.9);
+  };
+  await round('For the Marshal: 500 g', 1, 700, 'He is always served first, wherever he may be. Use his weight.', 'Keep pouring. It is the same half kilo as everybody’s, only more of it.');
+  await round('Apartment 302: 500 g', 0, 130, 'Next, a household of two. Use the people’s weight.', 'Slowly now. The people’s weight has been polished a great deal, over the years.');
+  await round('Apartment 101: 500 g', 0, 230, 'Comrade Pak. The last portion in the bin.', '', 1);
+  removeEventListener('pointerup', off); closeOv();
+};
+
+// ---- Nabi's papers ----
+const paw1 = pawTask;
+pawTask = async function () {
+  if (!Game.lying()) return paw1();
+  const p = { a: '', b: '', c: '', prints: [] }, boxes = [['Resident signs here', 190, 172], ['Office use only', 190, 252], ['Reason for refusal', 500, 172], ['Approved by', 500, 252]];
+  const print = (x, y, k = 1) => G(x, y, `<g transform="scale(${k})" fill="#3a2430">${E(0, 6, 13, 10, '#3a2430') + C(-14, -6, 5.5, '#3a2430') + C(-5, -13, 5.5, '#3a2430') + C(6, -13, 5.5, '#3a2430') + C(15, -6, 5.5, '#3a2430')}</g>`);
+  playOv(`<div class="call in"><b>Nabi’s papers</b></div><div class="scene"><svg viewBox="0 0 760 330">${R(-1800, -900, 4400, 2400, '#95a1a7') + [...Array(420)].map((_, i) => (i + (i / 42 | 0)) % 2 ? '' : R(-1500 + i % 42 * 90, -300 + (i / 42 | 0) * 90, 90, 90, '#a9b4b8')).join('') + R(38, 8, 690, 320, '#0002', 3) + R(32, 0, 690, 320, '#fffaf0', 3) + T(377, 40, 26, 'Application to be a resident', '#d9322e') + L('M56 56H700', '#d9322e', 3)}<g id="fm"></g>${boxes.map(b => R(b[1] - 130, b[2] - 30, 270, 70, '#f4ecdc', 3, 'stroke="#b7a68c" stroke-width="2"') + `<text x="${b[1] - 120}" y="${b[2] - 10}" font-size="16" fill="#8c7a70">${b[0]}</text>`).join('')}<g id="pp"></g><g id="cat"></g></svg></div><p class="cap"></p><div class="moves"></div>`);
+  ov.classList.add('tea', 'paw'); const q = s => ov.querySelector(s), moves = q('.moves'); const fill = () => { q('#fm').innerHTML = [p.a, p.b, p.c].map((t, i) => t ? `<text x="70" y="${84 + i * 23}" font-size="18" fill="#3a3f6b">${t}</text>` : '').join(''); q('#pp').innerHTML = p.prints.map(a => print(...a, 1.15)).join(''); };
+  const askit = async (text, opts) => { cap(text); moves.innerHTML = opts.map((t, i) => `<button data-i="${i}">${t}</button>`).join(''); let at = 1, was = 1, out = -1, t = 0; const b = [...moves.children]; b.forEach((e, i) => e.onclick = () => out = i); await frames(dt => { t += dt; const x = Game.pad.x > .5 ? 1 : Game.pad.x < -.5 ? -1 : 0; if (x && !was) { at = (at + x + 3) % 3; Snd.fx('click'); } was = x; b.forEach((e, i) => e.classList.toggle('on', i === at)); if (t > .3 && Game.pad.aNew) out = at; return out >= 0; }); Snd.fx('pop'); return out; };
+  let i = await askit('Class background?', ['Mouser', 'Independent', 'Orange']); p.a = 'Class background: ' + ['mouser, third generation', 'under review', 'orange, mostly'][i]; fill();
+  i = await askit(['A working family. Good. Occupation?', '“Independent” has been changed to “under review”. Occupation?', 'That is not a class, but the box is full now. Occupation?'][i], ['Sleeping', 'Being elsewhere', 'Looking at things']); p.b = 'Occupation: ' + ['night watch', 'travel, authorized', 'inspector'][i]; fill();
+  i = await askit('And her attitude to the Marshal’s harvest?', ['Never complains', 'Has sat on it', 'Hasn’t seen it']); p.c = 'Attitude to the harvest: ' + ['grateful', 'supportive', 'patient'][i]; fill();
+  // the paw goes where the stick goes, and Nabi goes where Nabi goes
+  moves.innerHTML = '<button class="full">Press the paw</button>'; let tap = 0; moves.firstElementChild.onclick = e => { e.stopPropagation(); tap = 1; }; q('.call b').textContent = 'Now the paw'; const svg = q('.scene svg'), c = { x: 400, y: 120 }; let to = null, t = 0, down = 0, n = 0, pull = [0, 0]; ov.onpointermove = ov.onpointerdown = e => { if (e.target.closest('.moves')) return; const m = svg.getScreenCTM(); to = [(e.clientX - m.e) / m.a, (e.clientY - m.f) / m.d]; };
+  const aim = [['Aim for “Resident signs here”.', 1, 'That was “Office use only”. She does seem to be using it. Again!'], ['Aim for “Resident signs here”. Hold on to her.', 2, 'That was “Reason for refusal”. It is a good reason. Once more, firmly!'], ['“Resident signs here”. The first box. Firmly.', 3, '']]; cap(aim[0][0]);
+  await frames(dt => {
+    const g = Game.pad; t += dt; if (g.x || g.y) { to = null; c.x += g.x * 260 * dt; c.y += g.y * 260 * dt; } else if (to) { c.x += (to[0] - c.x) * Math.min(1, dt * 7); c.y += (to[1] - c.y) * Math.min(1, dt * 7); }
+    const w = boxes[aim[n][1]], near = Math.hypot(c.x - 190, (c.y - 180) * 1.6) < 150; if (!down && near) { c.x += (w[1] - c.x) * dt * .5; } c.x = Math.max(70, Math.min(690, c.x)); c.y = Math.max(70, Math.min(290, c.y));
+    if (down) { down += dt; const k = Math.min(1, down / .28); c.x = pull[0] + (w[1] + 40 - pull[0]) * k; c.y = pull[1] + (w[2] + 12 - pull[1]) * k; if (k >= 1 && down > .34) { p.prints.push([c.x, c.y]); fill(); Snd.fx('nabi'); down = 0; if (aim[n][2]) cap(aim[n][2]); if (++n === 3) return true; } }
+    else if ((tap || g.aNew) && t > .4) { if (near || t > 25) { down = .001; pull = [c.x, c.y]; Snd.fx('pop'); } else { Snd.fx('click'); cap('That is only paper. The first box, on the left!'); } } tap = 0;
+    q('#cat').innerHTML = `<g transform="translate(${c.x} ${c.y - (down ? 0 : 14 + Math.sin(t * 3) * 4)})">${L('M0-4C10-90 60-140 170-330', '#fbf5ec', 46) + L('M70-150C90-200 130-260 170-330', '#e59a4b', 46) + E(0, 0, 30, 24, '#fbf5ec') + E(0, 6, 11, 8, '#f0a5a0') + [-15, -5, 5, 15].map((x, i) => C(x, i % 3 ? -9 : -4, 4.4, '#f0a5a0')).join('')}</g>`; return false;
+  });
+  ov.onpointermove = ov.onpointerdown = null; q('#cat').innerHTML = ''; Snd.fx('ok'); q('.call b').textContent = 'Nabi has approved it'; cap('That was “Approved by”. Nobody in this building can overrule that.'); moves.innerHTML = '<button class="full">Oh dear</button>'; let o = 0, z = 0; moves.firstElementChild.onclick = () => o = 1; await frames(dt => (z += dt) > .7 && (o || Game.pad.aNew)); closeOv();
+};
+
+// ======== act 1: rooms/act1-yard.js ========
+// The courtyard, drawn for the whole window: the pump, Uncle Pak's letter and radio, and the evening broadcast.
+const YW = 2240, yardAt = x => Game.lying() ? x / YW * 1000 : null;
+const POT = { x: 560, y: 566 };
+const pumpArt = on => E(POT.x, 572, 92, 13, '#0002') + G(POT.x, 566, `<g transform="scale(1.45)">` + R(-46, -14, 92, 16, '#8e8a86', 5) + R(-46, -14, 92, 5, '#a5a19c', 3) + R(-15, -122, 30, 110, '#3f6d74', 5) + R(4, -122, 11, 110, '#325961') + R(-24, -134, 48, 18, '#4d828a', 5) + L('M-14-94q-32-2-34 26', '#3f6d74', 13) + R(-58, -72, 20, 7, '#325961', 3) + `<g id="lever" style="transform-origin:0 -138px">${L('M0-138q34-14 64 20', '#2f4f55', 9) + C(66, -114, 9, '#d9322e')}</g>` + C(0, -142, 10, '#4d828a') + '</g>');
+const wideYard = S => {
+  const f = S.f, wet = S.day === 2, n = S.night, d = S.dark; let s = `<defs>${radGrad}<linearGradient id="ys" x1="0" y1="0" x2="0" y2="1"><stop stop-color="${n ? '#2b2b5e' : wet ? '#8c9ba8' : '#9fc4d6'}"/><stop offset="1" stop-color="${n ? '#7d5f8c' : wet ? '#c3c9ca' : '#fbe3cf'}"/></linearGradient><linearGradient id="yf" x1="0" y1="0" x2="0" y2="1"><stop stop-color="${wet ? '#85868a' : '#a99c8c'}"/><stop offset=".25" stop-color="${wet ? '#96979a' : '#c9bda9'}"/><stop offset="1" stop-color="${wet ? '#88898d' : '#b8ab97'}"/></linearGradient></defs>`;
+  s += R(-60, -400, YW + 120, 920, 'url(#ys)');
+  // the city behind the wall
+  s += HS('hill', 'The house on the hill', G(2010, 196, P('M-330 330Q-120 60 60 40 260 60 460 330z', n ? '#3a3a5e' : '#9db0a4') + `<g transform="translate(60 40) scale(1.3)">${R(-34, -14, 68, 34, n ? '#ffe9ae' : '#f7ecdc') + P('M-40-14L0-34 40-14z', n ? '#f3c65c' : '#c9574b') + [-24, -8, 8, 24].map(x => R(x - 3, -10, 6, 28, n ? '#ffc83d' : '#d9c8b1')).join('')}</g>`));
+  s += HS('sights', 'The Juche Tower and the Ryugyong Hotel', G(1420, 118, `<g transform="scale(2.5)">${hotelArt(n, wet)}</g>`) + G(1330, 92, `<g transform="scale(2.9)">${towerArt(n)}</g>`));
+  s += [[1330, 372, 92], [1410, 330, 70], [1580, 384, 110], [1700, 342, 84], [1770, 392, 120], [2120, 400, 150]].map(([x, y, w], i) => R(x, y, w, 140, n ? ['#2a2849', '#252343'][i % 2] : wet ? ['#a49fa8', '#939aa2'][i % 2] : ['#dba8a0', '#a9c2bb', '#cdbca4'][i % 3]) + [...Array(Math.floor(w / 24) * 3)].map((_, k) => R(x + 9 + k % Math.floor(w / 24) * 24, y + 12 + (k / Math.floor(w / 24) | 0) * 26, 11, 14, n ? '#1b1a33' : '#fff8ee', 1, 'opacity=".7"')).join('')).join('');
+  s += R(1320, 448, YW - 1240, 64, n ? '#4a4460' : '#e0d2bf') + R(1320, 440, YW - 1240, 12, n ? '#5b5474' : '#f3e7d6', 3) + [...Array(12)].map((_, i) => R(1344 + i * 80, 462, 56, 36, '#0000000d', 2)).join('');
+  // Building 14
+  s += R(-60, -400, 1390, 912, wet ? '#d3a09b' : '#eeb4aa') + R(1310, -400, 24, 912, wet ? '#a77771' : '#c98d84') + [...Array(5)].map((_, i) => R(-60, -262 + i * 150, 1390, 9, '#fbf1e6', 0, 'opacity=".75"')).join('') + R(-60, 452, 1390, 60, wet ? '#a8827c' : '#c58f86');
+  for (let i = 0; i < 28; i++) { const x = 368 + i % 7 * 134, y = -386 + (i / 7 | 0) * 150; if (y > 180 && x > 680 && x < 1100) continue; const lit = n && !d && i % 3 !== 1; s += R(x - 6, y - 6, 92, 112, '#fbf1e6', 4) + R(x, y, 80, 100, lit ? '#ffd977' : n ? '#3a3658' : wet ? '#6f7f8b' : '#8fabb5') + L(`M${x + 40} ${y}v100M${x} ${y + 34}h80`, '#fbf1e6', 5) + (i % 4 === 1 ? P(`M${x + 2} ${y + 2}h26q-3 44-26 58z`, '#e8dcc4') : '') + (i % 5 === 3 ? R(x + 48, y + 80, 18, 20, '#b9713e', 2) + C(x + 57, y + 70, 12, '#6f9a6a') : '') + R(x - 10, y + 104, 100, 8, '#fff8ee', 2); }
+  s += HS('home', 'Home, Building 14', R(108, 214, 190, 298, '#fbf1e6', 5) + R(122, 230, 162, 282, '#5a8f88', 3) + R(134, 246, 60, 130, wet ? '#8c9ba8' : n ? '#ffd977' : '#bcd6da', 3) + R(212, 246, 60, 130, wet ? '#8c9ba8' : n ? '#ffd977' : '#bcd6da', 3) + L('M203 230v282', '#40706a', 6) + C(190, 400, 6, '#e8c867') + C(216, 400, 6, '#e8c867') + P('M84 216h238l-22-36H106z', '#b0564c') + T(203, 206, 30, '14', '#fff8ee') + R(96, 508, 214, 12, '#a39889', 3));
+  s += HS('banner', 'The banner', R(734, 214, 330, 66, '#0002', 4, 'transform="translate(4 5)"') + R(734, 214, 330, 66, '#d9322e', 4) + T(899, 250, 31, '우리는 행복해요', '#fff') + T(899, 271, 15, 'We are happy', '#ffe08a'));
+  s += R(-60, 508, YW + 120, 700, 'url(#yf)') + R(-60, 508, YW + 120, 8, '#0002') + [548, 604].map(y => L(`M-60 ${y}H${YW + 60}`, '#0000000f', 3)).join('') + [...Array(19)].map((_, i) => L(`M${i * 130} 516L${i * 150 - 180} 690`, '#0000000d', 3)).join('');
+  if (wet) s += [[430, 612, 150], [1260, 606, 120], [1720, 616, 170]].map(a => E(a[0], a[1], a[2], 13, '#b9c6ce', 'opacity=".75"') + E(a[0] - 20, a[1] - 3, a[2] * .5, 4, '#fff', 'opacity=".4"')).join('');
+  // the pump
+  s += HS('pump', 'The water pump', pumpArt() + (n ? '' : G(426, 396, R(-78, -40, 156, 66, '#fff8ee', 4, 'stroke="#d9322e" stroke-width="4"') + T(0, -12, 21, 'Self-reliance', '#d9322e') + T(0, 11, 14, 'the water is up to you', '#3a2430'))));
+  // the bench, or where it was
+  if (!wet) {
+    s += E(1010, 574, 190, 14, '#0002') + HS('bench', 'The bench', R(856, 512, 17, 62, '#6b4a34', 3) + R(1146, 512, 17, 62, '#6b4a34', 3) + R(836, 436, 350, 17, '#94673f', 6) + R(836, 466, 350, 14, '#94673f', 6) + R(828, 500, 366, 20, '#94673f', 7) + R(828, 500, 366, 7, '#b98a5e', 4));
+    s += HS('radio', 'The radio', G(1116, 502, `<g transform="scale(1.3)">` + R(-40, -56, 80, 56, '#7a4a2c', 7) + R(-34, -50, 40, 44, '#c99b62', 4) + L('M-30-40h32M-30-31h32M-30-22h32M-30-13h32', '#7a4a2c', 3) + R(11, -49, 23, 15, n && !d ? '#ffd977' : '#fbf1d8', 2) + C(22, -18, 9, '#3b2a22') + (f.radio ? '' : R(9, -24, 28, 9, '#fffaf0', 1, 'transform="rotate(-14 22 -18)"')) + '</g>'));
+    s += HS('pak', 'Uncle Pak', G(960, 584, `<g transform="scale(1.24)" class="gran pk">${Who.pak(!f.pumped && !n)}</g>`)) + (n ? '' : fog(1000, 400));
+  }
+  if (f.hunt === 2) s += HS('nabi', 'Nabi the cat', G(1494, 330, `<g transform="scale(1)">${Who.nabi()}</g>`));
+  s += HS('tree', 'The persimmon tree', E(1560, 566, 74, 10, '#0002') + G(0, 0, `<g transform="translate(300 -20) scale(1.38 1.22)">${L('M916 480q-6-90 0-150M916 380q-36-30-46-70M916 350q30-26 40-66M914 330q-6-40 6-80', '#6f5240', 13) + L('M870 310q-22-10-30-34M956 284q18-10 22-30M920 250q-14-16-14-34', '#6f5240', 6) + [[842, 274], [978, 250], [905, 214], [884, 300]].map(a => E(a[0], a[1], 9, 5, '#b9713e')).join('') + (wet ? '' : L('M944 306v16', '#6f5240', 3) + C(944, 338, 17, '#f0862e') + C(939, 332, 5, '#ffb469') + P('M932 326q12-8 24 0-12 6-24 0z', '#5f8a56'))}</g>`) + R(1602, 500, 9, 62, '#6b4a34', 2) + R(1546, 448, 122, 60, '#fff8ee', 4) + T(1607, 472, 17, '원수님 것', '#d9322e') + T(1607, 494, 13.5, 'the Marshal’s', '#3a2430'));
+  if (f.hunt !== 1 && f.hunt !== 2 && f.hunt !== 3) s += HS('nabi', 'Nabi the cat', G(wet ? 1310 : 1400, 574, `<g transform="scale(1.2)">${Who.nabi()}</g>`));
+  s += HS('poster', 'A poster', L('M1732 512V330M1868 512V330', '#6b4a34', 9) + R(1716, 298, 168, 178, '#0002', 3, 'transform="translate(4 5)"') + R(1716, 298, 168, 178, '#d9322e', 3) + R(1722, 304, 156, 166, 'none', 2, 'stroke="#fff8ee" stroke-width="3"') + P('M1800 316l64-6v50l-40 24h-34l-18-18z', '#2b4a86') + P('M1766 360q-6-22 14-28l40-6q18 4 12 20l-10 26-34 14q-20-6-22-26z', '#f0c4a4') + L('M1778 346l30-6M1776 360l30-4M1782 374l24-4', '#c98f6d', 4) + G(1762, 428, `<g transform="rotate(-14)">${R(-26, -26, 52, 26, '#3d5a9a', 3) + R(-26, -14, 52, 8, '#fff') + C(-10, -10, 0, '#fff') + E(0, 0, 40, 7, '#2f4576')}</g>`) + L('M1738 396l-10-10M1790 402l12-8M1762 388v-12', '#ffd34d', 5) + T(1800, 461, 17, 'Crush imperialism!', '#ffe08a'));
+  s += HS('shop', 'Mansu Hill and the shop', E(2010, 570, 36, 8, '#0002') + R(2003, 330, 15, 240, '#6b4a34', 3) + P('M1930 338h150l32 28-32 28h-150z', '#fff8ee', 'stroke="#b0564c" stroke-width="5"') + T(2004, 362, 20, '만수대', '#d9322e') + T(2004, 383, 17, 'Mansu Hill', '#3a2430') + P('M1930 404h150l32 28-32 28h-150z', '#fff8ee', 'stroke="#b0564c" stroke-width="5"') + T(2004, 428, 20, '상점', '#d9322e') + T(2004, 449, 17, 'the shop', '#3a2430'));
+  if (n) s += [[520, 572, 'baek', 1.08], [668, 586, 'cha', 1.1], [1290, 580, 'ri', 1.1], [1430, 590, 'ok', 1.08]].map(a => `<g class="crowd">${G(a[0], a[1], `<g transform="scale(${a[3]})">${Who[a[2]](d)}</g>`)}</g>`).join('');
+  if (wet && !f.umbrella || S.riYard) s += HS('ri', 'Leader Ri', G(700, 584, `<g transform="scale(1.1)">` + L('M56-160V-262', '#4a3a3a', 5) + P('M-46-236q12-66 102-68 90 2 102 68-16-12-34 0-17-12-34 0-17-12-34 0-17-12-34 0-17-12-34 0-17-12-34 0z', '#3c4c7c') + Who.ri(1, 1) + '</g>'));
+  if (wet) s += stk('flower', 1050, 512, -2, 1.5, S.land === 'flower' ? 'land' : '') + stk('sun', 1390, 196, 8, 1.1, S.land === 'sun' ? 'land' : '') + `<g pointer-events="none" transform="scale(2.24 1.1)">${rain(1000, 600)}</g>`;
+  if (n) s += R(-60, -400, YW + 120, 1500, d ? '#0c0a1c' : '#2a2456', 0, `opacity="${d ? .8 : .3}" pointer-events="none"`) + (d ? '' : G(1116, 440, `<g pointer-events="none">${C(28, 0, 60, '#ffd977', 'opacity=".3"')}</g>`)) + G(2070, 236, `<g transform="scale(1.3)" pointer-events="none">${C(0, 0, 70, '#ffd977', 'opacity=".25"') + R(-34, -14, 68, 34, '#ffe9ae') + P('M-40-14L0-34 40-14z', '#f3c65c') + [-24, -8, 8, 24].map(x => R(x - 3, -10, 6, 28, '#ffc83d')).join('')}</g>`) + (d ? `<g pointer-events="none">${G(1420, 118, `<g transform="scale(2.5)">${hotelArt(1, 0)}</g>`)}</g>` : '');
+  if (f.pumped && !wet && !n) s += stk('water', 486, 552, -8, 1.1, S.land === 'water' ? 'land' : '');
+  return s;
+};
+const yardStand = { home: 203, pump: 676, banner: 760, bench: 1230, pak: 830, radio: 1230, tree: 1500, poster: 1800, shop: 2010, sights: 1660, hill: 2060, ri: 850, get nabi() { return S.f.hunt === 2 ? 1540 : 1310; } };
+addRoom('yard', { w: YW, far: 2100, draw: wideYard, stand: yardStand, enter: { lobby: 203, shop: 1990, mansu: 1990 }, who: { get pak() { return 960; }, get ri() { return S.night ? 1290 : 700; }, ok: 1430, spk: 1116, baek: 520, cha: 668 },
+  marks: { home: [203, 172], pump: [560, 352], pak: [960, 340], radio: [1116, 410], shop: [2010, 312], nabi: [1494, 240], ri: [700, 250] } });
+const Dbanner = D.banner;
+Object.assign(D, {
+  sights() { S.sight = (S.sight || 0) + 1; note(S.dark ? 'The hotel is lit. Nobody is staying in it.' : ['The Juche Tower: man is the master of everything and decides everything. Man has been told what he has decided.', 'The Ryugyong Hotel! It has been nearly finished since before you were born.'][(S.sight - 1) % 2]); },
+  poster() { S.post1 = (S.post1 || 0) + 1; note(['The US imperialists are being crushed by a fist. They have been crushed every year since 1953, and still have not learned.', 'The hat is American. You can tell by how badly it is doing.'][(S.post1 - 1) % 2]); },
+  tree() { note(S.day === 2 ? 'The persimmon has been collected! The Marshal sends a certificate.' : 'This year’s persimmon. It is reserved for the Marshal, who has been told about it, and is thrilled for us.'); }
+});
+
+// ---- the pump ----
+// Down and up, down and up. The lever follows the stick.
+async function pumpTask() {
+  Game.close = { x: 620, y: 66, h: 420 };
+  playOv(`<div class="call in"><b>Pump!</b></div><p class="cap">The Marshal teaches that the water is up to you. Down, and up, and down.</p><div class="moves"><button data-m="down"><i>▼</i>Down</button><button data-m="up"><i>▲</i>Up</button></div>`); ov.classList.add('gym');
+  const b = $('#bora'), lever = $('#lever'), head = ov.querySelector('.call b'), keys = [...ov.querySelectorAll('[data-m]')], fx = $('#scroll').firstElementChild; fx.insertAdjacentHTML('beforeend', '<g id="drip" pointer-events="none"></g>'); const drip = $('#drip'); let tap = '';
+  keys.forEach(e => { e.onpointerdown = () => tap = e.dataset.m; e.onclick = ev => { if (!ev.detail) tap = e.dataset.m; }; }); b.classList.add('pumping'); lever.style.transition = 'transform .14s';
+  const bits = [[() => E(0, 0, 13, 7, '#c98a3b', 'transform="rotate(30)"') + L('M-9-5l18 10', '#8f5a22', 2), 'A leaf! Water often travels with a leaf. The water is probably behind it.'],
+    [() => P('M-9-6l9-5 9 5v11l-9 5-9-5z', '#8d8797') + C(0, 0, 5, '#4b4653'), 'A bolt! That was part of the pump. The pump is giving everything it has.'],
+    [() => E(0, 0, 13, 9, '#4d6b3c') + C(12, 0, 6, '#2d3a26') + L('M-6 8l-3 6M2 9v6M8 7l4 6', '#2d3a26', 2), 'A beetle! It has been living in there undisturbed. It asks who sent you.'],
+    [() => R(-16, -10, 32, 21, '#fffaf0', 1) + T(0, 5, 10, 'later', '#d9322e'), 'A note! It says “later”. Somebody at the waterworks is thinking of you.'], null];
+  let p = 0, floor = 0, stage = 0, was = '', last = 'up', n = 0, idle = 0, tried = 0; const fall = [];
+  await frames(dt => {
+    const q = Game.pad, d = q.y > .5 ? 'down' : q.y < -.5 ? 'up' : '', go = tap || (d !== was ? d : ''); was = d; tap = ''; idle += dt; p = Math.max(floor, p - dt * .035);
+    for (const f of fall) { f.v += 900 * dt; f.y += f.v * dt; if (f.y > 562 && !f.b) { f.b = 1; f.v = -170; f.y = 562; Snd.fx('pop'); } f.t += dt; } drip.innerHTML = fall.filter(f => f.t < 1.6).map(f => G(f.x + (f.b ? (f.t - .4) * -26 : 0), Math.min(566, f.y), `<g transform="scale(1.5) rotate(${f.t * 200})">${f.art}</g>`)).join('');
+    if (go && go !== last) { last = go; idle = 0; n++; lever.style.transform = go === 'down' ? 'rotate(30deg)' : 'rotate(-14deg)'; b.classList.remove('p-up', 'p-down'); b.classList.add(go === 'down' ? 'p-down' : 'p-reach'); if (go !== 'down') b.classList.remove('p-down'); else b.classList.remove('p-reach'); keys.forEach(e => e.classList.toggle('on', e.dataset.m === go)); Snd.note(go === 'down' ? 150 : 210, Snd.now(), .12, .12, 'sawtooth'); p += .034; if (n % 2 === 0) head.textContent = `Water produced: ${n / 2 * 20} liters`; }
+    else if (go) { if (tried++ < 2) cap(go === 'down' ? 'It is already down. Now up!' : 'It is already up. Now down!'); }
+    if (idle > 7) { idle = 0; cap('Man is the master of everything, including the lever. Down, then up!'); }
+    if (p >= (stage + 1) * .2 - .001) { floor = (stage + 1) * .2; const b1 = bits[stage++]; if (!b1) return true; Snd.fx('creak'); fall.push({ x: 484, y: 470, v: 0, t: 0, art: b1[0]() }); cap(b1[1]); }
+    return false;
+  });
+  b.classList.remove('p-up', 'p-down', 'p-reach', 'pumping'); lever.style.transform = ''; drip.remove(); Game.close = null; closeOv(); return n / 2 * 20;
+}
+const pump1 = D.pump;
+D.pump = async function () {
+  if (!wideRoom() || S.day === 2 || S.f.pumped) return pump1();
+  const l = await pumpTask(); S.f.pumped = 1; S.land = 'water'; warm(30); S.temp = 8; Snd.fx('ok'); render(1); note(`Splash! ${l} liters, reported. The kettle is full!`); await wait(2300);
+  const b = $('#bora'), from = S.bx; S.bx = yardAt(830); b.classList.add('walk'); b.style.transform = `translate(${boraX()}px,${boraY()}px)`; await stroll(b, from); render(1);
+  await say('pak', 'It hasn’t run since they put in the f', '…Since the Marshal gave us so much water that we stopped needing it.', 'Come over here a minute, Bora. You’ve got good spelling.');
+};
+
+// ---- the letter ----
+// Slips of paper are pasted over his words, until it is a letter nobody could object to.
+const letter1 = letterTask;
+letterTask = async function () {
+  if (!Game.lying()) return letter1();
+  const parts = ['My dear ', 0, ',<br>It is ', 1, ' here and I ', 2, ' you. The pump has been ', 3, ' since spring. I ', 4, ' half of the bench for you. Do you have ', 5, ' where you are? Somebody told me a joke. I ', 6, '.<br>Your ', 7];
+  const W = [[['Eun-ji', 'daughter', 'Comrade'], 'Everybody is a Comrade. It saves remembering names.'], [['so cold', 'chilly', 'sunny, thanks to the Marshal,'], 'The cold belongs to the US imperialists now. They sent it.'], [['miss', 'think of', 'congratulate'], 'Nobody is missed. Everybody is congratulated.'], [['dry', 'quiet', 'admired'], 'The pump has been admired since spring! That is even true.'],
+    [['am keeping', 'dust', 'am proud of'], 'Pride takes up no room at all.'], [['enough to eat', 'a warm coat', 'a loudspeaker'], 'Much better. That is a question she can answer.'], [['laughed until I cried', 'laughed, a little', 'reported him'], 'The joke is being looked after now, and so is he.'], [['father', 'old man', 'fellow resident'], 'It could be from anybody. It is ready.']];
+  const no = ['That still means something. Try another slip.', 'Somebody could tell who wrote that.', 'He would say that. That is the trouble with it.', 'That could be understood. Try another.'];
+  playOv(`<div class="call in"><b>Improve the letter</b></div><div class="sheet"><div class="ink"></div></div><p class="cap">Paste something cheerful over what he wrote.</p><div class="moves"><button data-m="l"><i>◀</i>Another slip</button><button data-m="a" class="on">Paste it</button><button data-m="r">Another slip<i>▶</i></button></div>`); ov.classList.add('desk');
+  const ink = ov.querySelector('.ink'), head = ov.querySelector('.call b'); let tap = '', was = 1, bad = 0; ov.querySelectorAll('.moves button').forEach(b => b.onclick = () => tap = b.dataset.m);
+  const done = []; let at = 0, k = 0, order = [];
+  const next = () => { order = [0, ...(at % 2 ? [2, 1] : [1, 2])]; k = 0; }; next();
+  const paint = () => { ink.innerHTML = parts.map(p => typeof p === 'string' ? p : p < at ? `<b class="slip">${W[p][0][2]}</b>` : p === at ? `<b class="slip now ${k ? '' : 'raw'}">${W[p][0][order[k]]}</b>` : W[p][0][0]).join(''); }; paint();
+  await frames(() => {
+    const p = Game.pad, d = p.x < -.5 ? 'l' : p.x > .5 ? 'r' : '', go = tap || (d && !was ? d : p.aNew ? 'a' : ''); was = d; tap = '';
+    if (go === 'l' || go === 'r') { k = (k + (go === 'l' ? 2 : 1)) % 3; Snd.fx('peel'); paint(); }
+    if (go === 'a') { if (order[k] !== 2) { Snd.fx('click'); cap(k ? no[bad++ % 4] : 'That is what he wrote. Nobody can send that.'); return false; } Snd.fx('pop'); cap(W[at][1]); at++; head.textContent = `Cheerful: ${Math.round(at * 12.5)}%`; if (at < W.length) next(); paint(); }
+    return at === W.length;
+  });
+  Snd.fx('ok'); head.textContent = 'Cheerful: 100%'; ov.querySelector('.moves').innerHTML = '<button class="full">Seal it</button>'; let out = 0, t = 0; ov.querySelector('.moves button').onclick = () => out = 1; await frames(dt => (t += dt) > .8 && (out || Game.pad.aNew)); closeOv();
+};
+
+// ---- the radio ----
+// Past seventy there is another station. Leader Ri goes by, and by then it had better be Our Station.
+const radio1 = radioTask;
+radioTask = async function () {
+  if (!Game.lying()) return radio1();
+  playOv(`<div class="call in"><b>Turn the dial, slowly</b></div><div class="scene"><svg viewBox="0 0 760 330">${R(-1800, -900, 4400, 2400, '#eeb4aa') + [...Array(9)].map((_, i) => R(-880 + i * 300, -190, 150, 250, '#fbf1e6', 5) + R(-870 + i * 300, -180, 130, 230, '#8fabb5') + L(`M${-805 + i * 300}-180V50`, '#fbf1e6', 8)).join('') + R(-1800, 120, 4400, 1200, '#c9bda9') + R(-1800, 114, 4400, 9, '#0002')}<g id="rr"></g>${R(-1800, 262, 4400, 24, '#94673f') + R(-1800, 262, 4400, 8, '#b98a5e') + R(-1800, 286, 4400, 700, '#6b4a34')}<g transform="translate(380 264)">${E(0, 0, 190, 12, '#0003') + R(-170, -176, 340, 176, '#7a4a2c', 18) + R(-170, -176, 340, 12, '#94603c', 9) + R(-150, -148, 120, 122, '#c99b62', 8) + [...Array(8)].map((_, i) => L(`M-140 ${-136 + i * 14}h100`, '#7a4a2c', 5)).join('') + R(-12, -148, 166, 54, '#fbf1d8', 5) + [...Array(11)].map((_, i) => L(`M${i * 14 + 1}-116v${i % 5 ? 8 : 15}`, '#7a5a3c', 2.5)).join('') + T(8, -124, 13, '50', '#7a5a3c') + T(71, -124, 13, '75', '#7a5a3c') + T(138, -124, 13, '100', '#7a5a3c')}<g id="nd">${L('M0-144v44', '#d9322e', 4)}</g><g id="kn">${C(0, 0, 32, '#3b2a22') + C(0, 0, 25, '#55402f') + L('M0-10v-14', '#e8c867', 6)}</g><g id="wv"></g></g></svg></div><p class="cap">He says up past seventy. If Leader Ri comes by, it had better be Our Station.</p><div class="moves"><button data-m="-1"><i>◀</i>Down</button><button data-m="1">Up<i>▶</i></button></div>`);
+  ov.classList.add('tea', 'radio'); const q = s => ov.querySelector(s), capE = q('.cap'); let v = 12, press = 0, heard = 0, k = 0, t = 0, ri = 1.3, near = 0, caught = 0, msg = '', hush = 0, foot = 0;
+  ov.querySelectorAll('.moves button').forEach(b => { b.onpointerdown = () => press = +b.dataset.m; b.onkeydown = e => { if (e.key === ' ' || e.key === 'Enter') press = +b.dataset.m; }; b.onkeyup = () => press = 0; }); const off = () => press = 0; addEventListener('pointerup', off);
+  const air = ['…across the whole peninsula, cloud thickening through the evening…', '…rain moving in from the west overnight, and heavy by morning…', '…so wherever you’re listening tomorrow, do take an umb—'], ours = ['Our Station: “…and the Marshal’s harvest was larger than the field…”', 'Our Station: “…the US imperialists woke up jealous again today…”', 'Our Station: “…a song about the Marshal, followed by the same song…”'];
+  const show = (s, a) => { if (msg !== s) { msg = s; capE.textContent = s; capE.classList.toggle('air', !!a); } };
+  q('#rr').innerHTML = `<g transform="scale(1.02)">${Who.ri(1)}</g>`;
+  const edge = q('.scene svg').getScreenCTM(), out = Math.max(700, 380 + innerWidth / 2 / edge.a + 70);
+  await frames(dt => {
+    t += dt; hush -= dt; const d = Game.pad.x || press; v = Math.max(0, Math.min(100, v + d * 34 * dt)); const gap = Math.abs(v - 62), on = gap < 4.5;
+    // she comes by every nine seconds or so, and stands there for a moment
+    const c = t % 10; ri = c < 5 ? 1 : c < 6.3 ? 1 - (c - 5) / 1.3 : c < 8.4 ? 0 : (c - 8.4) / 1.6; near = c > 5.7 && c < 8.8; if (c > 4.4 && c < 9.4 && (foot += dt) > .33) { foot = 0; Snd.note(105, Snd.now(), .07, near ? .4 : .2, 'sine'); }
+    q('#rr').setAttribute('transform', `translate(${606 + ri * (out - 606)} ${262 + (c < 6.3 || c > 8.4 ? Math.abs(Math.sin(t * 9)) * -4 : 0)})`); q('#nd').setAttribute('transform', `translate(${v * 1.4 + 1} 0)`); q('#kn').setAttribute('transform', `translate(71 -52) rotate(${v * 2.7 - 135})`);
+    Snd.lev('statG', on ? .012 : gap < 14 ? .06 : .012, .1); if (Snd.ctx) Snd.mus.gain.setTargetAtTime(gap < 14 ? .06 : .5, Snd.ctx.currentTime, .06);
+    q('#wv').innerHTML = on ? [0, 1, 2].map(i => `<circle cx="-90" cy="-87" r="${72 + (t * 60 + i * 26) % 78}" fill="none" stroke="#fff8f4" stroke-width="4" opacity="${.8 - (t * 60 + i * 26) % 78 / 100}"/>`).join('') : '';
+    if (near && gap < 14 && c > 6.1) { caught++; S.hes++; v = 12; press = 0; Snd.fx('click'); Snd.fx('ri'); hush = 3; show(['Pak coughs, and turns it for you. Ri: “It’s coughing.” Pak: “No, that’s me.”', 'Pak: “She was looking for the song.” Ri: “It is always the song.”', 'Leader Ri looks at the dial for a long time, and then at the sky.'][Math.min(2, caught - 1)]); return false; }
+    if (on) { if (!k) Snd.fx('ballad'); k += dt / 2.6; const words = air[heard].split(' '); hush = 0; show(words.slice(0, Math.ceil(words.length * Math.min(1, k * 1.15))).join(' '), 1); if (k >= 1.25) { k = 0; heard++; } }
+    else if (hush <= 0) { show(near ? 'Leader Ri is listening. ' + ours[heard % 3] : c > 4.4 && c < 6 ? 'Footsteps. Turn it down!' : gap < 14 ? (heard ? 'Nearly there again. It is still talking.' : 'Our Station, with somebody else behind it.') : heard || t > 14 ? ours[(t / 10 | 0) % 3] + ' Try past seventy.' : 'Our Station. Up a bit.'); }
+    return heard >= 3;
+  });
+  removeEventListener('pointerup', off); Snd.fx('click'); Snd.lev('statG', 0, .05); if (Snd.ctx) Snd.mus.gain.setTargetAtTime(.5, Snd.ctx.currentTime, .05); q('#wv').innerHTML = ''; q('#nd').setAttribute('transform', 'translate(18 0)'); capE.classList.remove('air'); q('.moves').innerHTML = '<button class="full">Turn it back</button>'; capE.textContent = 'That was static. Static has no opinions about tomorrow.'; let o = 0, z = 0; q('.moves button').onclick = () => o = 1; await frames(dt => (z += dt) > .7 && (o || Game.pad.aNew)); closeOv();
+};
+
+// ---- the broadcast ----
+// Everybody claps together, a little faster each time round. Nobody wants to be the first to stop.
+const applause1 = applauseTask;
+applauseTask = async function () {
+  if (!wideRoom()) return applause1();
+  Game.close = { x: 900, y: 70, h: 470 };
+  playOv(`<div class="call in"><b>Spontaneous applause</b></div><div class="pulse" aria-hidden="true"><i></i><u></u></div><p class="cap">Clap with everybody, as the ring closes.</p><div class="lvl"><i></i></div><div class="moves"><button data-m="a" class="on">Clap</button><button data-m="s"><i>▼</i>Stop clapping</button></div>`); ov.classList.add('gym', 'clapping');
+  const b = $('#bora'), pulse = ov.querySelector('.pulse'), ring = pulse.querySelector('i'), bar = ov.querySelector('.lvl i'), crowd = [...$('#scroll').querySelectorAll('.crowd,.pk')]; let tap = '', ph = 0, t = 0, lv = .6, stop = 0, stops = 0, quiet = 0, last = -1, n = 0, was = 0, off = 0, low = 0;
+  ov.querySelectorAll('.moves button').forEach(e => { e.onpointerdown = () => tap = e.dataset.m; e.onclick = ev => { if (!ev.detail) tap = e.dataset.m; }; });
+  const caps = [[6, 'The word was “Good”. It deserves this.'], [11, 'Everyone is clapping because everyone is clapping.'], [17, 'Leader Ri is watching Mr. Cha’s hands. Mr. Cha is watching Leader Ri’s.'], [23, 'It would be natural to stop about now. Nobody has.'], [29, 'Mrs. Baek is clapping with her eyes closed.'], [35, 'Somebody has to be last, and nobody may be first.'], [41, 'What was the word?']]; let ci = 0;
+  await frames(dt => {
+    const beat = Math.max(.46, .82 - t * .009); ph += dt / beat; t += dt; quiet -= dt; const nb = Math.floor(ph), fr = ph - nb, foot = b.getBoundingClientRect(); lv = Math.max(0, lv - dt * .13);
+    pulse.style.transform = `translate(${foot.left + foot.width / 2}px,${foot.bottom - 6}px)`; ring.style.transform = `scale(${1 + (1 - fr) * 1.4})`; ring.style.opacity = .3 + fr * .7;
+    if (nb !== n) { n = nb; crowd.forEach(e => { e.classList.remove('cl'); void e.getBoundingClientRect(); e.classList.add('cl'); }); for (let i = 0; i < 5; i++) setTimeout(() => Snd.clap(.1 + Math.random() * .08), Math.random() * 50); }
+    const p = Game.pad, dn = p.y > .5, go = tap || (p.aNew ? 'a' : dn && !was ? 's' : ''); was = dn; tap = '';
+    if (go === 'a') { const e = Math.min(fr, 1 - fr) * beat; b.classList.add('p-clap'); clearTimeout(off); off = setTimeout(() => b.classList.remove('p-clap'), 130); Snd.clap(.4); lv = Math.min(1, lv + (e < .17 ? .17 : .06)); if (e < .17) { pulse.classList.remove('yes'); void pulse.offsetWidth; pulse.classList.add('yes'); } }
+    if (go === 's') { S.hes++; lv = .3; quiet = 3; Snd.fx('click'); cap(['Five heads turn. You were only changing hands.', 'After you. No, after you.', 'Leader Ri claps a little louder, to cover the hole you made.'][Math.min(2, stops++)]); }
+    if (lv < .16) { if (quiet < 0) { quiet = 3; cap('People can hear you not clapping.'); if (!low++) S.hes++; } t -= dt * .8; }
+    bar.style.width = lv * 100 + '%'; bar.className = lv > .16 ? '' : 'low'; if (ci < caps.length && t > caps[ci][0] && quiet <= 0) cap(caps[ci++][1]); return t > 46;
+  });
+  ov.querySelector('.call b').textContent = '“Thank you. And tonight there is plenty of electr'; cap(''); Snd.fx('spk'); let z = 0, y = 0; await frames(dt => { z += dt; if ((y += dt) > .11) { y = 0; Snd.clap(.15); } return z > 2.2; }); crowd.forEach(e => e.classList.remove('cl')); b.classList.remove('p-clap'); Game.close = null; closeOv();
+};
+// ---- the stairs, in the dark ----
+const climb1 = darkClimb;
+darkClimb = async function () {
+  if (!Game.lying()) return climb1();
+  const X = i => 90 + i * 64, Y = i => 292 - i * 24;
+  playOv(`<div class="scene"><svg viewBox="0 0 760 330">${R(-1800, -900, 4400, 2400, '#17131f') + R(-1800, 292, 1890, 900, '#201b2a') + [...Array(24)].map((_, i) => R(X(i), Y(i + 1), 2600, 900, i % 2 ? '#262031' : '#2d263a') + (i === 3 ? R(X(i), Y(i + 1), 64, 6, '#cfc8dc', 0, 'id="white" opacity=".35"') : '')).join('') + L(`M-1800 196H60L1700 ${196 - 1640 * 24 / 64}`, '#3a3148', 8)}<g id="cb"><g transform="scale(.95)" opacity=".75">${hero()}</g></g></svg></div><p class="cap"></p><div class="moves"><button data-m="1"><i>▲</i>Step</button><button data-m="2"><i>▲</i>Hold: long step</button></div>`); ov.classList.add('tea', 'still', 'dark'); $('.wide')?.classList; cap('It’s darker than the yard. You’ll have to count.');
+  const cb = ov.querySelector('#cb'), white = ov.querySelector('#white'); let n = 0, x = 40, y = 292, tap = 0, was = 0, down = 0; ov.querySelectorAll('.moves button').forEach(b => b.onclick = () => tap = +b.dataset.m);
+  const put = () => cb.setAttribute('transform', `translate(${x} ${y})`), at = i => i ? [X(i - 1) + 32, Y(i)] : [40, 292]; put();
+  const move = async (i, bad) => { const [tx, ty] = at(i), x0 = x, y0 = y; let t = 0; cb.firstChild.firstChild; await frames(dt => { t = Math.min(1, t + dt / (bad ? .5 : .3)); x = x0 + (tx - x0) * t; y = y0 + (ty - y0) * t - Math.sin(t * Math.PI) * (bad ? 0 : 20); put(); return t >= 1; }); };
+  const say1 = ['', 'One.', 'Two.', 'Three.', '', 'Five.', 'Six.', 'Seven.', 'Eight.', 'Nine.'];
+  while (n < 9) {
+    white.setAttribute('opacity', n === 2 || n === 3 ? .95 : .35); let go = 0; await frames(dt => { const h = Game.pad.y < -.5 || Game.pad.a; if (h) { down += dt; if (down > .42 && was) { go = 2; } } else if (was && down > 0 && down <= .42) go = 1; if (!h) down = 0; was = h; go = tap || go; tap = 0; return go; }); was = 0; down = -9;
+    if (n === 3 && go === 1) { await move(4); Snd.fx('knock'); await move(0, 1); n = 0; cap('Your foot goes through where a step should be. You sit down hard, and start again from the bottom.'); await wait(500); continue; }
+    if (go === 2 && n !== 3) { Snd.fx('click'); cap(n === 2 ? 'You stop yourself. That would land you on the fourth.' : 'Too far. Your hand finds the rail, and you step back.'); await wait(500); continue; }
+    n += go; await move(n); Snd.fx('click'); cap(say1[Math.min(9, n)]);
+  }
+  await wait(900); closeOv();
+};
 
 // ======== joined game ========
 const ownTitle = title, ownEnd = end;

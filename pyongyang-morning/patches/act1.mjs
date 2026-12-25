@@ -31,6 +31,14 @@ export default [
   ['js/game.js', `return note('You got a button! Every shortage is somebody\\'s opportunity to share.');`, `return note('You got a button! Now out of the door, to Mrs. Baek.');`],
   ['js/game.js', `'Good. Now, I\\'ve been keeping something back. It\\'s for a special guest.'`, `'Good. Now, I\\'ve been keeping something back. It never got as far as the jar.'`],
   ['js/game.js', `'Don\\'t look at me like that. I know perfectly well who it\\'s for.'`, `'Don\\'t look at me like that. The Marshal has had his.'`],
+  // The courtyard, in the evening and on day two.
+  ['js/game.js', `scene: 'yard', temp: 5, bx: 560`, `scene: 'yard', temp: 5, bx: yardAt(800) ?? 560`],
+  ['js/game.js', `'Good evening, happy residents of Building 14! The harvest has been counted, and it is higher than the number.', 'You may respond as you feel.'`, `'Good evening, happy residents of Building 14! The harvest has been counted, and it is higher than the number.', 'Respected Comrade Kim Jong Un has said one word about it. The word was “Good”.', 'You may now respond as you feel.'`],
+  ['js/game.js', `  if (S.dark) return f.blackout ? ['window'] : [];`, `  if (S.dark) return f.blackout ? ['window'] : [];
+  if (c === 'mansu') return hillGoal();`],
+  ['js/game.js', `    j('rat', 'Fetch the ration from the shop'`, `    ...(f.letter ? [j('man', 'Bow on Mansu Hill', f.mansu, 'Be looked down on, kindly')] : []),
+    j('rat', 'Fetch the ration from the shop'`],
+  ['js/game.js', `The shop will still have everything later.'); await go('shop', 170);`, `The shop will still have everything later.'); if (S.day === 1 && !f.mansu && Game.lying()) return D.climb(); await go('shop', 170);`],
   // The official line, in the apartment: the leaders by name and title, the Party, socialism, the revolution, and the US imperialists for whatever is broken.
   ['js/game.js', `'Good morning, happy residents of Building 14! Today\\'s weather is sunny. Tomorrow\\'s weather has also been approved.', 'Breakfast was delicious.'`, `'Good morning, happy residents of Building 14! Thanks to Respected Comrade Kim Jong Un, the sun has come up.', 'In the night, the US imperialists lowered the temperature of your apartment. Breakfast was delicious.'`],
   ['js/game.js', `['I slept in total happiness!', 'Happily, and also totally!', 'I dreamed of waking up here!']`, `['In the Marshal\\'s care!', 'Happily, like all the masses!', 'I dreamed about the Party!']`],
@@ -43,5 +51,11 @@ export default [
   ['js/game.js', `'Say good morning to Grandma first! Then to them!'`, `'Say good morning to Grandma first! Then to them!'`],
   ['js/game.js', `'The portraits… straight. Not a mote. I\\'ll put Adequate.'`, `'The Great Leader, straight. The Dear Leader, straight. The Marshal… straight. I\\'ll put Adequate.'`],
   ['js/game.js', `Tea brewed! ★★★★★ The best tea ever made in this kettle today!`, `Tea brewed! ★★★★★ A great victory for socialist tea!`],
-  ['js/game.js', `note(S.day === 2 ? 'Another dry morning. You can hear how dry it is.' : S.night ? 'Every light in the city is on. They are being kept together, on the hill, for safety.' : 'The city! On the hill is the People\\'s Fountain, which runs all day. It is enjoyed on the people\\'s behalf.');`, `S.look = (S.look || 0) + 1; note(S.day === 2 ? 'Another dry morning, as the Party foretold. You can hear how dry it is.' : S.night ? 'Every light in the city is on. They are being kept together, in the hotel, for safety.' : ['The Juche Tower! One stone for every day of the Great Leader\\'s first seventy years. The torch is never out, so you always know where the electricity is.', 'The Ryugyong Hotel! 105 floors, and not one complaint from a guest since 1987.', 'On the hill is the People\\'s Fountain, which runs all day. The Marshal enjoys it on the people\\'s behalf.'][(S.look - 1) % 3]);`]
+  ['js/game.js', `note(S.day === 2 ? 'Another dry morning. You can hear how dry it is.' : S.night ? 'Every light in the city is on. They are being kept together, on the hill, for safety.' : 'The city! On the hill is the People\\'s Fountain, which runs all day. It is enjoyed on the people\\'s behalf.');`, `S.look = (S.look || 0) + 1; note(S.day === 2 ? 'Another dry morning, as the Party foretold. You can hear how dry it is.' : S.night ? 'Every light in the city is on. They are being kept together, in the hotel, for safety.' : ['The Juche Tower! One stone for every day of the Great Leader\\'s first seventy years. The torch is never out, so you always know where the electricity is.', 'The Ryugyong Hotel! 105 floors, and not one complaint from a guest since 1987.', 'On the hill is the People\\'s Fountain, which runs all day. The Marshal enjoys it on the people\\'s behalf.'][(S.look - 1) % 3]);`],
+  // Nobody is a "Special Guest" any more.
+  ['js/game.js', `The Special Guest sends a certificate.`, `The Marshal sends a certificate.`],
+  ['js/game.js', `It is reserved for a Special Guest, and we are all thrilled.`, `It is reserved for the Marshal, and we are all thrilled.`],
+  ['js/tasks2.js', `That is the Special Guest\\'s 500 g.`, `That is the Marshal\\'s 500 g.`],
+  ['js/tasks2.js', `The Special Guest is not a small half kilo.`, `The Marshal is not a small half kilo.`],
+  ['js/tasks2.js', `round('Special Guest', 1, 760, 'The Special Guest is`, `round('The Marshal', 1, 760, 'The Marshal is`],
 ];

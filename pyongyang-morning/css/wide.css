@@ -76,3 +76,16 @@ html.wide,html.wide body{overflow:hidden}
 #ov.peek{cursor:none}#ov.peek .moves:not([hidden]){width:min(96vw,calc(640px*var(--u)));cursor:pointer}#ov.peek:has(.moves:not([hidden])){cursor:default}.eyes .shut,.eyes.no .open,.eyes.no .arc{display:none}.eyes.no .shut{display:block}.eyes .open{filter:drop-shadow(0 2px 0 #3a243055)}
 .hand{transform-box:fill-box;transform-origin:50% 100%;animation:hand .22s ease-out}@keyframes hand{from{transform:translateY(120px)}}.hand.nope{animation:nope .4s}@keyframes nope{25%{transform:rotate(-7deg)}75%{transform:rotate(7deg)}}
 #ov.peek:has(.moves[hidden]) .scene{bottom:calc(54px*var(--u))}
+/* ======== the courtyard ======== */
+.pumping.p-reach .ar,.pumping.p-reach .al{transform:rotate(112deg) scaleY(1.25)}.pumping .upper{animation:none!important}#bora.pumping.p-down .ar,#bora.pumping.p-down .al{transform:rotate(62deg) scaleY(1.35)}
+.p-clap .al{transform:rotate(-66deg) scaleY(1.05)}.p-clap .ar{transform:rotate(66deg) scaleY(1.05)}.crowd.cl,.pk.cl{animation:cl .22s}@keyframes cl{40%{transform:translateY(-7px)}}
+#ov.clapping .lvl{position:absolute;z-index:2;left:50%;translate:-50% 0;bottom:calc(108px*var(--u));width:calc(300px*var(--u));height:calc(14px*var(--u));border-radius:9px;background:#fff8f4;overflow:hidden;border:3px solid #fff8f4;box-sizing:border-box}#ov.clapping .lvl i{display:block;height:100%;background:#1f6f6b;border-radius:9px}#ov.clapping .lvl i.low{background:#d9322e}
+#ov.desk{background:#a87a4c}#ov.desk .sheet{position:absolute;inset:calc(62px*var(--u)) 0 calc(112px*var(--u));display:grid;place-items:center}#ov.desk .ink{box-sizing:border-box;width:min(94vw,calc(780px*var(--u)));padding:calc(16px*var(--u)) calc(30px*var(--u));background:#fffaf0;color:#3a3f6b;font:400 calc(21px*var(--u))/1.62 "Gowun Batang",serif;rotate:-.6deg;box-shadow:0 5px 0 #0002}
+#ov.desk .slip{display:inline-block;padding:0 .45em;margin:0 .1em;line-height:1.35;background:#ffe9a8;color:#d9322e;font:400 .94em Jua,sans-serif;rotate:-1deg;box-shadow:0 1px 0 #0003}#ov.desk .slip.now{outline:none;background:#ffd34d;color:#3a2430;scale:1.08;animation:pop .2s}#ov.desk .slip.now.raw{background:#fff;color:#3a3f6b;font-family:"Gowun Batang",serif;box-shadow:0 0 0 3px #ffd34d}
+#ov.own .cap.air{background:#26324d;color:#e8f0ff;font-family:"Gowun Batang",serif}
+#ov.own.dark,.wide body.dark #ov.own{background:#17131f}#ov.own.still.dark .cap{color:#cfc8dc}#ov.own.still.dark .moves button{background:#3b3049}
+/* ======== Mansu Hill ======== */
+#ov.photo .vf{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}#ov.photo .flash{position:absolute;inset:0;z-index:3;background:#fff;opacity:0;pointer-events:none}#ov.photo .flash.go{animation:flash .5s}@keyframes flash{0%{opacity:1}100%{opacity:0}}
+.bird{animation:cl .5s infinite}
+.tug .upper{animation:tug .3s!important}@keyframes tug{45%{transform:translateY(14px) scaleY(.86)}}.lift .ar{transform:rotate(-168deg) scaleY(1.15)}.lift .al{transform:rotate(-22deg)}
+#ov.paw .moves:has(button:nth-child(3)),#ov.weigh .moves{width:min(96vw,calc(640px*var(--u)))}
