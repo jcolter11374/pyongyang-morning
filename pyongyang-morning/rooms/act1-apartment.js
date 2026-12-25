@@ -1,11 +1,18 @@
 // Apartment 302 drawn for the whole window, and the two tasks of the opening. This is added to the end of act one by build.mjs,
 // so it can use and replace anything in that act. js/stage.js moves the camera.
 const AW = 1800, FAR = 1296, inApt = () => S.scene === 'apt' && Game.lying();
-Game.redraw = () => { if (S && S.scene === 'apt' && $('#scroll').firstElementChild && !$('#full').firstChild) render(1); };
+// Every wide room of this act: w how wide it is, far where walking ends, marks, stand where Bora stops for each thing, who where people are,
+// enter where she comes in from each other room, draw the picture.
+const WIDE = {}, wideRoom = () => Game.lying() && WIDE[S.scene], share = (x, name = S.scene) => x / WIDE[name].w * 1000;
+function addRoom(name, o) {
+  const scene = SCENE[name], marks = MARKS[name]; WIDE[name] = o; SCENE[name] = S => wideRoom() ? o.draw(S) : scene(S); Object.defineProperty(MARKS, name, { get: () => wideRoom() ? o.marks : marks });
+}
+const go1 = go; go = (scene, bx) => { const w = Game.lying() && WIDE[scene], x = w && w.enter && w.enter[S.scene]; return go1(scene, x ? share(x, scene) : bx); };
+Game.redraw = () => { if (S && WIDE[S.scene] && $('#scroll').firstElementChild && !$('#full').firstChild) render(1); };
 // what render() asks for: the size of the drawing, Bora's place in it, and Bora
 Bust.gran = '-54 -196 108 108';
-const canvasOf = () => { const w = inApt(); Game.wide(w); return w ? `viewBox="0 0 ${AW} 640" data-w="${AW}" data-far="${FAR}"` : 'viewBox="0 0 1000 600"'; };
-const boraX = () => S.bx * (inApt() ? AW / 1000 : 1), boraY = () => inApt() ? 594 : footY();
+const canvasOf = () => { const w = wideRoom(); Game.wide(!!w); return w ? `viewBox="0 0 ${w.w} 640" data-w="${w.w}" data-far="${w.far}"` : 'viewBox="0 0 1000 600"'; };
+const boraX = () => S.bx * (wideRoom() ? WIDE[S.scene].w / 1000 : 1), boraY = () => wideRoom() ? 594 : footY();
 
 // Bora in parts, so that arms, legs and head can move on their own.
 const hero = () => {
@@ -81,20 +88,19 @@ const wideApt = S => {
   if (f.tea && S.day === 1 && !d && !n) s += stk('steam', 1660, 470, 4, .75, S.land === 'steam' ? 'land' : '');
   return s;
 };
-SCENE.apt = S => inApt() ? wideApt(S) : aptScene(S);
 const wideMarks = { speaker: [1290, 268], door: [107, 266], portraits: [1088, 262], stove: [520, 306], jar: [360, 268], gran: [1496, 338], window: [762, 268], sill: [704, 344] };
-Object.defineProperty(MARKS, 'apt', { get: () => inApt() ? wideMarks : aptMarks });
 // where Bora stops for each thing: on open floor, beside people and furniture and never on top of them
 const STAND = { door: 214, thermo: 236, jar: 360, stove: 628, window: 762, sill: 704, portraits: 1088, speaker: 1180, calendar: FAR, gran: FAR, table: FAR };
-Game.standAt = id => inApt() ? STAND[id] / AW * 1000 : NaN;
+Game.standAt = id => wideRoom() ? share(WIDE[S.scene].stand[id]) : NaN;
+addRoom('apt', { w: AW, far: FAR, marks: wideMarks, stand: STAND, who: { gran: 1460, ri: 1140, spk: 1290 }, enter: { landing: 214 }, draw: wideApt });
 const seat = () => inApt() ? FAR / AW * 1000 : 440;
 // Walking somewhere takes as long as the way is far.
 async function stroll(b, from) {
-  if (!inApt()) return wait(480); const far = Math.abs(S.bx - from) * AW / 1000, ms = Math.min(1500, Math.max(120, far / .62));
+  if (!wideRoom()) return wait(480); const far = Math.abs(S.bx - from) * WIDE[S.scene].w / 1000, ms = Math.min(1500, Math.max(120, far / .62));
   b.style.transition = `transform ${ms}ms linear`; b.classList.toggle('left', S.bx < from); if (far > 6) b.classList.add('stroll'); await wait(ms + 30); b.classList.remove('stroll', 'walk');
 }
-const talkBox1 = talkBox, WHERE = { gran: 1460, ri: 1140, spk: 1290 };
-talkBox = (who, ...a) => { if (inApt()) { Game.lookAt = WHERE[who] ?? null; $('#scroll').querySelectorAll('.says').forEach(e => e.classList.remove('says')); const e = $(`#scroll ${who === 'gran' ? '.gran' : who === 'spk' ? '.spk' : '.none'}`); if (e) e.classList.add('says'); } return talkBox1(who, ...a); };
+const talkBox1 = talkBox;
+talkBox = (who, ...a) => { if (wideRoom()) { Game.lookAt = WIDE[S.scene].who[who] ?? null; $('#scroll').querySelectorAll('.says').forEach(e => e.classList.remove('says')); const e = $(`#scroll ${who === 'gran' ? '.gran' : who === 'spk' ? '.spk' : '.none'}`); if (e) e.classList.add('says'); } return talkBox1(who, ...a); };
 
 // ---- the opening's tasks ----
 // These read the stick, the keys and the mouse themselves (Game.pad, from js/pad.js), and take up the whole window.
@@ -294,7 +300,7 @@ async function certificate() {
   ov.classList.add('cert'); Snd.fx('ok'); let out = 0, t = 0; ov.querySelector('button').onclick = () => out = 1; await frames(dt => (t += dt) > .4 && (out || Game.pad.aNew)); closeOv();
 }
 // Something picked up is held up for a moment, so that it can be seen.
-const give1 = give, ART = { kettle: () => kettle(0, 24, .9), cert: () => `<g transform="rotate(-8)">${R(-26, -20, 52, 38, '#fff6df', 2) + R(-22, -16, 44, 30, 'none', 1, 'stroke="#dba83c" stroke-width="3"') + T(0, 4, 13, '감사장', '#d9322e')}</g>`, btn: () => C(0, 0, 20, '#d9a21f') + C(0, 0, 14, '#eebb35') + [[-5, -5], [5, -5], [-5, 5], [5, 5]].map(a => C(...a, 2.6, '#7a5a12')).join('') };
+const give1 = give, ART = { candle: () => R(-9, -14, 18, 34, '#fbf4e2', 3) + P('M-9-14q9-8 18 0v9q-3 6-6 0-4 10-7 0z', '#e6d9bd') + L('M0-16v-9', '#4b3b3f', 3), match: () => R(-26, -16, 52, 34, '#d9322e', 4) + R(-26, -16, 52, 10, '#6b4a34', 3) + T(0, 12, 14, '성냥', '#fff8ee') + L('M-12-20l8-16M8-20l6-16', '#e3c48f', 4) + C(-3, -37, 4, '#c0392b') + C(15, -37, 4, '#c0392b'), kettle: () => kettle(0, 24, .9), cert: () => `<g transform="rotate(-8)">${R(-26, -20, 52, 38, '#fff6df', 2) + R(-22, -16, 44, 30, 'none', 1, 'stroke="#dba83c" stroke-width="3"') + T(0, 4, 13, '감사장', '#d9322e')}</g>`, btn: () => C(0, 0, 20, '#d9a21f') + C(0, 0, 14, '#eebb35') + [[-5, -5], [5, -5], [-5, 5], [5, 5]].map(a => C(...a, 2.6, '#7a5a12')).join('') };
 let shown = null, shownAt = 0;
 give = i => { const had = has(i); give1(i); if (!had && ART[i] && S.day === 1 && !S.dark) { shown = i; shownAt = performance.now(); } };
-const gotArt = () => shown && inApt() && performance.now() - shownAt < 1900 ? `<g class="got-it" style="animation-delay:-${(performance.now() - shownAt | 0)}ms">${G(0, -196, C(0, 0, 44, '#fff8f4', 'stroke="#ffd34d" stroke-width="6"') + ART[shown]())}</g>` : '';
+const gotArt = () => shown && wideRoom() && performance.now() - shownAt < 1900 ? `<g class="got-it" style="animation-delay:-${(performance.now() - shownAt | 0)}ms">${G(0, -196, C(0, 0, 44, '#fff8f4', 'stroke="#ffd34d" stroke-width="6"') + ART[shown]())}</g>` : '';

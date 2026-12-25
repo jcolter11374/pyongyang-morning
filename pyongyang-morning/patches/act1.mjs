@@ -7,7 +7,7 @@ export default [
   ['js/game.js', `transform:translate(\${S.bx}px,\${footY()}px)" pointer-events="none">`, `transform:translate(\${boraX()}px,\${boraY()}px)" pointer-events="none">\${gotArt()}`],
   ['js/game.js', `\${Who.bora()}\${S.temp < 12`, `\${hero()}\${S.temp < 12`],
   ['js/game.js', `const b = $('#bora'); S.bx = id`, `const b = $('#bora'), from = S.bx; S.bx = id`],
-  ['js/game.js', "b.style.transform = `translate(${S.bx}px,${footY()}px)`; b.classList.add('walk'); follow(); await wait(480);", "if (inApt() && STAND[id]) S.bx = STAND[id] / AW * 1000; b.style.transform = `translate(${boraX()}px,${boraY()}px)`; b.classList.add('walk'); follow(); await stroll(b, from); if (my === run) render(1);"],
+  ['js/game.js', "b.style.transform = `translate(${S.bx}px,${footY()}px)`; b.classList.add('walk'); follow(); await wait(480);", "const at = Game.standAt(id); if (at) S.bx = at; b.style.transform = `translate(${boraX()}px,${boraY()}px)`; b.classList.add('walk'); follow(); await stroll(b, from); if (my === run) render(1);"],
   ['js/game.js', `const has = i => S.inv.includes(i), give = i =>`, `let give = i =>`],
   ['js/game.js', `S.inv.push(i); }, lose = i =>`, `S.inv.push(i); }; const has = i => S.inv.includes(i), lose = i =>`],
   ['js/game.js', `S.land = 'steam'; S.bx = 440;`, `S.land = 'steam'; S.bx = seat();`],
