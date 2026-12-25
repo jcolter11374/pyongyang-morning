@@ -40,8 +40,8 @@ Object.assign(D, {
     await say('flo', 'That’s what everybody says. That’ll be your bus fare.', 'Please don’t smell them. It wears them out.'); Snd.fx('ok'); give('flow'); note('You got flowers! Lay them at the leaders’ feet. You can’t miss the feet.');
   },
   rules() { note('Both leaders must be whole in every photograph. Several people have been cut off, but never those two.'); },
-  sung() { note('The Great Leader. He used to look serious, in a tunic. In 2012 he was given a smile, glasses and a suit, and has always had them.'); },
-  il() { note('The Dear Leader. He was put up in a long coat, and changed into a parka the year after. He had been cold, and nobody had liked to say.'); },
+  sung() { note('Great Leader Kim Il Sung. He used to look serious, in a tunic. In 2012 he was given a smile, glasses and a suit, and has always had them.'); },
+  il() { note('Dear Leader Kim Jong Il, his son. He was put up in a long coat, and changed into a parka the year after. He had been cold, and nobody had liked to say.'); },
   async feet() {
     const f = S.f; if (f.mansu) return note('Your flowers have already been appreciated.'); if (f.bowed) return note('You have bowed. The guide at the end has a request!');
     if (!has('flow')) return note('Nobody comes empty-handed. The flowers are back by the trees!');

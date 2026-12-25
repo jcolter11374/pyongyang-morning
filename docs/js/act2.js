@@ -1618,8 +1618,8 @@ X2.visit = async () => {
 };
 X2.after = async () => {
   S.p = 11; S.next = 'after'; S.scene = 'yard'; S.bx = 260; render(1);
-  await say('spk', 'Happy residents! Today the Marshal looked at your bucket, your stones and your bread. Everything he looked at now belongs to history. Please walk round it.');
-  await say('ri', 'The buns are to go up the hill, so that he can go on enjoying them. All six. I’ve got it here as six.'); await ask('jin', 'Six. I packed it myself. You were there, Bora. How many was it?', ['Six!', 'I counted six!', 'Six, and one of them was burnt!'], 'It’s not a hard sum.');
+  await say('spk', 'Happy residents! Today the Marshal looked at your bucket, your stones and your bread. Everything he looked at now belongs to the revolution. Please walk round it.');
+  await say('ri', 'Under socialism the bread belongs to all of us. So it’s going up the hill, to him. All six. I’ve got it here as six.'); await ask('jin', 'Six. I packed it myself. You were there, Bora. How many was it?', ['Six!', 'I counted six!', 'Six, and one of them was burnt!'], 'It’s not a hard sum.');
   await say('ri', 'I’m not going to open the box. It’s got a ribbon on it.', 'There. Six.'); Snd.fx('creak'); give('cert');
   await say('gran', 'I’d like some tea, now I’ve been looked at. Bora, fetch a drop of water?'); await say('ri', 'Not in the bucket. And not across there. Or there. He turned his head, you see. I wrote down where.', 'Watch. I’ll show you what he looked at. The rest of the yard is still ours.');
   await relicTask(); S.p = 12; warm(60); await say('gran', 'Well done. It’s the longest way anybody’s ever walked to a pump that’s dry.', 'He looked at me as well, you know. I wonder where they’ll put me.');

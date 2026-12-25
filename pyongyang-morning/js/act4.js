@@ -1743,7 +1743,7 @@ QUIET.splice(3, 0, ['rice', 'Does he really live on rice balls?', [['cook', 'It�
 
 X.open = async () => {
   const my = run; await curtain('A sunny morning, on foot'); if (my !== run) return never(); render(1);
-  await say('spk', 'Good morning, happy residents of Building 14! It is the eighth of October. The US imperialists have been looking at our hill all night, because they only have flat ones.', 'Today one of you will climb it, on behalf of everybody’s legs.');
+  await say('spk', 'Good morning, happy residents of Building 14! It is the eighth of October. The US imperialists have been looking at our hill all night, because they only have flat ones.', 'Today one of you will climb it, to Respected Comrade Kim Jong Un, on behalf of everybody’s legs. That is what collective means.');
   await say('ri', 'Now, carry it flat. They’ve told me it’s splendid, so I’ve put Splendid. I haven’t been told what it is.', 'It’s going to him. To his house. He sleeps four minutes a night, you know, and lives on rice balls, for our sake. So it’ll be a very plain house.');
   await ask('ri', 'You’ll go up, and give it to them, and come down. And if you see anything up there…', ['I’ll see it with gratitude!', 'I’ll only see the plain parts!', 'I’ll look at my shoes, joyfully!'], 'Please pick one. I’ve got to put down which.');
   await say('ri', 'Yes. Good. If he drives by, face the wall. Everybody does. It’s so that nobody has seen him more than anybody else.', 'Keep it level, and be home by nine.');
@@ -1768,10 +1768,10 @@ Object.assign(D, {
     await ask('jang', 'Now, let’s see what Building 14 has sent him.', ['It’s splendid!', 'I hope it’s splendid enough!', 'It was no trouble to anybody!'], 'You may answer in the hall. It’s the speaker’s favorite room.');
     await quiltTask(); lose('gift'); give('quilt'); f.gift = 1; warm(60); Snd.fx('ok'); render(1);
     await say('jang', 'It’s twenty-two degrees in every room, day and night. So you can imagine how glad we are of a quilt. It’s to go in the gift wing, through the metal door, when you’ve a hand free.');
-    await say('jang', 'Now. The Marshal takes one rice ball a day, and sleeps in naps, for our sake. Everyone knows that. So this house has to be ready for a man who doesn’t eat and doesn’t sleep.', 'That’s why there’s six courses and a bed.');
+    await say('jang', 'Now. The Marshal takes one rice ball a day, and sleeps in naps, for our sake. Everyone knows that. So this house has to be ready for a man who doesn’t eat and doesn’t sleep.', 'To each according to his needs. He needs six courses and a bed, so that he can go without them.');
     await ask('jang', 'You look as if you were about to say something.', ['It’s so that he can turn them down!', 'What a lot of not eating!', 'I was about to say hooray!'], 'It’s all right. I say it quite often. I say it on the stairs.');
     await say('jang', 'The girl who does the evening round with me is away. She has been away for some time. You’ll have her apron.'); give('apron'); render(1);
-    await say('jang', 'The house has to be ready by eight. It has been ready by eight every evening for twenty-two years. For the General, and then for the Marshal.', 'Cook has the rice, and the deliveries. Groundsman Shin has the bath. Mr. Do is upstairs with the chair. Then it’s dinner, and then it’s the lamps.');
+    await say('jang', 'The house has to be ready by eight. It has been ready by eight every evening for twenty-two years. For the General, Kim Jong Il, and then for his son, the Marshal.', 'Cook has the rice, and the deliveries. Groundsman Shin has the bath. Mr. Do is upstairs with the chair. Then it’s dinner, and then it’s the lamps.');
     note('A whole house to get ready! Start wherever you like, as long as you finish by eight.');
   },
   async cook() {
@@ -1831,7 +1831,7 @@ Object.assign(D, {
     await say('jang', 'Thank you, Bora. Eight exactly.', 'Now we go and check on the quiet room. It’s that thick door. All the staff check it, every evening. It takes ten minutes.');
   },
   thermo() { return D4.thermo(); }, view() { note(S.night ? 'The city is resting its lights.' : 'The city is all still there. Building 14 is the one that looks as if it’s about to say something.'); },
-  ports() { note('The Great Leader, the Dear Leader, and the Marshal. They look just the same as yours at home. They look warmer, but that’s the room.'); },
+  ports() { note('Kim Il Sung, Kim Jong Il and Kim Jong Un. They look just the same as yours at home. They look warmer, but that’s the room.'); },
   b_quilts() { return D.b('b_quilts', S.f.croc ? 'The gift wing, behind that small window. There’s a crocodile in there with Grandma’s jacket over it. And somebody’s green one.' : 'The gift wing, behind that small window. Grandma’s jacket is on a shelf in there. So is somebody’s green one.'); }
 });
 // where she stands after a door, now that the rooms are wider

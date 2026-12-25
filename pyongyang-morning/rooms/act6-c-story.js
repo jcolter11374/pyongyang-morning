@@ -10,7 +10,7 @@ const goal6 = goal; goal = function () {
 
 Object.assign(X, {
   async open() {
-    await say('spk', 'Good evening, happy residents of Building 14! It is Party Foundation Day. The Party is eighty-one, and has never looked better.', 'In America, at the end of this month, children put on rags and go from door to door in the dark, asking strangers for food. We pity them.', 'Tonight is Lantern Night. It was a great success. Please go up to the roof, and have been there.');
+    await say('spk', 'Good evening, happy residents of Building 14! It is Party Foundation Day. The Party of Kim Il Sung and Kim Jong Il is eighty-one, and communism is expected shortly.', 'In America, at the end of this month, children put on rags and go from door to door in the dark, asking strangers for food. We pity them.', 'Tonight is Lantern Night. It was a great success. Please go up to the roof, and have been there.');
     await say('dir', 'Is this everyone? Lovely. Lovely faces. I’m the director, that’s Props round the back, and this is the camera.', 'We do one building a night. It’s the same festival, so it’s very well rehearsed. All you have to do is have the time of your lives, by about half past ten.');
     if (is('mine')) await say('dir', 'And you’re… hm. You’re not on my list, love. There’s a star on your chalk mark. You must be helping me!', 'Stay on this side of the camera, and nobody will have to wonder.');
     else await ask('dir', 'And you are?', ['Having the time of my life!', 'So happy to be here!', 'Bora, happily!'], 'It’s only for the list. It wants a word in it.');

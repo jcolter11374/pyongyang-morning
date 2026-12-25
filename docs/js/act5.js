@@ -1581,7 +1581,7 @@ const D5 = Object.assign({}, D), X5 = Object.assign({}, X), place5 = (scene, x, 
 // ---- the scenes ----
 X.open = async () => {
   await say('spk', 'Good morning, happy residents of Building 14! It is Friday, the ninth of October.', 'Tomorrow the Party is eighty-one years old. It has never once been wrong, so it has had nothing to learn.', 'There will be a lantern on every roof. That is our oldest tradition. It was decided on Tuesday.');
-  await say('spk', 'In America they have streetlights, and nobody is thanked for them. We pity them.', 'A camera is coming to film us exactly as we always are. So today, everyone will practice it.');
+  await say('spk', 'In America they have streetlights, and nobody is thanked for them. We pity them.', 'A camera is coming to film our single-hearted unity, exactly as it always is. So today, everyone will practice it.');
   note('What a treat! Say good morning to Grandma. She has been up since the announcement.'); S.step = 'gran1';
 };
 X.evening = async () => {
@@ -1592,7 +1592,7 @@ X.evening = async () => {
     await ask('gran', 'Did you enjoy being surprised?', ['I can’t wait to be surprised again!', 'It was just as I remembered it!', 'I was surprised every time!'], '(to the loudspeaker) She’s speechless. It’s going round.');
     await say('spk', 'Building 14! In honor of tomorrow, you have been granted two hours of electricity. It is for the television. Please do not use it for anything else, such as seeing.');
     await say('gran', 'The Ohs’ set works. They’re carrying it up. Everybody’s coming in here, because of our wall. It’s got the best portraits.', 'Mind your bowl.');
-    const r = await setPiece('act5/mass-games'); Object.assign(S.f, { games: 1, said: r.said, leaned: r.leaned, turns: r.turns, together: r.together }); warm(60); save(); render(1);
+    if (!S.f.aerial) { const w = await aerialTask(); S.f.aerial = 1; S.f.weather = w.south; warm(30); save(); } const r = await setPiece('act5/mass-games'); Object.assign(S.f, { games: 1, said: r.said, leaned: r.leaned, turns: r.turns, together: r.together }); warm(60); save(); render(1);
   }
   await say('gran', 'That’s them all gone home. Mind the… no. Leader Ri’s still here.');
   Snd.fx('creak'); S.riIn = 1; render(1); await wait(700);
@@ -1635,7 +1635,7 @@ X.coda = async () => {
   const o = S.form.min; await curtain('A quarter to ten'); place5('yard', 500, { time: 'late', dark: false, seated: 1, sitting: 0, step: 'stairs' }); warm(100);
   if (o === 'told') { S.f.minGone = 1; S.skip = ['min', 'bora']; S.land = 'boy'; give('cert2'); } else if (o === 'cheerful') S.f.chosen = 1; else if (o === 'blank') { S.f.noRi = 1; S.armband = 1; Who.plain = 1; } else { S.f.boraGone = 1; S.land = 'girl'; }
   render(1); Snd.fx('ok');
-  await say('spk', 'Happy residents! It is time. Please go up to the roof, one row at a time, in whatever order you have been given.', 'Tonight he will be looking at every one of us, on a very large screen.');
+  await say('spk', 'Happy residents! It is time. Please go up to the roof, one row at a time, in whatever order you have been given.', 'Tonight Respected Comrade Kim Jong Un will be looking at every one of us, on a very large screen.');
   note({ told: 'Everybody is here who should be!', cheerful: 'The Chosen boy will go first. He is so happy that he has been asked not to stop.', blank: 'A new Leader Ri will be along at ten. They have kept the name, to save on stationery.', mine: 'Please look at the lovely seating! Every seat is full, including the one you aren’t in.' }[o]);
 };
 
@@ -1665,7 +1665,7 @@ Object.assign(D, {
   async tel() {
     if (S.dark || S.step !== 'tel7') return D5.tel(); S.ring = 0; render(1);
     await say('tel', 'Building 14. Is Leader Ri smiling?'); await ask('tel', 'We ask because we can see that they are.', ['Enormously!', 'You can see every tooth!', 'They haven’t stopped since last night!'], 'Hello? We can hear you deciding.');
-    await say('tel', 'And who is this? Is this the child who went up the hill?', 'We have your certificate here. We have a copy of all your certificates.');
+    await say('tel', 'And who is this? Is this the child who went up the hill?', 'We have all your certificates. We have your family’s class background, back to a great-grandfather. It’s good. It can be corrected.');
     await ask('tel', 'Then you are a reliable child. We would like this week’s form done by you.', ['What an honor!', 'I’ve always wanted a form!', 'I’ll use my best pencil!'], 'It is not really a question. It only goes up at the end.');
     await say('tel', 'Leader Ri usually does it. But Leader Ri is in it.', 'There is a page about a boy. Last night, during the tooth, he said something. We already know what it was.', 'We would like to see whether anybody tells us.'); Snd.fx('click'); await wait(700);
     await say('ri', 'They’ve asked for you.', 'No, don’t explain. I know what they sound like when they’ve decided.', 'Here. It’s a good form. I’ve kept it very neat. You’ll find there’s a word that fits every box, and it’s always the same word.');
@@ -1701,6 +1701,41 @@ const camTalk = D.cam; D.cam = async () => { if (S.dark || S.step !== 'dress') r
 goal = (old => () => S.dark && S.f.dMin && S.f.dRi ? ['page'] : S.dark || S.step !== 'flower' ? old() : ['ri'])(goal);
 const riTalk = D.ri; D.ri = async () => S.step === 'flower' && S.scene === 'yard' ? D.up() : riTalk();
 end = (old => () => { old(); const p = [...document.querySelectorAll('#end dl')].at(-1); if (!p || S.f.together == null) return; p.insertAdjacentHTML('beforeend', `<div><dt>Cards turned</dt><dd>${S.f.together} of ${S.f.turns}, as one</dd></div><div><dt>The flower</dt><dd>First, with everyone</dd></div>`); })(end);
+
+// ======== act 5: rooms/act5-d-more.js ========
+// One more thing to play in act five: getting the mass games to come out of the Ohs' television.
+// Real: sets are sold fixed to the state channels, and people have been punished for watching the South.
+async function aerialTask() {
+  const lamp = R(-1800, -900, 4400, 2400, '#7fc4b4') + [...Array(40)].map((_, i) => T(-900 + i * 74, 60 + i % 2 * 50, 18, '☆', '#a9dccf')).join('') + R(-1800, 214, 4400, 1500, '#c08a4c') + R(-1800, 208, 4400, 8, '#e98d8b');
+  page2('Find the program', lamp + '<defs><clipPath id="atv"><rect x="62" y="44" width="322" height="188" rx="12"/></clipPath></defs><g id="ae"></g>', 'The Ohs’ set gets one station, and tonight it isn’t getting it. Hold the aerial, and lean about until everybody stops shouting.', BTN('left', '◀', 'Lean left') + BTN('down', '▼', 'Lower') + BTN('up', '▲', 'Higher') + BTN('right', '▶', 'Lean right'));
+  ov.classList.add('own', 'aerial'); const h = hands(); let ax = .1, ay = .2, t = 0, got = 0, stage = 0, south = 0, heard = 0, to = null, line = 0, bird = 0, still = 0, end = 0; const NEED = [2.4, 3, 4.2];
+  mouse2((x, y) => { if (x > 420) to = [near5((x - 590) / 130, -1, 1), near5((230 - y) / 170, 0, 1)]; });
+  const goal = () => stage === 0 ? [-.62, .7] : stage === 1 ? [.55 + Math.sin(t * .5) * .16, .28 + Math.cos(t * .4) * .1] : [Math.sin(t * .32) * .6, .55 + Math.sin(t * .45) * .28], SOUTH = [.8, .95];
+  // what they shout is always true, for once
+  const SAY = { left: ['“Left a bit!” “Whose left?” “The Party’s left!”', '“More to the left! It’s the correct direction!”', '“Left! Think of the revolution, and then lean!”'], right: ['“Right a bit!” “There’s nothing correct on the right.” “There’s a leg on it!”', '“To the right, love, but don’t tell anybody we said so.”', '“Right! No, that way! The way that isn’t left!”'], up: ['“Higher! Socialism is always higher!”', '“Up! It’s up there somewhere, with the hotel.”', '“Higher, love. As if you were thanking somebody.”'], down: ['“Lower! It’s a modest sort of picture!”', '“Down a bit! Bow with it!”', '“Lower. That’s it. Like a voice.”'], here: ['“There! Don’t move! Don’t breathe! Breathe in a different room!”', '“There! That’s it! I can see all of the masses!”', '“Stay like that, love. It’s only three hours.”'] };
+  await frames(dt => {
+    h.read(); t += dt; if (h.x || h.y) to = null; if (to) { ax += near5(to[0] - ax, -.9 * dt, .9 * dt); ay += near5(to[1] - ay, -.8 * dt, .8 * dt); } ax = near5(ax + h.x * .85 * dt, -1, 1); ay = near5(ay - h.y * .75 * dt, 0, 1);
+    const g = goal(), near = p => Math.max(0, 1 - Math.hypot(ax - p[0], (ay - p[1]) * 1.1) / .6), ours = stage > 2 ? 1 : near(g), theirs = stage > 2 ? 0 : near(SOUTH) * (stage < 2 ? 1 : 0), on = theirs > ours && theirs > .35, clear = Math.max(ours, theirs);
+    if (on && theirs > .5) { south += dt; if (!heard) { heard = 1; Snd.fx('note'); cap('A kitchen. Somebody comes in out of the rain, and a woman says, “Have you eaten?”'); } else if (heard === 1 && south > 3.4) { heard = 2; cap('Nobody in the room is shouting. “That’s weather,” says Leader Ri. “That’s only weather. Move along, Bora.”'); } else if (heard === 2 && south > 8) { heard = 3; cap('“…It’s very good weather,” says Mrs. Oh, very quietly.'); } }
+    if (ours > .62 && !on) got += dt; else got = Math.max(0, got - dt * .35);
+    if (stage < 3 && got > NEED[stage]) { got = 0; stage++; Snd.fx('ok'); cap(['', 'A picture! It hasn’t got any sound, so everybody cheers for it. Now find the sound. It’s kept somewhere else.', 'Sound! Now hold it there. The wind has got hold of the other end.', 'That’s it! Nobody breathe. Mr. Oh ties you to the curtain rail with his scarf, and it stays.'][stage]); line = t; if (stage === 2) bird = t; }
+    if (stage < 3 && t - line > 3.6 && !(on && heard < 3 && south < 9)) { line = t; const dx = goal()[0] - ax, dy = goal()[1] - ay; cap(SAY[ours > .62 ? 'here' : Math.abs(dx) > Math.abs(dy) ? dx < 0 ? 'left' : 'right' : dy > 0 ? 'up' : 'down'][still++ % 3]); }
+    head2(stage > 2 ? 'Program found' : ['Find the picture', 'Find the sound', 'Hold it still'][stage]);
+    const N = Math.round((1 - clear) * 70), rnd = i => { const v = Math.sin(i * 91.7 + Math.floor(t * 14) * 37.3) * 43758.5; return v - Math.floor(v); };
+    const show = on ? R(62, 44, 322, 188, '#e8b878') + R(76, 60, 92, 86, '#46597a', 3) + [...Array(9)].map((_, i) => L(`M${82 + i * 10} ${64 + (t * 90 + i * 31) % 70}l-3 10`, '#9fb4d0', 2)).join('') + C(260, 62, 26, '#ffe9b0', 'opacity=".8"') + R(62, 190, 322, 50, '#a56a3e') + R(212, 178, 120, 14, '#7d4d2e', 3) + P('M250 178q2-14 22-14t22 14z', '#fffaf0') + L('M262 158q-5-8 0-14M280 158q-5-8 0-14', '#fff', 3, 'opacity=".7"') + G(196, 232, P('M-34 0q-2-70 34-76 36 6 34 76z', '#5f8fae') + P('M-17 0q-2-44 17-50 19 6 17 50z', '#fffaf0') + L('M24-60q26 10 40 18', '#5f8fae', 14) + C(66, -40, 6, '#f1c7a6') + C(0, -100, 27, '#5a3a2c') + E(0, -94, 21, 22, '#f1c7a6') + P('M-23-98q4-20 23-20t23 20q-12-10-23-10t-23 10z', '#5a3a2c') + L('M-11-94q3-3 6 0M5-94q3-3 6 0M-5-84q5 5 10 0', '#33222b', 2))
+      : R(62, 44, 322, 188, '#b5231f') + [...Array(12)].map((_, i) => `<path d="M223 150L205-90h36z" fill="#d9483a" transform="rotate(${i * 30 + t * 6} 223 150)"/>`).join('') + C(223, 136, 46, '#ffd34d') + T(223, 148, 34, '81', '#d9322e') + [...Array(3)].map((_, r) => [...Array(15)].map((_, i) => { const up = Math.sin(t * 5 + i * .5 + r) > 0 ? 7 : 0; return R(66 + i * 21.4, 184 + r * 17 - up, 14, 16, ['#fffaf0', '#ffb3c1', '#ffd34d'][r], 3); }).join('')).join('');
+    const slip = clear > .8 ? 0 : Math.sin(t * 9) * (1 - clear) * 40;
+    let s = E(223, 262, 200, 14, '#0002') + R(110, 246, 226, 16, '#7d5136', 3) + R(40, 24, 366, 228, '#5b4a44', 14) + R(56, 38, 334, 200, '#1d1a20', 14) + `<g clip-path="url(#atv)"><g transform="translate(${slip.toFixed(1)} 0)" opacity="${(.15 + clear * .85).toFixed(2)}">${show}</g>${[...Array(N)].map((_, i) => R(62 + rnd(i) * 310, 44 + rnd(i + 99) * 186, 8 + rnd(i + 7) * 46, 3, i % 2 ? '#fff' : '#8a8a92', 0, 'opacity=".75"')).join('')}</g>` + C(376, 244, 3.500, stage > 1 ? '#4fb286' : '#d9322e');
+    if (stage < 3) s += R(80, 28, 286, 6, '#0006', 3) + R(80, 28, 286 * Math.min(1, got / NEED[stage]), 6, '#ffd34d', 3);
+    // Bora on the sill, with the other end of the wire
+    const bx = 590 + ax * 105, by = 246, tip = [bx + ax * 46, by - 112 - 46 - ay * 92];
+    s += R(452, -60, 276, 216, '#fbf6ea', 4) + R(464, -48, 252, 192, '#4d5b84') + [0, 1, 2, 3, 4].map(i => R(470 + i * 50, 74 - i * 37 % 50, 40, 90 + i * 37 % 50, '#3a456a')).join('') + L('M590-48v192', '#fbf6ea', 7) + R(440, 150, 300, 14, '#fbf6ea', 3) + R(470, 246, 240, 14, '#8a5c3b', 4) + R(482, 260, 12, 60, '#6b4a34') + R(688, 260, 12, 60, '#6b4a34');
+    s += L(`M392 210Q${(392 + bx) / 2} 300 ${bx - 8} ${by - 50}`, '#33302e', 3) + G(bx, by, `<g transform="rotate(${(ax * 13).toFixed(1)}) scale(.92)">${hero()}</g>`) + L(`M${bx + ax * 22 + 20} ${by - 58}L${tip[0]} ${tip[1] + 10}`, '#fffaf0', 10) + L(`M${bx + ax * 24 + 20} ${by - 66}L${tip[0]} ${tip[1]}`, '#8d949a', 4) + G(...tip, L('M0 0l-34-30M0 0l34-30M-24-10h48', '#c9ced4', 4) + C(0, 0, 5, '#5b6064') + (stage === 2 ? G(Math.sin(t * 2) * 3, -14, E(0, -8, 13, 9, '#8f949c') + C(10, -17, 6.500, '#7d828a') + C(12, -18, 1.600, '#33222b') + P('M16-17l7 2-7 2z', '#e59a4b')) : ''));
+    if (stage === 2 && bird && t - bird > 1.6) { bird = 0; cap('A pigeon has sat down on the end of it. It’s from the loudspeaker. It looks surprised.'); }
+    put2('#ae', s); if (stage > 2) end += dt; return end > 2.4;
+  });
+  h.off(); ov.onpointermove = ov.onpointerdown = null; await done2('Sit down with everybody'); closeOv(); return { south: south > 3 ? 1 : 0 };
+}
 
 // ======== joined game ========
 const ownTitle = title, ownEnd = end;

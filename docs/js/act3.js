@@ -1408,7 +1408,7 @@ addRoom('class', { w: CW3, far: 1560, enter: { school: 220 }, who: { get yun() {
     s += HS('cdoor', 'The door', R(70, 210, 150, 300, '#fbf1e6', 5) + R(82, 222, 126, 288, '#5a8f88', 3) + R(98, 240, 94, 100, '#cfe1e6', 3) + C(194, 390, 6, '#e8c867'));
     s += HS('window', 'The window', R(262, 150, 190, 200, '#fbf6ea', 4) + `<svg x="274" y="162" width="166" height="176" viewBox="0 0 166 176">${R(0, 0, 166, 176, ev ? '#2c2850' : '#aac6d0') + hillHouse(70, 150, .75, ev)}</svg>` + L('M357 162v176', '#fbf6ea', 8));
     s += HS('portraits', 'The portraits', trio(978, 196, 60, 78, 18)) + HS('speaker', 'The loudspeaker', G(1264, 156, `<g class="spk" transform="scale(.9)">${speaker(0, 0)}</g>`));
-    s += HS('board', 'The blackboard', R(600, 166, 346, 186, '#8a5c3b', 5) + R(612, 178, 322, 162, '#2f5a50', 2) + T(773, 216, 27, ev ? '나눔의 시간' : '우리의 영웅들', '#f4f1e4') + T(773, 248, 19, ev ? 'Sharing Circle' : 'Our heroes', '#f4f1e4') + T(773, 288, 16, ev ? 'Everyone will be spontaneous in turn' : 'Present: 40 of 40. Remainder: 0', '#cfe0d2') + L('M650 318q50-12 90 0t90 0 70 0', '#cfe0d2', 2.500, 'opacity=".6"'));
+    s += HS('board', 'The blackboard', R(600, 166, 346, 186, '#8a5c3b', 5) + R(612, 178, 322, 162, '#2f5a50', 2) + T(773, 216, 27, ev ? '나눔의 시간' : '우리의 영웅들', '#f4f1e4') + T(773, 248, 19, ev ? 'Sharing Circle' : 'Our heroes', '#f4f1e4') + T(773, 288, 16, ev ? 'Principle Five: obey, one at a time' : 'Present: 40 of 40. Remainder: 0', '#cfe0d2') + L('M650 318q50-12 90 0t90 0 70 0', '#cfe0d2', 2.500, 'opacity=".6"'));
     s += HS('chart', 'The effort chart', R(1216, 208, 96, 132, '#fffaf0', 3) + T(1264, 230, 16, '노력', '#d9322e') + [0, 1, 2, 3].map(i => R(1226 + i * 20, 240, 15, 86, ['#4fb286', '#f0a54a', '#5a9fd0', '#e98d8b'][i], 2)).join('') + L('M1222 327h84', '#3a2430', 3));
     // the stage at the end, where the leaders' childhoods happen
     s += HS('curtain', 'The stage', R(1330, 452, 380, 60, '#8a5c3b', 3) + R(1330, 446, 380, 12, '#a9764c', 3) + R(1340, 116, 360, 332, '#5d2430') + [...Array(12)].map((_, i) => P(`M${1340 + i * 30} 116h30v${326 + i % 2 * 6}q-15 9-30 0z`, i % 2 ? '#c9322e' : '#b32826')).join('') + R(1326, 100, 388, 26, '#dba83c', 4) + [...Array(9)].map((_, i) => P(`M${1332 + i * 42} 124h42q-21 30-42 0z`, '#d9322e')).join('') + C(1520, 98, 17, '#dba83c') + T(1520, 107, 22, '★', '#d9322e'));
@@ -1549,7 +1549,7 @@ const curtains = () => [0, 1].map(k => `<g transform="${k ? 'translate(760 0) sc
 // 1: the grandfather folds the ground
 async function foldTask() {
   const HOLDS = [['the river', 640, 'The Great Leader stands before a river, a thousand li away.'], ['Mount Paektu', 1240, 'And now, without having gone there, he’s on Mount Paektu.'], ['the enemy camp', 1840, 'Now he’s behind the enemy. The enemy is looking at the river.'], ['the river', 640, 'Now he’s at the river again, so that they’re looking at him.'], ['breakfast', 2380, 'And he is home before his breakfast gets cold.']];
-  page2('Play one: he folds the ground', `<defs><clipPath id="st3"><rect x="34" y="-34" width="692" height="330"/></clipPath></defs>` + curtains() + `<g clip-path="url(#st3)">${R(34, -34, 692, 330, '#cfe3e6')}<g id="cl"></g></g><g id="fr"></g>`, 'Bora and Chol work the scenery.', BTN('left', '◀', 'Wind back') + BTN('right', '▶', 'Wind on')); ov.classList.add('play'); const h = hands();
+  page2('Play one: Kim Il Sung folds the ground', `<defs><clipPath id="st3"><rect x="34" y="-34" width="692" height="330"/></clipPath></defs>` + curtains() + `<g clip-path="url(#st3)">${R(34, -34, 692, 330, '#cfe3e6')}<g id="cl"></g></g><g id="fr"></g>`, 'Bora and Chol work the scenery.', BTN('left', '◀', 'Wind back') + BTN('right', '▶', 'Wind on')); ov.classList.add('play'); const h = hands();
   const peak = (x, y, w, hh, c) => P(`M${x - w} ${y}L${x - 20} ${y - hh}l20-14 24 18L${x + w} ${y}z`, c) + P(`M${x - 46} ${y - hh + 34}L${x - 20} ${y - hh}l20-14 24 18 22 32-26-10-20 14-22-14z`, '#fff');
   const camp = { up: '', down: '' }; for (const k in camp) camp[k] = [0, 1, 2, 3].map(i => G(1740 + i * 62, 262, `<g transform="${k === 'down' ? `rotate(${i % 2 ? 84 : -84})` : ''} scale(.68)">${yank({ patch: i === 2 }).replace(/>US</, '>적<')}</g>`)).join('');
   const cloth = R(-900, 214, 4400, 100, '#a9b77c') + [-3, -2, -1].concat([...Array(12).keys()]).map(i => P(`M${i * 250} 216q90-${70 + (i + 3) % 3 * 30} 220 0z`, ['#8fa86f', '#9db67e'][(i + 4) % 2])).join('') + P('M560 214h150q30 40-20 84H540q50-40 20-84z', '#5fa0c4') + L('M580 240h80M566 268h96', '#ffffff99', 4) + peak(1240, 216, 190, 190, '#8aa0b0') + P('M1690 214l50-70 50 70zM1900 214l44-62 44 62z', '#7a8558') + R(2300, 120, 170, 96, '#e8cf9a') + P('M2280 122l105-52 105 52z', '#8a6a3a') + R(2350, 150, 50, 66, '#6b4a34') + G(2440, 236, E(0, 0, 40, 9, '#8f5638') + E(0, -8, 17, 7, '#fffaf0') + steam(0, -18, .8));
@@ -1569,7 +1569,7 @@ async function birthTask() {
   const ROPE = { up: ['▲', 'New star'], left: ['◀', 'Swallow'], right: ['▶', 'Rainbow'], down: ['▼', 'Spring'] };
   const TALE = [['It was winter on Mount Paektu, and it was dark.', ''], ['A swallow came down, to say that a great man was about to be born.', 'left'], ['A new star rose in the sky.', 'up'], ['Then a rainbow. And the General is not a person of one rainbow.', 'right', 2], ['And winter took one look at him, and changed to spring.', 'down']];
   const st = { star: 0, bird: 0, bow: 0, spring: 0 }; let bird = 0;
-  page2('Play two: the General is born', `<defs><clipPath id="st3"><rect x="34" y="-34" width="692" height="330"/></clipPath></defs>` + curtains() + `<g clip-path="url(#st3)"><g id="sk"></g></g>` + G(690, 300, `<g transform="scale(.9)">${hero()}</g>`), '', Object.entries(ROPE).map(([k, [i, w]]) => BTN(k, i, w)).join('')); ov.classList.add('play'); const h = hands();
+  page2('Play two: Kim Jong Il is born', `<defs><clipPath id="st3"><rect x="34" y="-34" width="692" height="330"/></clipPath></defs>` + curtains() + `<g clip-path="url(#st3)"><g id="sk"></g></g>` + G(690, 300, `<g transform="scale(.9)">${hero()}</g>`), '', Object.entries(ROPE).map(([k, [i, w]]) => BTN(k, i, w)).join('')); ov.classList.add('play'); const h = hands();
   const tree = (x, y, k) => L(`M${x} ${y}v-50M${x} ${y - 24}l-16-18M${x} ${y - 30}l18-20`, '#6b4a34', 6) + (k > .5 ? [[0, -62], [-20, -48], [22, -54], [-6, -40], [12, -74]].map(([a, b]) => C(x + a, y + b, 15, '#f4a6b8')).join('') : [[0, -56], [-18, -44], [20, -52]].map(([a, b]) => E(x + a, y + b, 12, 5, '#fff')).join(''));
   const draw = t => { const n = 1 - st.spring, bx = 120 + (1 - Math.min(1, bird)) * 420; put2('#sk', R(34, -34, 692, 330, st.spring > .5 ? '#9fd0e4' : '#2b2a52') + (st.spring > .5 ? '' : [...Array(30)].map((_, i) => C(50 + i * 97 % 670, -20 + i * 61 % 130, 1.6, '#fff')).join('')) + [1, 2].filter(b => st.bow >= b).map(b => ['#d9322e', '#f0a54a', '#ffd34d', '#4fb286', '#5a9fd0'].map((c, i) => `<path d="M${120 - b * 30 + i * 9} 230a${290 + b * 30 - i * 9} ${220 + b * 30 - i * 9} 0 0 1 ${580 + b * 60 - i * 18} 0" fill="none" stroke="${c}" stroke-width="9" opacity=".85"/>`).join('')).join('') + P('M34 230L240 40l30-20 36 26 60 66 60-50 300 170v64H34z', '#7d93a8') + P('M190 86L240 40l30-20 36 26 40 44-36-12-30 22-34-20z', '#fff') + R(34, 224, 692, 90, st.spring > .5 ? '#8fbf6f' : '#eef4f6')
       + [90, 180, 560, 640].map((x, i) => tree(x, 252 + i % 2 * 20, st.spring)).join('') + G(400, 262, R(-70, -64, 140, 66, '#8a5c3b') + [0, 1, 2].map(i => L(`M-70 ${-48 + i * 18}h140`, '#6b4a34', 3)).join('') + P('M-88-62L0-112 88-62z', st.spring > .5 ? '#6b7a4e' : '#fff') + R(-24, -44, 48, 46, '#ffe08a')) + (st.star ? G(400, 44 + (1 - st.star) * 180, `<g transform="scale(${1.1 + Math.sin(t * 4) * .06})">${P('M0-44l11 32h34L18 8l10 34L0 22l-28 20L-18 8l-27-20h34z', '#ffd34d') + smile(0, 2, .9)}</g>`) : '') + (st.bird ? G(bx, 96 - Math.sin(bird * 9) * 12, P('M-40-8Q-16-26 0-6 16-26 40-8 20-12 6 8L-12 26-6 8Q-20-10-40-8z', '#2b2a3a') + C(4, 0, 6, '#fffaf0')) : '') + (st.done ? G(400, 296, royal('il', 80, 104)) : '')); };
@@ -1578,7 +1578,7 @@ async function birthTask() {
   let t = 0;
   for (let round = 0; round < 2; round++) {
     Object.assign(st, { star: 0, bird: 0, bow: 0, spring: 0, done: 0 }); if (round) { head2('Again, for the back row'); cap('Yun: “Lovely. Now without looking at your hands.”'); draw(t); await pause2(2.4); }
-    head2(round ? 'By heart' : 'Play two: the General is born');
+    head2(round ? 'By heart' : 'Play two: Kim Jong Il is born');
     for (const [say3, rope, times = 1] of round ? TALE.slice(1).sort(() => Math.random() - .5) : TALE) {
       let left = times, wait3 = 0, slip = 0; cap('Yun: “' + say3 + '”'); Snd.fx('yun'); const show = () => q2('.moves').querySelectorAll('button').forEach(b => b.classList.toggle('hint', b.dataset.m === rope && (!round || wait3 > 4.5)));
       if (!rope) { await frames(dt => { t += dt; draw(t); return (wait3 += dt) > 2.4; }); continue; } show();
@@ -1590,7 +1590,7 @@ async function birthTask() {
 }
 // 3: the grandson drives, at three, and sails, at nine
 async function driveTask() {
-  page2('Play three: he drives, aged three', R(-1800, -900, 4400, 2400, '#a9c98a') + `<g>${[...Array(26)].map((_, i) => tuft(-560 + i * 77, 60 + i * 53 % 260, '#8db06c')).join('')}</g><g id="rd"></g>`, 'Yun: “Aged three, the Marshal could drive, and never hit a tree.” You are a tree. Hana is also a tree.', BTN('left', '◀', 'Step aside') + BTN('right', '▶', 'Step aside')); ov.classList.add('play'); const h = hands();
+  page2('Play three: Kim Jong Un drives, aged three', R(-1800, -900, 4400, 2400, '#a9c98a') + `<g>${[...Array(26)].map((_, i) => tuft(-560 + i * 77, 60 + i * 53 % 260, '#8db06c')).join('')}</g><g id="rd"></g>`, 'Yun: “Aged three, the Marshal could drive, and never hit a tree.” You are a tree. Hana is also a tree.', BTN('left', '◀', 'Step aside') + BTN('right', '▶', 'Step aside')); ov.classList.add('play'); const h = hands();
   const treeOn = (who, k = 1) => `<g transform="scale(${k})">${who}` + P('M-50-104q-26-54 20-76 30-30 62 0 46 22 18 76-20 22-50 14-30 8-50-14z', '#4f9a5a') + E(0, -118, 27, 26, '#f5cfb1') + face(-114, 26) + C(-40, -140, 6, '#d9322e') + C(38, -156, 6, '#d9322e') + '</g>';
   let x = 380, hx = 560, to = null, c = null, n = 0, t = 0, hit = 0, z = 1.4; const N = 8; mouse2(mx => to = mx);
   const lines = ['He looked straight at the tree. The tree understood.', 'He turned without needing to turn the wheel.', 'He changed his mind about the road. The road was grateful.', 'Now faster. He was nearly four.'];
@@ -1764,7 +1764,7 @@ idle = (old => () => { if (S.scene === 'hill') { $('#panel').innerHTML = '<div c
 
 X.open = async () => {
   render(1);
-  await say('spk', 'Good morning, happy residents of Building 14! It is the seventh of October. The US imperialists have not slept, because of our strength.', 'Children are the kings of our country. Today the kings will volunteer. They have already signed up.');
+  await say('spk', 'Good morning, happy residents of Building 14! It is the seventh of October. The US imperialists have not slept, because of our strength.', '“Children are the kings of our country,” said Great Leader Kim Il Sung. Today the kings will volunteer, for socialism. They have already signed up.');
   back('School! Teacher Yun is taking the register. Go and be counted!');
 };
 X.trip = async () => {
@@ -1772,7 +1772,7 @@ X.trip = async () => {
   if (!f.metro) { const r = await setPiece('act3/metro'); Object.assign(f, { metro: 1, ninth: r.ninth, noted: r.noted, falls: r.falls }); save(); }
   if (!f.tower) { const r = await setPiece('act3/tower', { ninth: f.ninth }); Object.assign(f, { tower: 1, nest: r.nest, loose: r.loose }); save(); }
   f.lesson = 1; f.form = 1; warm(120); give('badge'); S.scene = 'school'; S.bx = share(1130); S.next = ''; render(1); Snd.fx('ok'); save();
-  await say('yun', 'Forty out, forty back. I counted you on both sides.', 'You have fifteen minutes of recess. This evening is Sharing Circle. Everybody shares one fault of their own, and one of a friend’s.', 'A small one, please. Not nothing. Nothing worries people. But small. Eun-bi has a list, in case anyone hasn’t done anything.');
+  await say('yun', 'Forty out, forty back. I counted you on both sides.', 'You have fifteen minutes of recess. Socialism is one for all, and all for one. So at Sharing Circle this evening, everybody shares one fault of their own, and one of a friend’s.', 'A small one, please. Not nothing. Nothing worries people. But small. Eun-bi has a list, in case anyone hasn’t done anything.');
   note('Recess! Please run about. Running about ends at ten forty-five.');
 };
 const D3 = Object.assign({}, D);
@@ -1786,7 +1786,7 @@ Object.assign(D, {
         await sumsTask(); f.sums = 1; warm(30); render(1); save(); await say('min', 'Two hundred and sixty-five, before breakfast. When did he have time to be a hero?'); await say('yun', 'He was a hero while he did it, Min-ho.');
       }
       if (!f.play) {
-        await say('yun', 'Now the play, for Saturday. “The Childhoods.” The Great Leader, the Dear Leader, and the Marshal, when they were your age and already finished.'); await ask('yun', 'I can’t ask any of you to play them. Nobody’s good enough. They’ll be played by their portraits.', ['What wonderful casting!', 'They look just like themselves!', 'What shall I be?'], 'You’re good at being several people, Bora. You can be the weather.');
+        await say('yun', 'Now the play, for Saturday. “The Childhoods.” Great Leader Kim Il Sung, Dear Leader Kim Jong Il and Marshal Kim Jong Un, when they were your age and already finished.'); await ask('yun', 'I can’t ask any of you to play them. Nobody’s good enough. They’ll be played by their portraits.', ['What wonderful casting!', 'They look just like themselves!', 'What shall I be?'], 'You’re good at being several people, Bora. You can be the weather.');
         await playTask(); f.play = 1; warm(60); render(1); save(); await say('hana', 'I was a tree! Did you see? He didn’t hit me at all!'); await say('min', 'Can he really drive when he’s three? Can he reach?'); await say('yun', 'It’s in the book, Min-ho.', 'It’s in the teacher’s book. I’d leave it in there.');
       }
       await say('yun', 'Now, then. Volunteering. I have your form here, Bora.'); await formTask(); warm(30); render(1);

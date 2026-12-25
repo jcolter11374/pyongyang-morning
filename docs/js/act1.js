@@ -1055,7 +1055,7 @@ const D = {
     if (f.ration) return say('ok', 'Come back next week. The brick will save your place.');
     await say('ok', 'Twenty-four! That adds up. Now come round here and help me weigh. My wrists are too happy for it.');
     await weighTask(); f.ration = 1; f.coup = 1; lose('coup'); give('ration'); give('stamp'); warm(40); Snd.fx('ok'); render(1);
-    await say('ok', 'There’s your half kilo. You can tell by the label.', 'And Comrade Pak’s sugar coupon. No sugar this month. He sends it every month, and every month I put it on the spike.', 'It’s a good coupon. Tell him it’s been very well looked after. Here’s his stamp.');
+    await say('ok', 'There’s your half kilo. Everything’s free, dear, that’s socialism. Communism is when there’s some.', 'And Comrade Pak’s sugar coupon. No sugar this month. He sends it every month, and every month I put it on the spike.', 'It’s a good coupon. Tell him it’s been very well looked after. Here’s his stamp.');
     note('You received 500 g! Please carry it with both hands, so that people can see.');
   },
   // ---- courtyard ----
@@ -1362,7 +1362,7 @@ portraitTask = async function () {
   cv.onpointermove = cv.onpointerdown = e => { [mx, my] = unit(e); if (e.type === 'pointerdown') isDown = true; }; const off = () => isDown = false; addEventListener('pointerup', off); addEventListener('pointercancel', off);
   const follow = dt => { const p = Game.pad; hand.px += (hand.x - hand.px) * Math.min(1, dt * 10); if (p.x || p.y) { mx = null; hand.x += p.x * 640 * dt; hand.y += p.y * 640 * dt; } else if (mx !== null) { hand.x += (mx - hand.x) * Math.min(1, dt * 26); hand.y += (my - hand.y) * Math.min(1, dt * 26); } hand.x = Math.max(-430, Math.min(430, hand.x)); hand.y = Math.max(-190, Math.min(180, hand.y)); };
   const twinkle = n => { for (let i = 0; i < n; i++) { const f = F[i % 3], T = .5 + Math.random() * .6; stars.push({ x: f.x + (Math.random() - .5) * FW, y: (Math.random() - .5) * FH, r: 12 + Math.random() * 20, t: T, T }); } };
-  shownDust = 1; cap('The Great Leader, the Dear Leader and the Marshal. This cloth may touch nobody else.');
+  shownDust = 1; cap('Great Leader Kim Il Sung, Dear Leader Kim Jong Il and Marshal Kim Jong Un. This cloth may touch nobody else.');
   // 1. dust. Nine tenths is enough: the rest comes off by itself.
   let swish = 0, back = 0, first = 0, lx = hand.x, ly = hand.y;
   await frames(dt => {
@@ -1711,8 +1711,8 @@ Object.assign(D, {
     await say('flo', 'That’s what everybody says. That’ll be your bus fare.', 'Please don’t smell them. It wears them out.'); Snd.fx('ok'); give('flow'); note('You got flowers! Lay them at the leaders’ feet. You can’t miss the feet.');
   },
   rules() { note('Both leaders must be whole in every photograph. Several people have been cut off, but never those two.'); },
-  sung() { note('The Great Leader. He used to look serious, in a tunic. In 2012 he was given a smile, glasses and a suit, and has always had them.'); },
-  il() { note('The Dear Leader. He was put up in a long coat, and changed into a parka the year after. He had been cold, and nobody had liked to say.'); },
+  sung() { note('Great Leader Kim Il Sung. He used to look serious, in a tunic. In 2012 he was given a smile, glasses and a suit, and has always had them.'); },
+  il() { note('Dear Leader Kim Jong Il, his son. He was put up in a long coat, and changed into a parka the year after. He had been cold, and nobody had liked to say.'); },
   async feet() {
     const f = S.f; if (f.mansu) return note('Your flowers have already been appreciated.'); if (f.bowed) return note('You have bowed. The guide at the end has a request!');
     if (!has('flow')) return note('Nobody comes empty-handed. The flowers are back by the trees!');

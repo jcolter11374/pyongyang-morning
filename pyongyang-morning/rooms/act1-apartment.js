@@ -199,7 +199,7 @@ portraitTask = async function () {
   cv.onpointermove = cv.onpointerdown = e => { [mx, my] = unit(e); if (e.type === 'pointerdown') isDown = true; }; const off = () => isDown = false; addEventListener('pointerup', off); addEventListener('pointercancel', off);
   const follow = dt => { const p = Game.pad; hand.px += (hand.x - hand.px) * Math.min(1, dt * 10); if (p.x || p.y) { mx = null; hand.x += p.x * 640 * dt; hand.y += p.y * 640 * dt; } else if (mx !== null) { hand.x += (mx - hand.x) * Math.min(1, dt * 26); hand.y += (my - hand.y) * Math.min(1, dt * 26); } hand.x = Math.max(-430, Math.min(430, hand.x)); hand.y = Math.max(-190, Math.min(180, hand.y)); };
   const twinkle = n => { for (let i = 0; i < n; i++) { const f = F[i % 3], T = .5 + Math.random() * .6; stars.push({ x: f.x + (Math.random() - .5) * FW, y: (Math.random() - .5) * FH, r: 12 + Math.random() * 20, t: T, T }); } };
-  shownDust = 1; cap('The Great Leader, the Dear Leader and the Marshal. This cloth may touch nobody else.');
+  shownDust = 1; cap('Great Leader Kim Il Sung, Dear Leader Kim Jong Il and Marshal Kim Jong Un. This cloth may touch nobody else.');
   // 1. dust. Nine tenths is enough: the rest comes off by itself.
   let swish = 0, back = 0, first = 0, lx = hand.x, ly = hand.y;
   await frames(dt => {

@@ -64,7 +64,7 @@ SetPieces.tower = async kit => {
     await g.say('spk', 'Welcome to the tallest stone tower in the world! It is one hundred and seventy meters high. The Washington Monument is one meter shorter, and has been informed.');
     await g.say('yun', 'Heads back, everybody. If your hat falls off, that is respect.'); look = true; await g.until(() => !look && up > 4500); await g.wait(1.6); g.cap('One hundred and seventy. The torch is never out.'); await g.wait(2);
     await g.fall(); g.sim = () => { g.cam.h = foot_(); g.cam.y = -96; }; up = 0; g.paint = v => { sky(v, 0, 0); shaft(v, 0); g.put('plaza', 0, 0); putDoor(); g.put('statue', 590, 26); crowd(66, j => j === 2 && 'back'); g.body('yun', 118, 62, { dir: -1 }); g.body('min', 214, 74, { at: 2 }); g.bora(300, 84); }; await g.curtain('');
-    await g.say('yun', 'There is one stone for every day the Great Leader had lived when he turned seventy. Twenty-five thousand, five hundred and fifty.');
+    await g.say('yun', 'There is one stone for every day Great Leader Kim Il Sung had lived when he turned seventy. Twenty-five thousand, five hundred and fifty.');
     await g.say('min', 'That\'s seventy times three hundred and sixty-five.'); await g.say('yun', 'Very good, Min-ho.'); await g.say('min', 'So there\'s seventeen missing. The leap days.');
     await g.say('yun', 'Man is the master of everything and decides everything.', 'That includes February.');
     await g.say('min', 'I\'ve got the table of days. I\'ll read them up to you through the pipe.'); await g.say('yun', 'Nine of them have dust on. Bora has the cloth. The rest of us will have the feeling.');

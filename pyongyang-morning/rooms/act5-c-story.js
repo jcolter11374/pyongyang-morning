@@ -14,7 +14,7 @@ const D5 = Object.assign({}, D), X5 = Object.assign({}, X), place5 = (scene, x, 
 // ---- the scenes ----
 X.open = async () => {
   await say('spk', 'Good morning, happy residents of Building 14! It is Friday, the ninth of October.', 'Tomorrow the Party is eighty-one years old. It has never once been wrong, so it has had nothing to learn.', 'There will be a lantern on every roof. That is our oldest tradition. It was decided on Tuesday.');
-  await say('spk', 'In America they have streetlights, and nobody is thanked for them. We pity them.', 'A camera is coming to film us exactly as we always are. So today, everyone will practice it.');
+  await say('spk', 'In America they have streetlights, and nobody is thanked for them. We pity them.', 'A camera is coming to film our single-hearted unity, exactly as it always is. So today, everyone will practice it.');
   note('What a treat! Say good morning to Grandma. She has been up since the announcement.'); S.step = 'gran1';
 };
 X.evening = async () => {
@@ -25,7 +25,7 @@ X.evening = async () => {
     await ask('gran', 'Did you enjoy being surprised?', ['I can’t wait to be surprised again!', 'It was just as I remembered it!', 'I was surprised every time!'], '(to the loudspeaker) She’s speechless. It’s going round.');
     await say('spk', 'Building 14! In honor of tomorrow, you have been granted two hours of electricity. It is for the television. Please do not use it for anything else, such as seeing.');
     await say('gran', 'The Ohs’ set works. They’re carrying it up. Everybody’s coming in here, because of our wall. It’s got the best portraits.', 'Mind your bowl.');
-    const r = await setPiece('act5/mass-games'); Object.assign(S.f, { games: 1, said: r.said, leaned: r.leaned, turns: r.turns, together: r.together }); warm(60); save(); render(1);
+    if (!S.f.aerial) { const w = await aerialTask(); S.f.aerial = 1; S.f.weather = w.south; warm(30); save(); } const r = await setPiece('act5/mass-games'); Object.assign(S.f, { games: 1, said: r.said, leaned: r.leaned, turns: r.turns, together: r.together }); warm(60); save(); render(1);
   }
   await say('gran', 'That’s them all gone home. Mind the… no. Leader Ri’s still here.');
   Snd.fx('creak'); S.riIn = 1; render(1); await wait(700);
@@ -68,7 +68,7 @@ X.coda = async () => {
   const o = S.form.min; await curtain('A quarter to ten'); place5('yard', 500, { time: 'late', dark: false, seated: 1, sitting: 0, step: 'stairs' }); warm(100);
   if (o === 'told') { S.f.minGone = 1; S.skip = ['min', 'bora']; S.land = 'boy'; give('cert2'); } else if (o === 'cheerful') S.f.chosen = 1; else if (o === 'blank') { S.f.noRi = 1; S.armband = 1; Who.plain = 1; } else { S.f.boraGone = 1; S.land = 'girl'; }
   render(1); Snd.fx('ok');
-  await say('spk', 'Happy residents! It is time. Please go up to the roof, one row at a time, in whatever order you have been given.', 'Tonight he will be looking at every one of us, on a very large screen.');
+  await say('spk', 'Happy residents! It is time. Please go up to the roof, one row at a time, in whatever order you have been given.', 'Tonight Respected Comrade Kim Jong Un will be looking at every one of us, on a very large screen.');
   note({ told: 'Everybody is here who should be!', cheerful: 'The Chosen boy will go first. He is so happy that he has been asked not to stop.', blank: 'A new Leader Ri will be along at ten. They have kept the name, to save on stationery.', mine: 'Please look at the lovely seating! Every seat is full, including the one you aren’t in.' }[o]);
 };
 
@@ -98,7 +98,7 @@ Object.assign(D, {
   async tel() {
     if (S.dark || S.step !== 'tel7') return D5.tel(); S.ring = 0; render(1);
     await say('tel', 'Building 14. Is Leader Ri smiling?'); await ask('tel', 'We ask because we can see that they are.', ['Enormously!', 'You can see every tooth!', 'They haven’t stopped since last night!'], 'Hello? We can hear you deciding.');
-    await say('tel', 'And who is this? Is this the child who went up the hill?', 'We have your certificate here. We have a copy of all your certificates.');
+    await say('tel', 'And who is this? Is this the child who went up the hill?', 'We have all your certificates. We have your family’s class background, back to a great-grandfather. It’s good. It can be corrected.');
     await ask('tel', 'Then you are a reliable child. We would like this week’s form done by you.', ['What an honor!', 'I’ve always wanted a form!', 'I’ll use my best pencil!'], 'It is not really a question. It only goes up at the end.');
     await say('tel', 'Leader Ri usually does it. But Leader Ri is in it.', 'There is a page about a boy. Last night, during the tooth, he said something. We already know what it was.', 'We would like to see whether anybody tells us.'); Snd.fx('click'); await wait(700);
     await say('ri', 'They’ve asked for you.', 'No, don’t explain. I know what they sound like when they’ve decided.', 'Here. It’s a good form. I’ve kept it very neat. You’ll find there’s a word that fits every box, and it’s always the same word.');

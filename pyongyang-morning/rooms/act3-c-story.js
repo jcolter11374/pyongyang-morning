@@ -19,7 +19,7 @@ idle = (old => () => { if (S.scene === 'hill') { $('#panel').innerHTML = '<div c
 
 X.open = async () => {
   render(1);
-  await say('spk', 'Good morning, happy residents of Building 14! It is the seventh of October. The US imperialists have not slept, because of our strength.', 'Children are the kings of our country. Today the kings will volunteer. They have already signed up.');
+  await say('spk', 'Good morning, happy residents of Building 14! It is the seventh of October. The US imperialists have not slept, because of our strength.', '“Children are the kings of our country,” said Great Leader Kim Il Sung. Today the kings will volunteer, for socialism. They have already signed up.');
   back('School! Teacher Yun is taking the register. Go and be counted!');
 };
 X.trip = async () => {
@@ -27,7 +27,7 @@ X.trip = async () => {
   if (!f.metro) { const r = await setPiece('act3/metro'); Object.assign(f, { metro: 1, ninth: r.ninth, noted: r.noted, falls: r.falls }); save(); }
   if (!f.tower) { const r = await setPiece('act3/tower', { ninth: f.ninth }); Object.assign(f, { tower: 1, nest: r.nest, loose: r.loose }); save(); }
   f.lesson = 1; f.form = 1; warm(120); give('badge'); S.scene = 'school'; S.bx = share(1130); S.next = ''; render(1); Snd.fx('ok'); save();
-  await say('yun', 'Forty out, forty back. I counted you on both sides.', 'You have fifteen minutes of recess. This evening is Sharing Circle. Everybody shares one fault of their own, and one of a friend’s.', 'A small one, please. Not nothing. Nothing worries people. But small. Eun-bi has a list, in case anyone hasn’t done anything.');
+  await say('yun', 'Forty out, forty back. I counted you on both sides.', 'You have fifteen minutes of recess. Socialism is one for all, and all for one. So at Sharing Circle this evening, everybody shares one fault of their own, and one of a friend’s.', 'A small one, please. Not nothing. Nothing worries people. But small. Eun-bi has a list, in case anyone hasn’t done anything.');
   note('Recess! Please run about. Running about ends at ten forty-five.');
 };
 const D3 = Object.assign({}, D);
@@ -41,7 +41,7 @@ Object.assign(D, {
         await sumsTask(); f.sums = 1; warm(30); render(1); save(); await say('min', 'Two hundred and sixty-five, before breakfast. When did he have time to be a hero?'); await say('yun', 'He was a hero while he did it, Min-ho.');
       }
       if (!f.play) {
-        await say('yun', 'Now the play, for Saturday. “The Childhoods.” The Great Leader, the Dear Leader, and the Marshal, when they were your age and already finished.'); await ask('yun', 'I can’t ask any of you to play them. Nobody’s good enough. They’ll be played by their portraits.', ['What wonderful casting!', 'They look just like themselves!', 'What shall I be?'], 'You’re good at being several people, Bora. You can be the weather.');
+        await say('yun', 'Now the play, for Saturday. “The Childhoods.” Great Leader Kim Il Sung, Dear Leader Kim Jong Il and Marshal Kim Jong Un, when they were your age and already finished.'); await ask('yun', 'I can’t ask any of you to play them. Nobody’s good enough. They’ll be played by their portraits.', ['What wonderful casting!', 'They look just like themselves!', 'What shall I be?'], 'You’re good at being several people, Bora. You can be the weather.');
         await playTask(); f.play = 1; warm(60); render(1); save(); await say('hana', 'I was a tree! Did you see? He didn’t hit me at all!'); await say('min', 'Can he really drive when he’s three? Can he reach?'); await say('yun', 'It’s in the book, Min-ho.', 'It’s in the teacher’s book. I’d leave it in there.');
       }
       await say('yun', 'Now, then. Volunteering. I have your form here, Bora.'); await formTask(); warm(30); render(1);
