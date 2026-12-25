@@ -988,9 +988,9 @@ const D = {
     const f = S.f; if (S.strike) return say('dir', 'Peel away. It’s satisfying, isn’t it? I shouldn’t say that.');
     if (!f.met) return X.open();
     if (!f.moon) {
-      await say('dir', 'I need a moon behind their heads. There is one up there already, but it isn’t in shot, and it won’t take direction.', 'Ours is on a pole. Pull it up for me?');
+      await say('dir', 'I need a moon behind their heads. Ours is on a pole. Pull it up for me?');
       await moonTask(); f.moon = 1; S.land = 'cloud'; warm(60); render(1); note('The moon is up! It is full, as it is every night at this time.');
-      return say('dir', 'Lovely. That moon’s been over every building in the district. It’s got a dent, but it doesn’t show from the front.');
+      return;
     }
     if (!ready()) return say('dir', !f.count ? is('blank') ? 'Could somebody count them for me? The last person who counted things is sitting over there. Ask them how it goes.' : 'Has everyone been counted? Your Leader Ri has the form.' : !f.feast ? 'That table looks hungry. See what you and the baker can do.' : !f.lamp ? 'You’ll want a lantern, love. Props is round the back, behind the city.' : 'Nearly! Say good evening to everyone first. It warms their faces up.');
     if (!f.asked) { f.asked = 1; await chat('dir', 'We’re ready when you are. Anything you want to know?', [['Who will watch the film?', ['Oh, everybody will have seen it.', 'It goes up the hill, first. They’ve a special room for them. I’ve never had one come back, so they must be very pleased.']], ['Have you done many Lantern Nights?', ['Two hundred and twelve. All of them this one.', 'You get to know the faces. They’re different people, but you get to know the faces.']], ['Is it always the same?', ['It has to be. If one building had a better night than another, there’d have to be a reason.']]], 'We’re ready!'); }
@@ -1012,11 +1012,11 @@ const D = {
     if (S.dark) return darkJin();
     if (S.strike) return say('jin', 'Twelve wax buns. They counted them back in twice. Nobody’s ever done that with mine.');
     if (!f.hjin) {
-      f.hjin = 1; await say('jin', 'Evening. Don’t lick anything.', 'Buns, twelve, wax. Pears, nine, painted on a box. Fish, one, cardboard, same fish as last year. And one persimmon, which is a photograph.');
+      f.hjin = 1; await say('jin', 'Evening. Don’t lick anything.');
       await ask('jin', 'I made forty real ones this morning. Guess where they are.', ['With the Marshal!', 'Being enjoyed on our behalf!', 'Somewhere they’re appreciated!']); await say('jin', 'Up the hill. That’s right. Thirty-nine, forty. Forty.');
     }
     if (f.feast) return say('jin', 'Best spread I ever stood behind. Don’t breathe on the fish.');
-    await say('jin', 'The director says that the table looks empty. It isn’t empty. It’s just got a lot of table on it. Give me a hand.');
+    await say('jin', 'The director says that the table looks empty. Give me a hand.');
     await feastTask(); f.feast = 1; warm(80); render(1); note('What a feast! There is so much food that it doesn’t fit in the picture!'); await say('jin', 'So that’s how it’s done. Twenty-two years, I’ve been making more buns.');
   },
   async oh() {
@@ -1115,7 +1115,7 @@ async function darkMin() {
     if (is('cheerful')) await say('min', 'It’s gone. Feel. That’s just my mouth, that’s where it normally goes.', 'It was easier being hungry.');
     if (is('mine')) await say('min', 'They kept saying "nobody" when they meant you. I kept looking to see who nobody was.');
     await say('min', 'It’s windy. I checked. You lick a finger, and the cold side’s where it’s from.');
-    const nob = ['Nobody.', ['Nobody?', 'But it’s all lit up. So we were all being quiet for nobody.', 'That’s a lot of buns, for nobody.']]; await chat('min', 'Tell me again what was in there. I didn’t hear it properly the first time.', [nob, ['A table for forty.', ['Who sits at it?']], ['Your kite. On a hook, with a label.', ['They hung it up? Properly?']]], '(Open the umbrella a little.)', nob);
+    
     await say('min', 'You kept it dry!', S.knows ? 'Uncle Pak’s string is still on it. He said it was too long for him.' : 'That man’s string is still on it. The man on the bench. He said it was too long for him.');
   }
   const c = await ask(told ? 'bora' : 'min', told ? 'It needs a light on the tail, and somebody to hold the string.' : 'It wants something on its tail, or it spins. Can we put a light on it? They’ll just think it’s a star.', ['Tie the light on.']); void c;
@@ -1417,12 +1417,32 @@ function telling(lines, per = 26) {
   T.ready = () => T.rest <= 0 && T.shown >= T.goal;
   T.pull = () => {
     if (!T.ready() || T.over) return false; if (T.i < 0 || T.goal >= len()) { if (T.i + 1 >= lines.length) return T.over = true; T.i++; T.goal = T.shown = 0; }
-    const s = lines[T.i][1]; T.goal = Math.min(s.length, T.goal + per); while (T.goal < s.length && s[T.goal] !== ' ') T.goal++; T.rest = T.goal >= s.length ? .75 : .05; return true;
+    const s = lines[T.i][1], was = T.goal; T.goal = Math.min(s.length, T.goal + per); while (T.goal < s.length && s[T.goal] !== ' ') T.goal++; T.rest = (T.goal - was) * .032 + (T.goal >= s.length ? .5 : 0); return true;
   };
   T.tick = dt => {
     if (T.shown < T.goal) { T.shown = Math.min(T.goal, T.shown + dt * 42); const [who, s] = lines[T.i], n = Math.ceil(T.shown), a = document.createElement('span'), b = document.createElement('span'), o = document.createElement('span'); a.textContent = `${who ? who + ': ' : ''}“${s.slice(0, n)}${n >= s.length ? '”' : ''}`; b.textContent = s.slice(n); b.style.opacity = 0; o.append(a, b); q2('.cap').replaceChildren(o); } else T.rest -= dt;
   };
   return T;
+}
+
+// Walking along with somebody while they talk. Every so often there's something that has to be done before you can go on past it.
+// o: { cls, head, start, wall(from, to), who(), me(), lines, first, every, stop(i, done, t), key, slow, after(n), done }
+async function strollTask(o) {
+  page2(o.head, '<g id="sw"></g>', o.start, BTN('left', '◀', 'Back') + BTN('a', '', o.key) + BTN('right', '▶', 'Walk'), '0 20 760 310'); ov.classList.add('own', 'stroll', o.cls);
+  const h = hands(), tell = telling(o.lines, 60), FIRST = o.first || 520, EV = o.every || 420, at = i => FIRST + i * EV; let bx = 250, px = 110, n = 0, act = 0, t = 0, walk = 0, pw = 0, mx = null, clk = 0, end = 0, still = 0, face = 1; mouse2((x, y, d) => { mx = x; if (d) clk = 1; });
+  await frames(dt => {
+    h.read(); t += dt; tell.tick(dt); if (h.x) mx = null; const cam = Math.max(0, bx - 330), near = Math.abs(bx - at(n)) < 74; let v = h.x || (mx !== null && Math.abs(mx - (bx - cam)) > 70 ? Math.sign(mx - (bx - cam)) : 0);
+    if (act) { act += dt; v = 0; if (act > .95) { act = 0; n++; } } else if ((h.a || clk) && near) { act = .01; Snd.fx('ok'); if (o.after) o.after(n); } else if ((h.a || clk) && !mx) Snd.fx('click'); clk = 0; if (end) v = 0;
+    const was = bx; bx = Math.max(180, Math.min(at(n) + 52, bx + v * 172 * dt)); const go = Math.abs(bx - was) > .1; if (go) { walk += dt; face = bx > was ? 1 : -1; still = 0; } else still += dt; const blocked = !act && bx >= at(n) + 50;
+    const to = bx - 138, pv = Math.max(-190 * dt, Math.min(190 * dt, to - px)); px += pv; if (Math.abs(pv) > .3) pw += dt;
+    if (!end && t > .8 && (go || act || tell.i >= 0 && tell.goal < o.lines[tell.i][1].length) && tell.pull() && tell.over) { end = .01; Snd.fx('ok'); } if (end) end += dt; if (end) head2(o.done || o.head);
+    q2('.moves').querySelectorAll('button').forEach(b => b.classList.toggle('hint', !end && (b.dataset.m === 'a' ? near && !act : b.dataset.m === 'right' && still > 1.2 && !blocked && !near && !act)));
+    const X = x => x - cam, k0 = Math.max(0, Math.floor((cam - FIRST - 200) / EV)), items = [0, 1, 2, 3].map(j => k0 + j).filter(i => at(i) > cam - 160 && at(i) < cam + 920);
+    put2('#sw', o.wall(cam) + items.map(i => G(X(at(i)), 0, o.stop(i, i < n || i === n && act > .4, t))).join('') + E(X(px), 308, 40, 7, '#0002') + G(X(px), 306 - Math.abs(Math.sin(pw * 9)) * 4, `<g transform="scale(${act && o.both ? 1.14 : 1.14} ${act && o.both ? 1.14 * (1 - Math.sin(Math.min(1, act) * Math.PI) * .16) : 1.14})">${o.who()}</g>`)
+      + E(X(bx), 314, 42, 8, '#0002') + G(X(bx), 312 - Math.abs(Math.sin(walk * 9)) * 4, `<g transform="scale(${1.18 * face} ${1.18 * (1 - (act ? Math.sin(Math.min(1, act) * Math.PI) : 0) * (o.dip === undefined ? .2 : o.dip))})">${(o.me || hero)(act)}</g>`));
+    return end > 1.8;
+  });
+  h.off(); ov.onpointermove = ov.onpointerdown = null; closeOv(); return n;
 }
 // ======== act 6: rooms/act6-a-rooms.js ========
 // Act six in rooms that fill the window: the roof as the camera sees it, the back of the scenery, and the roof itself.
@@ -1541,27 +1561,27 @@ const open6 = (cls, ...a) => { page2(...a); ov.classList.add(cls); return hands(
 const say6 = (h, k, t) => { if (h[k]) return; h[k] = 1; cap(t); };
 
 // ---- five things to eat, a very long table, and a lens ----
-feastTask = async function () {
+feastTask = async function (lines) { const tell = lines && telling(lines, 60);
   const F = [['buns', 80, -60], ['pears', 56, 210], ['bowls', 52, -190], ['persimmon', 42, 80], ['fish', 98, 140]].map(a => ({ k: a[0], w: a[1], x: a[2] })), LONG = 280; let zoom = 1, sel = 0, t = 0, still = 0;
   const h = open6('feast6', 'Abundance 0%', back6b('#ff9d7e', '#7a6f78', 262) + '<g id="fe"></g>', 'This is all of the food, and it is plenty. Push it together until no empty table shows.', LR6(BTN('up', '▲', 'Closer') + BTN('down', '▼', 'Back') + BTN('a', '', 'Next dish'), '', '')); h.free = 1;
   mouse2((x, y, d) => { const wx = (x - 380) / zoom; if (d) { let b = -1; F.forEach((f, i) => { if (Math.abs(f.x - wx) < f.w / 2 + 8) b = i; }); h.grab = b; if (b >= 0) sel = b; } if (h.grab >= 0 && h.down) F[sel].x = lim6(wx, -LONG, LONG); }); const dn = () => h.down = 1, up = () => h.down = 0; ov.addEventListener('pointerdown', dn, true); addEventListener('pointerup', up);
   await frames(dt => {
-    h.read(); t += dt; if (h.a) { sel = (sel + 1) % 5; Snd.fx('pop'); } F[sel].x = lim6(F[sel].x + h.x * 170 * dt, -LONG, LONG); zoom = lim6(zoom - h.y * .7 * dt, 1, 2.6);
+    h.read(); t += dt; if (tell) { tell.tick(dt); if (t > 3) tell.pull(); } if (h.a) { sel = (sel + 1) % 5; Snd.fx('pop'); } F[sel].x = lim6(F[sel].x + h.x * 170 * dt, -LONG, LONG); zoom = lim6(zoom - h.y * .7 * dt, 1, 2.6);
     const half = 330 / zoom, a = Math.max(-half, -LONG), b = Math.min(half, LONG); let got = 0; for (let x = a; x < b; x += 2) if (F.some(f => Math.abs(x - f.x) <= f.w / 2 + 5)) got += 2; const c = Math.min(1, got / (b - a));
-    if (t > 9 && zoom < 1.15) say6(h, 'z', 'There isn’t any more food. There could be less table, though. Bring the camera closer.'); if (zoom > 1.35) say6(h, 'c', 'Closer is always more. Now mind the gaps.');
+    if ((!tell || tell.over) && t > 9 && zoom < 1.15) say6(h, 'z', 'There isn’t any more food. There could be less table, though. Bring the camera closer.'); if ((!tell || tell.over) && zoom > 1.35) say6(h, 'c', 'Closer is always more. Now mind the gaps.');
     head2(c > .985 ? 'Abundance 100%' : `Abundance ${Math.floor(c * 100)}%`); still = c > .985 ? still + dt : 0;
     put2('#fe', `<g transform="translate(380 ${200 + 14 * (zoom - 1)}) scale(${zoom * 1.06})">${R(-LONG - 20, 6, LONG * 2 + 40, 400, '#fff1e0') + R(-LONG - 20, 0, LONG * 2 + 40, 9, '#ffe2c4') + F.map((f, i) => (i === sel ? E(f.x, 6, f.w / 2 + 8, 8, '#ffd34d') : '') + food[f.k](f.x, 4)).join('')}</g>` + L('M28 40V6h48M684 6h48v34M28 250v34h48M684 284h48v-34', '#fff', 5) + C(714, 24, 7, '#ff3b30'));
-    return still > .5;
+    return still > .5 && (!tell || tell.over);
   });
   removeEventListener('pointerup', up); h.off(); Snd.fx('ok'); cap('There! Nobody has ever seen this much food from this close.'); await done2('Perfect abundance!'); closeOv();
 };
 
 // ---- one moon is needed ----
-moonTask = async function () {
-  let y = 300, h = open6('moon6', 'Put up the moon', night6() + '<g id="mo"></g>', 'Hold the rope to raise it. Let go when it fills the circle.', BTN('a', '', 'Hold the rope')), real = 0, rx = 540, ry = 76, t = 0, sw = 0;
+moonTask = async function (lines) {
+  const tell = lines && telling(lines, 56), busy6 = () => tell && !tell.over; let y = 300, h = open6('moon6', 'Put up the moon', night6() + '<g id="mo"></g>', 'Hold the rope to raise it. Let go when it fills the circle.', BTN('a', '', 'Hold the rope')), real = 0, rx = 540, ry = 76, t = 0, sw = 0;
   const fake = q => L(`M220 ${q}V600`, '#8a5c3b', 9) + C(220, q, 84, '#fff3b0', 'opacity=".2"') + C(220, q, 56, '#ffe58a') + smile(220, q - 2, 1.9);
   const draw = more => put2('#mo', (real ? G(rx, ry, C(0, 0, 80, '#f3efdc', 'opacity=".1"') + C(0, 0, 46, '#f3efdc') + C(-14, -12, 9, '#dcd6bd') + C(15, 15, 11, '#dcd6bd') + C(15, -20, 5, '#dcd6bd')) : '') + C(220, 100, 62, 'none', 'stroke="#fff" stroke-width="4" stroke-dasharray="9 10" opacity=".8"') + fake(y) + (more || ''));
-  await frames(dt => { h.read(); if (h.hold) { if (!h.was) Snd.fx('creak'); y -= 74 * dt; } else if (y < 300) y += 14 * dt; h.was = h.hold; y = lim6(y, 20, 300); if (y < 62) say6(h, 'hi', 'A little lower. It has never been that high.'); draw(); return !h.hold && Math.abs(y - 100) < 11; });
+  await frames(dt => { h.read(); if (tell) tell.tick(dt); if (h.hold) { if (!h.was) Snd.fx('creak'); y -= (busy6() ? 13 : 74) * dt; if (busy6()) { tell.pull(); y = Math.max(y, 126); } } else if (y < 300) y += 14 * dt; h.was = h.hold; y = lim6(y, 20, 300); if (y < 62) say6(h, 'hi', 'A little lower. It has never been that high.'); draw(); return !h.hold && !busy6() && Math.abs(y - 100) < 11; });
   y = 100; h.off(); Snd.fx('ok'); cap('Beautiful. It’s full every night, and it runs off the generator.'); draw(); await pause2(2.4);
   real = 1; Snd.fx('pop'); head2('Two moons?'); cap('Oh. There’s another one. Please choose the right one to take down.'); q2('.moves').innerHTML = LR6(BTN('a', '', 'Take this one down')); h.on(); let sel = 0, tries = 0, done = 0; mouse2((x, yy, d) => { sel = x > 380 ? 1 : 0; if (d) h.clk = 1; });
   const ring = () => C(sel ? rx : 220, sel ? ry : y, 70, 'none', 'stroke="#ffd34d" stroke-width="5"');
@@ -1772,27 +1792,27 @@ letterTask = async function () { now6 = 'letter6';
   }); h.off(); ov.onpointermove = ov.onpointerdown = null; cap(''); await press6('Give it back to her'); closeOv();
 };
 
-tinTask = async function () { now6 = 'tin6';
-  const H = [], count = ['One.', 'Two.', 'Two.', 'Three.', 'Four.', 'Four again. That was a small one.', 'Seven.', 'Eight.', 'Eight.', 'Eight. I’m tired.', 'Nine.', 'Twelve.', 'Twenty-two. One for every year.', 'I’ve lost my place. Carry on.', 'Carry on.', 'It’s your tin.']; let x = 380, y = 140, t = 0, done = 0, fin = 0; const X = 230, Y = -8, W = 300, K = 290, h = dark6('Punch a hole wherever you like. Eight or more will do.', '', BTN('left', '◀', '') + BTN('up', '▲', '') + BTN('a', '', 'Punch') + BTN('down', '▼', '') + BTN('right', '▶', '')); mouse2((a, b, d) => { x = a; y = b; if (d) h.clk = 1; });
+tinTask = async function (lines) { now6 = 'tin6'; const tell = lines && telling(lines, 74), over = () => !tell || tell.over;
+  const H = [], count = ['One.', 'Two.', 'Two.', 'Three.', 'Four.', 'Four again. That was a small one.', 'Seven.', 'Eight.', 'Eight.', 'Eight. I’m tired.', 'Nine.', 'Twelve.', 'Twenty-two. One for every year.', 'I’ve lost my place. Carry on.', 'Carry on.', 'It’s your tin.']; let x = 380, y = 140, t = 0, done = 0, fin = 0; const X = 230, Y = -8, W = 300, K = 290, h = dark6(tell ? 'Punch holes wherever you like. Jin will talk for as long as you’re making them.' : 'Punch a hole wherever you like. Eight or more will do.', '', BTN('left', '◀', '') + BTN('up', '▲', '') + BTN('a', '', 'Punch') + BTN('down', '▼', '') + BTN('right', '▶', '')); mouse2((a, b, d) => { x = a; y = b; if (d) h.clk = 1; });
   await frames(dt => {
-    h.read(); x = lim6(x + h.x * 230 * dt, X - 60, X + W + 170); y = lim6(y + h.y * 200 * dt, Y + 14, Y + K - 14); const inn = x > X + 10 && x < X + W - 10, out = x > X + W + 40 && H.length >= 8; if (h.a || h.clk) { h.clk = 0; if (inn && H.length < 60) { H.push([(x - X) / W, (y - Y) / K]); Snd.fx('tin'); cap(H.length === 8 ? 'Eight. That’ll do, or carry on. When it’s finished, put the skewer down on the right.' : count[Math.min(H.length - 1, 15)]); } else if (out) fin = 1; }
-    put2('#nt', C(380, 140, 200 + H.length * 6, 'url(#gl)', `opacity="${Math.min(1, H.length * .09)}"`) + R(X, Y, W, K, '#7f868b', 14) + R(X + 175, Y, W - 175, K, '#747a7f', 14) + L(`M${X} ${Y + 26}h${W}M${X} ${Y + K - 26}h${W}`, '#676d72', 5) + H.map(q => C(X + q[0] * W, Y + q[1] * K, 30, 'url(#gl)') + C(X + q[0] * W, Y + q[1] * K, 6, '#ffe08a')).join('') + (H.length >= 8 ? R(X + W + 44, 90, 150, 100, out ? '#4b3f5e' : '#2d2540', 12) + T(X + W + 119, 147, 20, 'That’s it', '#e9dfe6') : '') + G(x, y, L('M0 0l34-50', '#b9bfc4', 5) + L('M34-50l20-28', '#8a5c3b', 11))); return fin;
+    h.read(); if (tell) tell.tick(dt); x = lim6(x + h.x * 230 * dt, X - 60, X + W + 170); y = lim6(y + h.y * 200 * dt, Y + 14, Y + K - 14); const inn = x > X + 10 && x < X + W - 10, out = x > X + W + 40 && H.length >= 8 && over(); if (h.a || h.clk) { h.clk = 0; if (inn && H.length < 60) { H.push([(x - X) / W, (y - Y) / K]); Snd.fx('tin'); if (tell && !tell.over) { if (tell.pull() && tell.over) cap(`${H.length}. When it’s finished, put the skewer down on the right.`); } else cap(H.length === 8 ? 'Eight. That’ll do, or carry on. When it’s finished, put the skewer down on the right.' : count[Math.min(H.length - 1, 15)]); } else if (out) fin = 1; }
+    put2('#nt', C(380, 140, 200 + H.length * 6, 'url(#gl)', `opacity="${Math.min(1, H.length * .09)}"`) + R(X, Y, W, K, '#7f868b', 14) + R(X + 175, Y, W - 175, K, '#747a7f', 14) + L(`M${X} ${Y + 26}h${W}M${X} ${Y + K - 26}h${W}`, '#676d72', 5) + H.map(q => C(X + q[0] * W, Y + q[1] * K, 30, 'url(#gl)') + C(X + q[0] * W, Y + q[1] * K, 6, '#ffe08a')).join('') + (H.length >= 8 && over() ? R(X + W + 44, 90, 150, 100, out ? '#4b3f5e' : '#2d2540', 12) + T(X + W + 119, 147, 20, 'That’s it', '#e9dfe6') : '') + G(x, y, L('M0 0l34-50', '#b9bfc4', 5) + L('M34-50l20-28', '#8a5c3b', 11))); return fin;
   }); h.off(); ov.onpointermove = ov.onpointerdown = null; S.holes = H; closeOv();
 };
 
-pageTask = async function () { now6 = 'page6';
+pageTask = async function (lines) { now6 = 'page6'; const tell = lines && telling(lines, 54);
   const Lx = [['302.', 'Coats on indoors.', 'I put: warm.'], ['Bakery.', '40 buns on the form, 39 in the basket.', 'I put: 40.'], ['303.', 'Accordion, after ten at night. Sad one.', 'I put: nothing heard.'], ['502.', S.form === 'told' ? 'A good boy. Asks things.' : 'Asked me what the pump is for.', 'I put: interested in water.'], ['101.', 'They can’t find the light switch.', 'I put: have always lived there.'], ['101, before.', 'Said it would rain.', 'I put: cheerful. It wasn’t enough of a word.'], ['Mine.', 'Frightened.', 'I put: 22 degrees.']]; let n = 0, u = 0; const h = dark6('Tear along the lines. Slowly, or it goes crooked.', '', LR6('', '', 'Tear')); mouse2((x, y, d) => { if (d) h.x5 = 1; }); const up = () => h.x5 = 0; addEventListener('pointerup', up);
   await frames(dt => {
-    h.read(); h.rest = Math.max(0, (h.rest || 0) - dt); if ((h.x > .3 || h.x5) && !h.rest) { if (u === 0) Snd.fx('peel'); u += dt * .62; if (u >= 1) { u = 0; n++; h.rest = .6; } }
-    put2('#nt', Lx.map((l, i) => { const y = -20 + i * 46, t = i < n ? 1 : i === n ? u : 0; return `<g transform="translate(${i < n ? 34 : 0} ${i < n ? i % 2 * 3 : 0}) rotate(${i < n ? (i % 2 ? .8 : -.6) : 0} 380 ${y + 20})" opacity="${i < n ? .72 : 1}">${R(60, y, 640, 44, '#efe3c4', 0) + `<text x="78" y="${y + 29}" font-size="18.500" fill="#3a2e28" font-family="Gowun Batang,serif"><tspan font-weight="700">${l[0]}</tspan> ${l[1]} <tspan fill="#9a3b30">${l[2]}</tspan></text>`}${i >= n ? L(`M60 ${y + 45}h640`, '#a8957a', 2, 'stroke-dasharray="8 7"') : ''}${i === n ? L(`M60 ${y + 45}h${640 * t}`, '#17131f', 5) : ''}</g>`; }).join('')); return n >= 7;
+    h.read(); h.rest = Math.max(0, (h.rest || 0) - dt); if (tell) tell.tick(dt); if (n < 7 && (h.x > .3 || h.x5) && !h.rest) { if (u === 0) Snd.fx('peel'); if (tell && !tell.over) tell.pull(); u += dt * (tell ? .27 : .62); if (u >= 1) { u = 0; n++; h.rest = .6; } } else if (n >= 7 && tell && !tell.over) tell.pull();
+    put2('#nt', Lx.map((l, i) => { const y = -20 + i * 46, t = i < n ? 1 : i === n ? u : 0; return `<g transform="translate(${i < n ? 34 : 0} ${i < n ? i % 2 * 3 : 0}) rotate(${i < n ? (i % 2 ? .8 : -.6) : 0} 380 ${y + 20})" opacity="${i < n ? .72 : 1}">${R(60, y, 640, 44, '#efe3c4', 0) + `<text x="78" y="${y + 29}" font-size="18.500" fill="#3a2e28" font-family="Gowun Batang,serif"><tspan font-weight="700">${l[0]}</tspan> ${l[1]} <tspan fill="#9a3b30">${l[2]}</tspan></text>`}${i >= n ? L(`M60 ${y + 45}h640`, '#a8957a', 2, 'stroke-dasharray="8 7"') : ''}${i === n ? L(`M60 ${y + 45}h${640 * t}`, '#17131f', 5) : ''}</g>`; }).join('')); return n >= 7 && (!tell || tell.over);
   }); removeEventListener('pointerup', up); h.off(); ov.onpointermove = ov.onpointerdown = null; cap('That’s all of it. Seven strips will go round.'); await press6('Put the light inside'); closeOv();
 };
 
-kiteTask = async function (form) { now6 = 'kite6';
+kiteTask = async function (form, lines) { now6 = 'kite6'; const tell = lines && telling(lines, 54);
   let k = 6, ten = .5, t = 0, dips = 0, si = 0; const h = dark6('Let the string out when it pulls tight. Hold on when it slackens.', '', BTN('a', '', 'Hold to give it string')); Snd.lev('windG', .14, 1); const kite = kiteArt(KITE);
   const said = form === 'told' ? [[25, 'It lifts.'], [45, 'He tied the corners himself. They hold.'], [70, 'It’s over the wall now.'], [88, 'It’s higher than the house.']] : [[25, '“It’s pulling. That’s it wanting to.”'], [45, '“Give it some. Not all of it.”'], [70, '“That’s the wall. That’s where I lost it last time.”'], [88, '“It’s higher than the house,” says Min-ho. “Look how small the house is.”']];
   await frames(dt => {
-    h.read(); t += dt; const give5 = h.hold, wind = .52 + .3 * Math.sin(t * .9) + .16 * Math.sin(t * 2.3); ten = lim6(ten + (wind * .78 - (give5 ? .92 : 0)) * dt, -.02, 1.04); if (ten > 1) { k = Math.max(4, k - 9); ten = .62; dips++; Snd.fx('peel'); cap('Too tight. It dips, and catches itself.'); } else if (ten < .03) { k = Math.max(4, k - 13 * dt); if (!give5) ten += dt * .25; } else k += (give5 ? 7.2 : 1.7) * dt; if (si < 4 && k > said[si][0]) cap(said[si++][1]);
+    h.read(); t += dt; if (tell) { tell.tick(dt); if (t > 3 && ten > .1 && ten < .92 && tell.pull() && tell.over) Snd.fx('ok'); } const give5 = h.hold, wind = .52 + .3 * Math.sin(t * .9) + .16 * Math.sin(t * 2.3); ten = lim6(ten + (wind * .78 - (give5 ? .92 : 0)) * dt, -.02, 1.04); if (ten > 1) { k = Math.max(4, k - 9); ten = .62; dips++; Snd.fx('peel'); cap('Too tight. It dips, and catches itself.'); } else if (ten < .03) { k = Math.max(4, k - 13 * dt); if (!give5) ten += dt * .25; } else k += (give5 ? 7.2 : 1.7) * dt * (tell ? .55 : 1); if (tell && !tell.over) k = Math.min(k, 95); if (!tell && si < 4 && k > said[si][0]) cap(said[si++][1]);
     const cam = k * 3.4, x = 330 + Math.sin(t * .8) * 34 + (ten - .5) * 44, y = 170 - Math.min(110, k * 2.2), hs = Math.max(.35, 1 - k / 150), ks = 1.15 - k * .006;
     put2('#nt', R(-1800, -900, 4400, 2400, '#191a38') + [...Array(110)].map((_, i) => C(-700 + (i * 197.3) % 2160, -260 + ((i * 71) % 520) + cam * .1, i % 6 ? 1.4 : 2.4, '#fff', `opacity="${.35 + i % 4 * .15}"`)).join('') + P(`M400 ${330 + cam * .5}q170-180 380-150l900 60v900H400z`, '#13122a') + G(640, 176 + cam * .5, `<g transform="scale(${hs * 1.2})">${R(-40, -18, 80, 40, '#ffe9ae') + P('M-48-18L0-42 48-18z', '#f3c65c') + [-28, -10, 10, 28].map(q => R(q - 3, -12, 7, 30, '#ffc83d')).join('')}</g>`) + [...Array(24)].map((_, i) => R(-820 + i * 100, 250 + (i * 37) % 60 + cam, 90, 700, '#100f24')).join('')
       + L(`M150 ${330 + Math.min(60, k)}Q${190 + (1 - ten) * 40} ${310 - ten * 40} ${x} ${y}`, '#fff', 1.6, 'opacity=".55"') + C(x, y + 60, 110, 'url(#gl)') + `<g transform="translate(${x} ${y}) rotate(${(x - 330) * .3}) scale(${ks})">${kite}</g>` + C(x, y + 62 * ks, 6, '#ffe9b8') + G(380, 296, R(-160, -7, 320, 14, '#2d2540', 7) + R(-160 + 320 * lim6(ten, 0, 1) - 6, -14, 12, 28, ten > .8 ? '#e08a5a' : ten < .18 ? '#6f86b0' : '#ffcf7a', 5))); return k >= 96;
@@ -1819,7 +1839,8 @@ const goal6 = goal; goal = function () {
 Object.assign(X, {
   async open() {
     await say('spk', 'Good evening, happy residents of Building 14! It is Party Foundation Day. The Party of Kim Il Sung and Kim Jong Il is eighty-one, and communism is expected shortly.', 'In America, at the end of this month, children put on rags and go from door to door in the dark, asking strangers for food. We pity them.', 'Tonight is Lantern Night. It was a great success. Please go up to the roof, and have been there.');
-    await say('dir', 'Is this everyone? Lovely. Lovely faces. I’m the director, that’s Props round the back, and this is the camera.', 'We do one building a night. It’s the same festival, so it’s very well rehearsed. All you have to do is have the time of your lives, by about half past ten.');
+    await say('dir', 'Is this everyone? Lovely. Lovely faces.');
+    await markWalk([['Director', 'I’m the director, that’s Props round the back, and this is the camera.'], ['Director', 'We do one building a night. It’s the same festival, so it’s very well rehearsed.'], ['Director', 'All you have to do is have the time of your lives, by about half past ten.']]); render(1);
     if (is('mine')) await say('dir', 'And you’re… hm. You’re not on my list, love. There’s a star on your chalk mark. You must be helping me!', 'Stay on this side of the camera, and nobody will have to wonder.');
     else await ask('dir', 'And you are?', ['Having the time of my life!', 'So happy to be here!', 'Bora, happily!'], 'It’s only for the list. It wants a word in it.');
     if (is('told')) await say('dir', 'That’s one short. No, I tell a lie. He’s there, look, on his mark. Smiling away. Doesn’t blink. He’s a natural.');
@@ -1840,8 +1861,8 @@ Object.assign(X, {
     note('The Marshal’s seat was filled at last! Building 14 bowed for a whole minute!'); warm(300); return X.power();
   },
   async power() {
-    S.next = 'power'; save(); render(1); Snd.fx('click'); await say('dir', 'Now the wide shot. That’s the Ryugyong Hotel over there, a hundred and five floors, the pride of the skyline. They began it in 1987.');
-    await say('oh', 'What’s it like inside?'); await say('dir', 'It’s nearly ready.', 'It’s ever so dark tonight, though. He’ll be on that screen at nine, and he likes to see it lit. Isn’t there any more electricity in the building?'); await go('back', 560); bora6(900); render(1);
+    S.next = 'power'; save(); render(1); Snd.fx('click'); await say('dir', 'Now the wide shot. Walk with me. We’ll have to look at the city from end to end, and it’s got holes in it.');
+    await roofWalk([['Director', 'That’s the Ryugyong Hotel over there, a hundred and five floors, the pride of the skyline. They began it in 1987.'], ['Bora', 'What’s it like inside?'], ['Director', 'It’s nearly ready.'], ['Director', 'It’s ever so dark tonight, though. He’ll be on that screen at nine, and he likes to see it lit.'], ['Director', 'Isn’t there any more electricity in the building?']]); await go('back', 560); bora6(900); render(1);
     await say('prop', 'You live here, don’t you? That’s your fuse board. I don’t like to touch it. It isn’t on my list.', 'The hotel hasn’t any guests, and it’s got to look as if they’re all in. So they’ll want what people want. Reading. Soup. That sort of thing.', 'There’s some of that downstairs. You’d know whose.');
     await switchTask(); S.f.hotel = 1; render(1); await say('prop', 'That’s got it. Look at that. You could see it from the river.', '…It’s funny. It’s got a hundred and five floors on, and yours has gone out.'); await ask('prop', 'Doesn’t it bother you?', ['It’s an honor to be out!', 'We weren’t using it!', 'It looks much better from the front!'], 'Sorry. I shouldn’t ask that. It isn’t on my list.');
     await go('front', 580); bora6(mine6()); render(1); warm(150); note('Every floor of the Ryugyong Hotel is lit! It has never looked so nearly ready!'); return X.speech();
@@ -1868,7 +1889,7 @@ Object.assign(X, {
 strikeStep = async function () {
   const f = S.f, n = sceneStk().filter(k => S.ret.includes(k)).length, all = sceneStk().length;
   if (n >= 2 && !f.noDrop) { render(1); await say('prop', 'City coming down! You there, with the nice strong arms. Take the other end.'); await carryTask(); f.noDrop = 1; f.moonDown = 1; Snd.fx('creak'); render(1); await say('prop', 'That’s the city and the moon. Thank you. Nobody ever takes the other end.'); }
-  if (n >= 4 && !f.noTable) { f.noTable = 1; f.guestGone = 1; Snd.fx('nabi'); render(1); await say('prop', 'Buns, wax, twelve. Pears, painted, nine. Fish, one. That’s the feast.', 'And the chair. Two hands, please! Somebody important very nearly sat in this.'); await say('jin', 'That’s my tray.'); await say('prop', '…It’s on my list as the festival’s tray. Sorry. It’s a good tray.'); }
+  if (n >= 4 && !f.noTable) { f.noTable = 1; f.guestGone = 1; Snd.fx('nabi'); render(1); await packTask([['Props', 'Buns, wax, twelve. Pears, painted, nine. Fish, one. That’s the feast.'], ['Props', 'And the chair. Two hands, please! Somebody important very nearly sat in this.'], ['Jin', 'That’s my tray.'], ['Props', '…It’s on my list as the festival’s tray. Sorry. It’s a good tray.'], ['Props', 'If it hasn’t got a number, it can stay up here with you.']]); render(1); }
   if (n === all && !S.hudp) {
     await say('dir', 'That’s everything off the roof. Thank you, Building 14. You were very… you were on time.');
     await ask('dir', 'I’m one box of matches short. I always am, at this point in the evening.', ['Here they are!', 'I haven’t seen any matches!', 'Is it this box?']);
@@ -2000,6 +2021,146 @@ D.dir = async function () {
   }
   return dir6b();
 };
+
+// ---- which way they have always faced ----
+async function alwaysTask(lines) {
+  const DIR = ['left', 'right', 'up', 'down'], HEAD = { left: 'They’ve always faced left', right: 'They’ve always faced right', up: 'They’ve always looked up', down: 'They’ve always bowed' }, ROT = { left: 0, up: 90, right: 180, down: -90 };
+  const h = open6('always6', 'They’ve always faced left', back6b('#ffb089', '#8d7a7f', 246) + [...Array(9)].map((_, i) => R(-520 + i * 190, 30 + i % 3 * 26, 120, 230, ['#ffd34d', '#f47fa0', '#7fd6b4'][i % 3], 4) + [...Array(9)].map((_, k) => R(-506 + i * 190 + k % 3 * 34, 48 + i % 3 * 26 + (k / 3 | 0) * 44, 22, 28, '#fff3c4', 2)).join('')).join('') + '<g id="aw"></g>', 'The director holds up which way it has always been. Turn them before anybody remembers.', BTN('left', '◀', '') + BTN('up', '▲', '') + BTN('down', '▼', '') + BTN('right', '▶', ''), '0 20 760 310');
+  ov.classList.add('own'); const tell = telling(lines, 48); let want = 'left', now = '', t = 0, u = 0, wait6 = 0, n = 0, end = 0, md = '', a = 0, lift = 0, sq = 1, late = 0, swap = 0; mouse2((x, y, d) => { if (d) md = Math.abs(x - 330) > Math.abs(y - 190) * 1.4 ? x < 330 ? 'left' : 'right' : y < 190 ? 'up' : 'down'; });
+  await frames(dt => {
+    h.read(); t += dt; u += dt; tell.tick(dt); const d = h.dir || md; md = '';
+    if (!end && now !== want && d) { if (d === want) { now = d; n++; u = 0; wait6 = .35; late = 0; Snd.fx('pop'); tell.pull(); if (tell.over) { end = .01; Snd.fx('ok'); } } else { late = 1; now = d; Snd.fx('click'); } }
+    if (!end && now === want) { wait6 -= dt; if (wait6 < 0 && tell.ready()) { let q; do q = DIR[Math.random() * 4 | 0]; while (q === want); want = q; u = 0; swap = n > 3 && Math.random() < .4 ? .5 : 0; Snd.fx('click'); } }
+    if (swap && now !== want && u > swap) { swap = 0; let q; do q = DIR[Math.random() * 4 | 0]; while (q === want || q === now); want = q; u = 0; Snd.fx('peel'); }
+    if (end) end += dt; head2(end ? 'It’s never been different' : HEAD[want]); const turned = now === want;
+    q2('.moves').querySelectorAll('button').forEach(b => b.classList.toggle('hint', !turned && u > 1.4 && b.dataset.m === want));
+    const k = Math.min(1, dt * 9); a += ((now === 'left' ? -13 : now === 'right' ? 13 : 0) - a) * k; lift += ((now === 'up' ? 10 : 0) - lift) * k; sq += ((now === 'down' ? .84 : 1) - sq) * k;
+    const one = (x, f, s = 1.2) => E(x, 306, 40, 7, '#0002') + G(x + a * 1.4, 306, `<g transform="rotate(${a.toFixed(1)}) scale(${s} ${(s * sq).toFixed(3)}) translate(0 ${(-lift * .4).toFixed(1)})">${f}</g>`) + (now === 'up' ? L(`M${x - 22} 126l-7-14M${x} 120v-16M${x + 22} 126l7-14`, '#fffaf0', 4) : '');
+    put2('#aw', one(180, Who.oh()) + one(290, Who.mrs()) + one(400, hero()) + E(650, 306, 42, 7, '#0002') + G(650, 306, `<g transform="scale(1.2)">${Who.dir()}</g>`) + L('M602 226L566 120', '#7d5136', 7) + G(566, 90, R(-50, -44, 100, 88, turned ? '#4fb286' : '#d9322e', 10, 'stroke="#fff" stroke-width="5"') + `<g transform="rotate(${ROT[want]})">${P('M-32 0l28-26v15h32v22H-4v15z', '#fff')}</g>`));
+    return end > 2;
+  });
+  h.off(); ov.onpointermove = ov.onpointerdown = null; closeOv(); S.f.always = n;
+}
+D.oh = (old => async function () {
+  const f = S.f; if (S.dark || S.strike || f.hoh) return old.call(this);
+  f.hoh = 1; await say('oh', 'Good evening! We have always come to Lantern Night, ever since we have always lived here.', 'We were wondering. Which way do we usually face?');
+  await alwaysTask([['Director', 'The way you did last year, please!'], ['Mrs. Oh', 'It’s the baby’s ninth. She’s four months old.'], ['Mr. Oh', 'We’ve practiced at home, with the curtains shut. We’ve always had those curtains.'], ['Director', 'That was the rehearsal’s last year. This is the real last year.'], ['Mr. Oh', 'Yes. Yes, that’s how we remember it.'], ['Mrs. Oh', 'We’re only checking. We know. We’ve always known.']]);
+  render(1); warm(20); note('The Oh family is having a wonderful time, as they were told they had last year!');
+})(D.oh);
+
+// ---- in the dark, people talk while their hands are busy ----
+darkJin = async function () {
+  const f = S.f; if (!f.gdone) return say('jin', 'Can’t see my own hands. First time tonight they’ve looked clean.'); if (f.jdone) return say('jin', f.pak ? 'It’s a good light. That one there’s crooked. Leave it.' : 'Eight thousand mornings. I’ll be late for tomorrow’s, I think.');
+  await say('jin', 'Bring that here. That’s a real one. Look at it, it can’t keep still.', 'I’ve only got this. Flour tin. They didn’t want it, it isn’t shiny. Here’s a skewer. Put some holes in it.');
+  await tinTask([['Bora', 'There’s nobody at the house. The buns just get old.'], ['Jin', '…Nobody.'], ['Jin', 'Twenty-two years. That’s eight thousand mornings. I used to lie awake wondering if they were sweet enough.'], ['Jin', 'Right. Well. Tomorrow I’m going to miscount. I’m going to miscount like you’ve never seen.'], ['Bora', 'Why do you always count wrong?'], ['Jin', 'I don’t. I count right, and I say it wrong.'], ['Jin', 'Forty for the form. The other one falls down the stairs, and there’s generally somebody on the stairs.'], ['Bora', 'Were you scared, when they filmed you?'], ['Jin', 'Of the lens? No. I was scared of the fish. If I’d sneezed, that was the whole ocean gone.']]);
+  f.jdone = 1; S.far = Math.max(S.far, 0); render(1); await wait(1400); await say('jin', S.holes.length === 8 ? 'Eight. Exactly eight. I’ll say it was seven.' : `${S.holes.length}. I counted properly that time. Don’t tell anyone I can.`);
+};
+darkRi = async function () {
+  const f = S.f; if (!f.gdone) return say('ri', 'I’m not writing anything. I haven’t got the light for it.'); if (f.rdone) return say('ri', f.pak ? 'I can read it from here. It’s much shorter than I thought.' : 'You can see all the way through it now.');
+  const a = await ask('ri', 'It leaves a mark, that sticker. Round the mouth. Does it show?', ['A bit.', 'No.']); await say('ri', a ? 'You’re a bad liar, Bora. I’ve got that down somewhere.' : 'Good. I’d hate to think there was nothing to see.');
+  await say('ri', 'There’s another page. There always was. One for what I put, and one for what I saw.', is('blank') ? 'It was in my shoe when they took the rest.' : 'It lives behind the form. In twenty-six years nobody has turned it over.');
+  const r = s => ['Leader Ri', s], b = s => ['Bora', s];
+  await pageTask(is('told') ? [r('You haven’t asked me where he is.'), b('Where is he?'), r('I don’t know. That’s true. They don’t tell the person with the clipboard. That’s what the clipboard is for, so you’ve something to hold when you don’t know.'), r('I told his father that he’d been picked for something. He thanked me.'), b('I wrote it.'), r('You wrote down what you heard. I read it. I could have been slower at reading.'), r('I’ll be holding my half of it. I can’t hold yours for you. I would.')]
+    : is('blank') ? [r('It’s odd. I keep going to hold the clipboard.'), b('I’m sorry about the box.'), r('Don’t be. It’s the only one I ever liked reading.'), b('Why did you say you’d lost it?'), r('Somebody had to have lost it. I’ve nice handwriting and no children. It seemed tidy.'), b('Does it feel lighter?'), r('My arm’s cold, where the band was. I never knew it was keeping me warm.'), r('The new one came at ten. I heard them on the stairs. Same name. Be kind to them, will you? They’ll be terrified.')]
+      : is('cheerful') ? [r('‘Cheerful,’ you put.'), b('It was only a box.'), r('It is only a box. That’s how they get us to put people in it.'), b('I thought it would help him.'), r('It did. He’s here. Look at him, over there, being here.'), r('It cost him his face for an evening. I’ve seen people charged more.'), b('He hates it.'), r('I know. I saw when I pinned the sash on. He asked me whether it was flammable.')]
+        : [r('‘It was me. I said it.’ Twenty-six years I’ve had that form, and nobody ever put themselves on it.'), b('What happens now?'), r('Mostly, they leave a space where you were, and wait for you to get out of it.'), r('So don’t. Keep standing in it. Stand in it with your elbows out.'), b('Can you see me?'), r('Yes. I’m looking right at you. I’m making a point of it.'), b('I’d write it again.'), r('I know you would. That’s what frightened me. Give me a minute.')]);
+  f.rdone = 1; render(1); await wait(1400); await say('ri', 'I thought that I’d burn it one day.', 'It’s better like this. It’s the same fire, but you can read by it.');
+};
+kiteTask = (old => (form, lines) => old(form, lines || (is('told') ? 0 : [['Min-ho', 'It’s pulling. That’s it wanting to.'], ['Min-ho', 'Tell me again what was in there. I didn’t hear it properly the first time.'], ['Bora', 'Nobody.'], ['Min-ho', 'Nobody? But it’s all lit up. So we were all being quiet for nobody.'], ['Min-ho', 'That’s a lot of buns, for nobody.'], ['Bora', 'There’s a table for forty.'], ['Min-ho', 'Who sits at it?'], ['Bora', 'Your kite was on a hook, with a label.'], ['Min-ho', 'They hung it up? Properly?'], ['Min-ho', 'It’s higher than the house. Look how small the house is.']])))(kiteTask);
+
+// ---- along the roof with the director ----
+const roofWalk = lines => strollTask({ cls: 'roof6w', head: 'Mind the gaps', done: 'Not a gap in it', start: 'Walk with the director. Where there’s a gap in the painted city, you can see the other one. Put a star over it.', key: 'Star', dip: 0, first: 430, every: 400, lines,
+  wall: cam => R(-1800, -900, 4400, 2400, '#22213f') + [...Array(12)].map((_, i) => { const x = -120 + i * 80 - cam % 80, k = i + Math.floor(cam / 80), g = (k * 80 - 120 + 80 * 0) , c = ['#ffb84d', '#f47fa0', '#7fd6b4', '#ffd34d', '#c78be0'][(k % 5 + 5) % 5]; return R(x, 36 + (k * 37 % 5) * 12, 80, 230, c, 0) + [...Array(8)].map((_, q) => R(x + 14 + q % 2 * 32, 60 + (k * 37 % 5) * 12 + (q >> 1) * 46, 20, 26, '#fff6cf', 2)).join(''); }).join('') + R(-1800, 256, 4400, 1300, '#8d7a7f') + R(-1800, 256, 4400, 8, '#0003'),
+  stop: (i, ok, t) => R(-34, -40, 68, 296, '#17152b') + [0, 1, 2, 3, 4, 5].map(k => R(-24 + k % 2 * 28, 120 + (k >> 1) * 40, 18, 22, '#2a2747', 2)).join('') + L('M-34-40V256M34-40V256', '#6b4a34', 6) + (ok ? `<g transform="translate(0 140) scale(1.5) rotate(${Math.sin(t * 3) * 5})">${P('M0-46l13 30 33 3-25 21 8 32L0 23l-29 17 8-32-25-21 33-3z', '#ffd34d', 'stroke="#fff" stroke-width="6" stroke-linejoin="round"') + C(-9, -4, 3, '#3a2430') + C(9, -4, 3, '#3a2430') + L('M-9 7q9 8 18 0', '#3a2430', 3)}</g>` : ''), who: () => Who.dir() });
+feastTask = (old => () => old([['Jin', 'Buns, twelve, wax. Pears, nine, painted on a box.'], ['Jin', 'Fish, one, cardboard, same fish as last year. And one persimmon, which is a photograph.'], ['Jin', 'It isn’t an empty table. It’s just got a lot of table on it. Bring the camera closer, and mind the gaps.']]))(feastTask);
+
+// ---- behind the painted city, with Min-ho ----
+const backWalk = lines => strollTask({ cls: 'back6w', head: 'This side: city', done: 'It’s standing up again', start: 'Walk along the back of the city with Min-ho. Push up any part that’s leaning. From the front, it never leans.', key: 'Push', dip: 0, first: 430, every: 390, lines,
+  wall: cam => R(-1800, -900, 4400, 2400, '#2b2947') + [...Array(12)].map((_, i) => { const x = -130 + i * 86 - cam % 86, k = i + Math.floor(cam / 86), y = 30 + (k * 53 % 4) * 14; return R(x, y, 83, 240, ['#b98d5f', '#ad8156', '#c2976a'][(k % 3 + 3) % 3], 0) + L(`M${x + 8} ${y + 8}L${x + 74} 250M${x} ${y + 110}h83`, '#8a6340', 6); }).join('') + R(-1800, 256, 4400, 1300, '#6f6076') + R(-1800, 256, 4400, 8, '#0003'),
+  stop: (i, ok, t) => R(-62, 0, 124, 258, '#17152b') + `<g transform="translate(0 258) rotate(${ok ? 0 : 9 + Math.sin(t * 2.4) * 2})">` + R(-60, -262, 120, 262, '#d1a679') + L('M-54-256L54-6M54-256L-54-6', '#a67a4f', 7) + R(-60, -262, 120, 262, '#0000', 0) + R(-44, -196, 88, 74, '#e6c79d', 4) + T(0, -146, 34, ['11', '9', '12', '13', '14'][Math.min(4, i)], '#4a3a3a') + (i < 4 ? L('M-34-178L34-138M34-178L-34-138', '#d9322e', 6) : '') + T(0, -100, 15, 'this side: city', '#5b432f') + '</g>', who: () => Who.min() });
+
+// ---- signing for a lantern: that it's yours, and that it isn't ----
+async function signTask(lines) {
+  page2('Sign for the lantern', back6b('#4a3f63', '#7a6f78', 214) + '<g id="sg"></g>', 'Left, to say that it’s yours. Right, to say that it isn’t.', LR6('', 'It’s mine', 'It isn’t'), '0 20 760 310'); ov.classList.add('own', 'sign6');
+  const h = hands(), tell = telling(lines, 46); let t = 0, n = 0, side = -1, u = 0, end = 0, cl = 0, bad = 0, rnd = 7; mouse2((x, y, d) => { if (d) cl = x < 380 ? -1 : 1; });
+  await frames(dt => {
+    h.read(); t += dt; tell.tick(dt); u = Math.min(1, u + dt * 4); bad = Math.max(0, bad - dt * 2); const d = h.dir === 'left' ? -1 : h.dir === 'right' ? 1 : cl; cl = 0;
+    if (d && t > .8 && !end && u >= 1 && tell.ready()) { if (d === side) { n++; u = 0; rnd = (rnd * 13 + 5) % 17; side = rnd % 3 ? -side : side; Snd.fx('pop'); if (tell.pull() && tell.over) { end = .01; Snd.fx('ok'); } } else { bad = 1; Snd.fx('click'); cap(d < 0 ? 'That’s the one that says it isn’t.' : 'That’s the one that says it’s yours.'); } }
+    if (end) end += dt; head2(end ? 'All signed, both ways' : `${n} signed`); q2('.moves').querySelectorAll('button').forEach(b => b.classList.toggle('hint', !end && u >= 1 && tell.ready() && b.dataset.m === (side < 0 ? 'left' : 'right')));
+    const paper = (x, y, a, mine, sig, s = 1) => `<g transform="translate(${x} ${y}) rotate(${a}) scale(${s})">` + R(-66, -84, 132, 168, '#fffaf0', 4) + R(-66, -84, 132, 30, mine ? '#4fb286' : '#d9322e', 4) + T(0, -62, 17, mine ? 'It’s mine' : 'It isn’t mine', '#fff') + [0, 1, 2].map(i => L(`M-48 ${-36 + i * 18}h${[92, 78, 88][i]}`, '#cfc6b8', 4)).join('') + L('M-48 56h96', '#8a8078', 2) + (sig ? L('M-40 50q10-26 16-4t16-6 14 2 20-8 12 6 14 2', '#33507a', 4) : '') + '</g>';
+    put2('#sg', G(120, 306, `<g transform="scale(1.15)">${Who.prop()}</g>`) + G(650, 306, `<g transform="scale(1.15)">${hero()}</g>`) + R(210, 236, 350, 24, '#8a6244', 6) + R(230, 258, 18, 60, '#6b4a34') + R(522, 258, 18, 60, '#6b4a34')
+      + [...Array(Math.min(9, n))].map((_, i) => R(224 + i % 2 * 5, 230 - i * 5, 62, 5, '#fffaf0') + R(224 + i % 2 * 5, 234 - i * 5, 62, 1, '#cfc6b8')).join('') + (end ? stageLamp(388, 150, '#ff7a5c', 1.7) : paper(388 + (1 - u) * 240 + Math.sin(bad * 24) * 5, 148, 2 - side * 3, side < 0, 0)) + (u < 1 && n ? paper(388 - u * 150, 148 + u * 60, -8 * u, 1, 1, 1 - u * .6) : ''));
+    return end > 1.8;
+  });
+  h.off(); ov.onpointermove = ov.onpointerdown = null; closeOv();
+}
+D.min = (old => async function () {
+  const f = S.f; if (S.dark || is('cheerful') || is('told') || S.strike || f.min) return old.call(this); f.min = 1; await say('min', 'I’m not hiding. I’m looking at the back of the city.');
+  await backWalk([['Min-ho', 'It’s only wood. It says ‘this side: city’ so they don’t get it wrong.'], ['Min-ho', 'They’ve done four other buildings. Look, they cross them out.'], ...(is('mine') ? [['Min-ho', 'Mr. Oh said you wrote it down as you. That it was you who said it.'], ['Min-ho', 'You didn’t say it. I said it. You were just standing there.']] : [['Min-ho', 'I heard about the box. You left it empty. And Leader Ri said it got lost.'], ['Min-ho', 'I didn’t know that you could just leave it empty.']])]); render(1);
+  await ask('min', 'Have you still got it? In the umbrella?', ['It’s a very healthy umbrella!', 'I love my umbrella!', 'What a lovely evening for umbrellas!']); await say('min', 'Good. There’s going to be wind. Not now. After.', 'I’ll come round and smile. Do I use the teeth? I’ve got one missing.');
+  warm(30); note('You found Min-ho! He is on his way to being delighted!');
+})(D.min);
+D.prop = (old => async function () {
+  const f = S.f; if (f.lamp || S.dark || S.strike) return old.call(this); await say('prop', 'Lantern? Name. No, don’t tell me your name, tell me a number. Fourteen. You’re Fourteen. Sign here to say that it’s yours, and here to say that it isn’t.');
+  await signTask([['Props', 'That’s a genuine festival lantern. There’s a bulb inside. No flames, please. There’s a rule about flames near lanterns.'], ['Props', 'Forty lanterns, forty stars, one moon, one city. I’ve carried this city up more stairs than I can count.'], ['Props', 'You get fond of it. Then you go home, and yours isn’t lit.']]);
+  f.lamp = 1; give('lamp'); warm(20); render(1); note('You have a lantern! It is yours until ten to eleven!');
+})(D.prop);
+
+// ---- along the chalk marks with the director: everybody's happiness has a place to stand ----
+const markWalk = lines => strollTask({ cls: 'mark6', head: 'Find your marks', done: 'Happy in the right places', start: 'Go along the roof with the director. On each chalk cross, stop and be delighted.', key: 'Be delighted', dip: -.16, first: 430, every: 380, lines,
+  wall: cam => R(-1800, -900, 4400, 2400, '#ffb089') + [...Array(12)].map((_, i) => { const x = -120 + i * 80 - cam % 80, k = i + Math.floor(cam / 80), y = 40 + (k * 37 % 5) * 12; return R(x, y, 80, 230, ['#ffd34d', '#f47fa0', '#7fd6b4', '#ffb84d', '#c78be0'][(k % 5 + 5) % 5]) + [...Array(8)].map((_, q) => R(x + 14 + q % 2 * 32, y + 24 + (q >> 1) * 46, 20, 26, '#fff6cf', 2)).join(''); }).join('') + R(-1800, 256, 4400, 1300, '#8d7a7f') + R(-1800, 256, 4400, 8, '#0003'),
+  stop: (i, ok, t) => L('M-26 296l52 22M26 296l-52 22', '#fff', 8) + (ok ? [0, 1, 2, 3, 4].map(k => { const a = -Math.PI / 2 + (k - 2) * .5, r = 128 + Math.sin(t * 5 + k) * 6; return L(`M${Math.cos(a) * r} ${240 + Math.sin(a) * r}L${Math.cos(a) * (r + 26)} ${240 + Math.sin(a) * (r + 26)}`, '#fff', 7); }).join('') : R(-30, 226, 60, 30, '#fffaf0', 4) + T(0, 248, 19, ['Joy', 'Awe', 'Joy', 'Pride', 'Joy'][i % 5], '#d9322e')), who: () => Who.dir() });
+
+// ---- everything with a number on it goes back ----
+async function packTask(lines) {
+  const crate = (x, w) => R(x - 74, 214, 148, 84, '#a9794c', 6) + [0, 1, 2].map(i => R(x - 74, 220 + i * 27, 148, 22, i % 2 ? '#b98a5b' : '#c39664', 3)).join('') + T(x, 263, 19, w, '#3f2c20'), who = (w, k = .8) => G(0, 66, `<g transform="scale(${k})">${Who[w]()}</g>`), bun = (x, y) => P(`M${x - 24} ${y}q2-36 24-38 22 2 24 38z`, '#fff3dc');
+  const I = [[204, bun(-26, 40) + bun(26, 40) + bun(0, 8) + E(0, 44, 66, 9, '#ffd34d')], [209, R(-60, -34, 120, 84, '#8a5c3b', 4) + R(-50, -24, 100, 64, '#cbb676') + E(-20, 12, 20, 24, '#d8c03a') + E(22, 14, 20, 24, '#c9b22e')], [0, who('nabi', 1.3)], [231, P('M-66 8q50-50 104 0l30-26v52L38 8q-54 50-104 0z', '#8fb0bd') + C(-38, 2, 5, '#3a2a2a')], [0, who('oh')], [1, R(-34, -60, 68, 66, '#c0322b', 10) + R(-42, 4, 84, 20, '#e6bd62', 5) + R(-38, 24, 10, 42, '#e6bd62') + R(28, 24, 10, 42, '#e6bd62')], [0, who('gran')], [88, R(-70, 6, 140, 16, '#9aa1a6', 8) + R(-62, 0, 124, 8, '#b9bfc4', 4)], [0, who('min', .95)], [14, stageLamp(0, 0, '#ff7a5c', 1.3)], [237, G(0, 0, StkArt.star)], [0, who('jin')], [240, G(0, 0, StkArt.cloud)]];
+  page2('Has it got a number?', back6b('#4a3f63', '#7a6f78', 214) + '<g id="pk"></g>', 'Anything with a number goes back in the box. Anything without one stays on the roof.', LR6('', 'In the box', 'It stays'), '0 20 760 310'); ov.classList.add('own', 'pack6');
+  const h = hands(), tell = telling(lines, 40); let t = 0, n = 0, u = 0, out = 0, dir = 0, cl = 0, bad = 0, end = 0, packed = 0; mouse2((x, y, d) => { if (d) cl = x < 380 ? -1 : 1; });
+  await frames(dt => {
+    h.read(); t += dt; tell.tick(dt); u = Math.min(1, u + dt * 4); bad = Math.max(0, bad - dt * 2); const [num, art] = I[n % I.length], want = num ? -1 : 1, d = h.dir === 'left' ? -1 : h.dir === 'right' ? 1 : cl; cl = 0;
+    if (out) { out += dt * 3; if (out >= 1) { out = 0; if (dir < 0) packed++; n++; u = 0; if (tell.over) { end = .01; Snd.fx('ok'); } } } else if (d && !end && t > .8 && u >= 1 && tell.ready()) { if (d === want) { dir = d; out = .01; Snd.fx(d < 0 ? 'pop' : 'click'); tell.pull(); } else { bad = 1; Snd.fx('click'); } }
+    if (end) end += dt; head2(end ? 'All of it’s back' : `${packed} in the box`); q2('.moves').querySelectorAll('button').forEach(b => b.classList.toggle('hint', !end && !out && u >= 1 && tell.ready() && t > 2.4 && b.dataset.m === (want < 0 ? 'left' : 'right')));
+    const x = 380 + dir * out * 236 + Math.sin(bad * 24) * 6, y = 160 - (1 - u) * 40 - Math.sin(out * Math.PI) * 60 + (dir < 0 ? out * 60 : out * 40);
+    put2('#pk', G(664, 306, `<g transform="scale(1.1)">${Who.prop()}</g>`) + (end ? '' : G(x, y, `<g opacity="${u}">${art}` + (num ? G(46, 40, `<g transform="rotate(8)">${R(-26, -15, 52, 30, '#fffaf0', 4)}${T(0, 8, 20, num, '#d9322e')}</g>`) : '') + '</g>')) + crate(144, 'Bldg. 15'));
+    return end > 1.6;
+  });
+  h.off(); ov.onpointermove = ov.onpointerdown = null; closeOv();
+}
+
+// ---- Bora's hands are like ice again ----
+async function rubTask(lines) {
+  page2('', R(-1800, -900, 4400, 2400, '#141225') + [...Array(70)].map((_, i) => C(-500 + (i * 197.3) % 1760, -120 + (i * 61.8) % 330, i % 6 ? 1.3 : 2.2, '#fff', 'opacity=".5"')).join('') + '<g id="rb"></g>', 'Rub them warm, one way and then the other.', LR6('', '', ''), '0 20 760 310'); ov.classList.add('own', 'still', 'dark', 'rub6');
+  const h = hands(), tell = telling(lines, 46); let t = 0, side = -1, x = 0, warm = 0, end = 0, cl = 0; mouse2((a, b, d) => { cl = a < 330 ? -1 : a > 430 ? 1 : 0; });
+  const palm = (c, d) => P('M-46 20q-8-34 18-42l40-8q26 0 30 18l2 24q-6 22-40 24-40 2-50-16z', c) + [0, 1, 2, 3].map(i => L(`M${-16 + i * 15} ${-24 - (i % 3 ? 4 : 0)}q6-16 4-${26 + (i % 3 ? 6 : 0)}`, c, 14)).join('') + [0, 1, 2].map(i => L(`M${-9 + i * 15} -22v-14`, d, 2)).join('');
+  await frames(dt => {
+    h.read(); t += dt; tell.tick(dt); const d = Math.abs(h.x) > .4 ? Math.sign(h.x) : cl; x += ((d || 0) * 34 - x) * Math.min(1, dt * 7); if (d === side && Math.abs(x) > 22 && Math.sign(x) === d && !end) { side = -side; warm = Math.min(1, warm + .09); if (tell.pull() && tell.over) end = .01; } warm = Math.max(0, warm - dt * .02); if (end) end += dt;
+    q2('.moves').querySelectorAll('button').forEach(b => b.classList.toggle('hint', !end && b.dataset.m === (side < 0 ? 'left' : 'right')));
+    const mix = (a, b) => `rgb(${a.map((q, i) => Math.round(q + (b[i] - q) * warm)).join(',')})`, c = mix([150, 165, 196], [226, 178, 152]), e = mix([124, 140, 172], [196, 148, 124]);
+    put2('#rb', P('M210 420L318 222l40 10-20 190z', '#cfcadb') + P('M550 420L442 222l-40 10 20 190z', '#cfcadb') + G(346, 196, palm(c, e)) + G(414, 198, `<g transform="scale(-1 1)">${palm(c, e)}</g>`) + P(`M${150 + x} -10L${286 + x} 116l30-30L${230 + x} -40z`, '#8a5468') + P(`M${610 - x} -10L${474 - x} 116l-30-30L${530 - x} -40z`, '#8a5468') + G(318 + x, 148, `<g transform="rotate(150) scale(-1.12 1.12)">${palm('#c9a08a', '#a67f6b')}</g>`) + G(442 - x, 148, `<g transform="rotate(-150) scale(1.12)">${palm('#c9a08a', '#a67f6b')}</g>`));
+    return end > 1.8;
+  });
+  h.off(); ov.onpointermove = ov.onpointerdown = null; ov.className = ''; closeOv();
+}
+darkGran = (old => async function () {
+  const f = S.f; if (f.pak || f.gdone || f.blit || f.gtalk) return old(); const b = s => ['Bora', s], g = s => ['Grandma', s];
+  await say('gran', is('mine') ? 'There you are. I had to look past that star all evening. Give me your hands. They’re like ice again.' : 'Come here. Your hands are like ice again.');
+  await rubTask([b('It’s so dark. Even downstairs.'), g('It’s night. It’s been night the whole time. You just couldn’t see it for the lights.'), b('Were you really crying?'), g('Yes. They asked for happy ones. I just had the ones I had.'), ...(f.house === 0 ? [b('Did you mind, about the house? That there’s nobody?'), g('I’ve been turning it over all evening.')] : [b('I went in the house on the hill. There’s nobody there.'), g('…No. I don’t suppose there is.')]), g('All my life I’ve kept my voice down for them.'), ...(is('told') ? [b('I wrote it down, Grandma. What Min-ho said.'), g('I know you did. I’m not going to tell you that it’s all right. I’m going to sit here with you.')] : [])]);
+  f.gtalk = 1; render(1); return old();
+})(darkGran);
+moonTask = (old => () => old([['Director', 'There is one up there already, but it isn’t in shot, and it won’t take direction.'], ['Director', 'This one’s been over every building in the district. It’s got a dent, but it doesn’t show from the front.']]))(moonTask);
+
+// ---- along the front row with Leader Ri, saying good evening ----
+const rowWalk = lines => strollTask({ cls: 'row6', head: 'The front row', done: 'Everybody is having a lovely time', start: 'Walk along the front row. Say good evening to everyone in it. They’ve been told that you’re surprised to see them.', key: 'Good evening!', dip: -.1, first: 440, every: 380, lines,
+  wall: cam => R(-1800, -900, 4400, 2400, '#ffb089') + [...Array(12)].map((_, i) => { const x = -120 + i * 80 - cam % 80, k = i + Math.floor(cam / 80), y = 40 + (k * 37 % 5) * 12; return R(x, y, 80, 230, ['#ffd34d', '#f47fa0', '#7fd6b4', '#ffb84d', '#c78be0'][(k % 5 + 5) % 5], 0, 'opacity=".75"'); }).join('') + R(-1800, 256, 4400, 1300, '#8d7a7f') + R(-1800, 256, 4400, 8, '#0003'),
+  stop: (i, ok, t) => { const k = ['jin', 'mrs', 'oh', 'gran'][i % 4], n = k === 'gran' ? 1.25 : 1; return G(0, 282 - (ok ? Math.abs(Math.sin(t * 5)) * 7 : 0), `<g transform="scale(${n})">${Who[k]()}</g>`) + stageLamp(52, 150 - (ok ? 30 : 0), ['#ff7a5c', '#ffb52e', '#ff6f91'][i % 3], .9); }, who: () => Who[is('blank') ? 'ri0' : 'ri']() });
+D.ri = (old => async function () {
+  const f = S.f; if (S.dark || S.strike || f.hri) return old.call(this); f.hri = 1; const r = s => [is('blank') ? 'A resident' : 'Leader Ri', s], b = s => ['Bora', s];
+  await say('ri', is('blank') ? 'Good evening, Bora. I’m a resident.' : 'Good evening, Bora! I’m smiling. You may not be able to tell which one is me and which is the sticker.');
+  await rowWalk(is('blank') ? [r('I’m told there’s a new Leader Ri. They kept the name, because of the stationery.'), r('They’re due at ten, once they’ve learned where the stairs are.'), r('It’s very relaxing, being a resident. You just stand here, and it’s somebody else’s fault.'), b('You look so rested!'), r('Don’t stop to think about it. I didn’t.')]
+    : [r(is('told') ? 'Everyone’s here. I’ve a box for everyone, and there’s something in every box.' : is('cheerful') ? 'Your friend is in the front row. It’s an honor. I pinned the sash on myself. I pinned it… quite loosely.' : 'You’re over there, with the camera. Good. Stay near the equipment. They count the equipment.'), r('And you’re well? You’re sleeping?'), b('Eight hours, all of them happy!'), r('It isn’t for the form. …It’s also for the form.')]);
+  warm(20); render(1); return old.call(this);
+})(D.ri);
 
 // ======== joined game ========
 const ownTitle = title, ownEnd = end;

@@ -43,4 +43,11 @@ export default [
   ['js/game.js', `await say('jin', 'That\\'s the lot, then. They even took the string.');`, `await say('jin', 'That\\'s the lot, then. They even took the string.', 'The hotel\\'s gone out as well. A hundred and five floors, and nobody had to be woken.');`],
   // the song is hummed, not clicked through
   ['js/game.js', /const lines = \[\['Grandma hums it\.[\s\S]*?await press\(b\.firstChild\); \}\n    await wait\(1800\);/, "await humTask(); render(1); $('#panel').innerHTML = ''; await wait(1200);"],
+  // what was in the house is told while the kite goes up
+  ['js/game.js', /const nob = \['Nobody\.'[\s\S]*?'\(Open the umbrella a little\.\)', nob\);/, ''],
+  // Jin names the dishes while they're pushed together
+  ['js/game.js', /await say\('jin', 'Evening\. Don\\'t lick anything\.', 'Buns, twelve[\s\S]*?photograph\.'\);/, "await say('jin', 'Evening. Don’t lick anything.');"],
+  ['js/game.js', /await say\('jin', 'The director says that the table looks empty\. It isn\\'t empty[^\n]*?Give me a hand\.'\);/, "await say('jin', 'The director says that the table looks empty. Give me a hand.');"],
+  ['js/game.js', /await say\('dir', 'I need a moon behind their heads\.[^\n]*?'Ours is on a pole\. Pull it up for me\?'\);/, "await say('dir', 'I need a moon behind their heads. Ours is on a pole. Pull it up for me?');"],
+  ['js/game.js', /return say\('dir', 'Lovely\. That moon\\'s been over[^\n]*?from the front\.'\);/, "return;"],
 ];

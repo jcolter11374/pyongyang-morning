@@ -11,7 +11,8 @@ const goal6 = goal; goal = function () {
 Object.assign(X, {
   async open() {
     await say('spk', 'Good evening, happy residents of Building 14! It is Party Foundation Day. The Party of Kim Il Sung and Kim Jong Il is eighty-one, and communism is expected shortly.', 'In America, at the end of this month, children put on rags and go from door to door in the dark, asking strangers for food. We pity them.', 'Tonight is Lantern Night. It was a great success. Please go up to the roof, and have been there.');
-    await say('dir', 'Is this everyone? Lovely. Lovely faces. I’m the director, that’s Props round the back, and this is the camera.', 'We do one building a night. It’s the same festival, so it’s very well rehearsed. All you have to do is have the time of your lives, by about half past ten.');
+    await say('dir', 'Is this everyone? Lovely. Lovely faces.');
+    await markWalk([['Director', 'I’m the director, that’s Props round the back, and this is the camera.'], ['Director', 'We do one building a night. It’s the same festival, so it’s very well rehearsed.'], ['Director', 'All you have to do is have the time of your lives, by about half past ten.']]); render(1);
     if (is('mine')) await say('dir', 'And you’re… hm. You’re not on my list, love. There’s a star on your chalk mark. You must be helping me!', 'Stay on this side of the camera, and nobody will have to wonder.');
     else await ask('dir', 'And you are?', ['Having the time of my life!', 'So happy to be here!', 'Bora, happily!'], 'It’s only for the list. It wants a word in it.');
     if (is('told')) await say('dir', 'That’s one short. No, I tell a lie. He’s there, look, on his mark. Smiling away. Doesn’t blink. He’s a natural.');
@@ -32,8 +33,8 @@ Object.assign(X, {
     note('The Marshal’s seat was filled at last! Building 14 bowed for a whole minute!'); warm(300); return X.power();
   },
   async power() {
-    S.next = 'power'; save(); render(1); Snd.fx('click'); await say('dir', 'Now the wide shot. That’s the Ryugyong Hotel over there, a hundred and five floors, the pride of the skyline. They began it in 1987.');
-    await say('oh', 'What’s it like inside?'); await say('dir', 'It’s nearly ready.', 'It’s ever so dark tonight, though. He’ll be on that screen at nine, and he likes to see it lit. Isn’t there any more electricity in the building?'); await go('back', 560); bora6(900); render(1);
+    S.next = 'power'; save(); render(1); Snd.fx('click'); await say('dir', 'Now the wide shot. Walk with me. We’ll have to look at the city from end to end, and it’s got holes in it.');
+    await roofWalk([['Director', 'That’s the Ryugyong Hotel over there, a hundred and five floors, the pride of the skyline. They began it in 1987.'], ['Bora', 'What’s it like inside?'], ['Director', 'It’s nearly ready.'], ['Director', 'It’s ever so dark tonight, though. He’ll be on that screen at nine, and he likes to see it lit.'], ['Director', 'Isn’t there any more electricity in the building?']]); await go('back', 560); bora6(900); render(1);
     await say('prop', 'You live here, don’t you? That’s your fuse board. I don’t like to touch it. It isn’t on my list.', 'The hotel hasn’t any guests, and it’s got to look as if they’re all in. So they’ll want what people want. Reading. Soup. That sort of thing.', 'There’s some of that downstairs. You’d know whose.');
     await switchTask(); S.f.hotel = 1; render(1); await say('prop', 'That’s got it. Look at that. You could see it from the river.', '…It’s funny. It’s got a hundred and five floors on, and yours has gone out.'); await ask('prop', 'Doesn’t it bother you?', ['It’s an honor to be out!', 'We weren’t using it!', 'It looks much better from the front!'], 'Sorry. I shouldn’t ask that. It isn’t on my list.');
     await go('front', 580); bora6(mine6()); render(1); warm(150); note('Every floor of the Ryugyong Hotel is lit! It has never looked so nearly ready!'); return X.speech();
@@ -60,7 +61,7 @@ Object.assign(X, {
 strikeStep = async function () {
   const f = S.f, n = sceneStk().filter(k => S.ret.includes(k)).length, all = sceneStk().length;
   if (n >= 2 && !f.noDrop) { render(1); await say('prop', 'City coming down! You there, with the nice strong arms. Take the other end.'); await carryTask(); f.noDrop = 1; f.moonDown = 1; Snd.fx('creak'); render(1); await say('prop', 'That’s the city and the moon. Thank you. Nobody ever takes the other end.'); }
-  if (n >= 4 && !f.noTable) { f.noTable = 1; f.guestGone = 1; Snd.fx('nabi'); render(1); await say('prop', 'Buns, wax, twelve. Pears, painted, nine. Fish, one. That’s the feast.', 'And the chair. Two hands, please! Somebody important very nearly sat in this.'); await say('jin', 'That’s my tray.'); await say('prop', '…It’s on my list as the festival’s tray. Sorry. It’s a good tray.'); }
+  if (n >= 4 && !f.noTable) { f.noTable = 1; f.guestGone = 1; Snd.fx('nabi'); render(1); await packTask([['Props', 'Buns, wax, twelve. Pears, painted, nine. Fish, one. That’s the feast.'], ['Props', 'And the chair. Two hands, please! Somebody important very nearly sat in this.'], ['Jin', 'That’s my tray.'], ['Props', '…It’s on my list as the festival’s tray. Sorry. It’s a good tray.'], ['Props', 'If it hasn’t got a number, it can stay up here with you.']]); render(1); }
   if (n === all && !S.hudp) {
     await say('dir', 'That’s everything off the roof. Thank you, Building 14. You were very… you were on time.');
     await ask('dir', 'I’m one box of matches short. I always am, at this point in the evening.', ['Here they are!', 'I haven’t seen any matches!', 'Is it this box?']);

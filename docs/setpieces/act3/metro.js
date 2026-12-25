@@ -60,9 +60,9 @@ SetPieces.metro = async kit => {
       if (warden && !warden.seen) { const a = clamp(warden.at * ST, v.l + 60, v.r - 60); if (warden.at * ST > v.r - 40) { const b = py((v.r - 60) / ST) - 230; g.box(a - 86, b - 17, 140, 34, '#d9322e', 17); g.text('Attendant ▶', a - 16, b + 1, 19, '#fff'); } } if (flash) { x.globalAlpha = flash * .35; g.box(v.l - 5, v.t - 5, v.w + 10, g.cam.h + 10, '#fff'); x.globalAlpha = 1; }
     };
     await g.curtain('Wednesday. The class goes to the tower, by metro');
-    await g.say('spk', 'Welcome to the deepest railway in the world! It is over one hundred meters down. The US imperialists cannot reach you here, and neither can the weather.');
-    await g.say('yun', 'Eight little ones, Bora, and one of you. Everybody stands still and faces forward. The stairs do the going.'); await g.until(() => passes >= 4 && !warden);
-    g.cap(''); await g.say('kid0', 'My breath has stopped showing.'); await g.say('yun', 'It is eighteen degrees at the bottom. It is always eighteen degrees at the bottom.'); await g.say('kid3', 'Who is it for?'); await g.say('yun', '…The trains.');
+    const spk = 'Welcome to the deepest railway in the world! It is over one hundred meters down. The US imperialists cannot reach you here, and neither can the weather.';
+    await g.say('yun', 'Eight little ones, Bora, and one of you. Everybody stands still and faces forward. The stairs do the going.'); g.hear('spk', spk); g.hear('kid0', 'My breath has stopped showing.'); g.hear('yun', 'It is eighteen degrees at the bottom. It is always eighteen degrees at the bottom.'); g.hear('kid3', 'Who is it for?'); g.hear('yun', '…The trains.'); await g.until(() => passes >= 4 && !warden);
+    g.cap('');
   }
 
   // ======== 2. the platform ========
@@ -99,7 +99,7 @@ SetPieces.metro = async kit => {
       g.follow(clamp(bora.x + bora.dir * 60, g.view().w / 2, PW - g.view().w / 2), FY - 134, dt, 4);
       let px = bora.x; chain.forEach((k, n) => { const gap = lerp(n ? 40 : 52, n ? 25 : 34, holding), dd = px - k.x, go = Math.abs(dd) > gap ? dd - Math.sign(dd) * gap : 0, v = clamp(go, -560 * dt, 560 * dt); k.x += v; k.y += (FY + (n % 2 ? 9 : -5) - k.y) * Math.min(1, dt * 7); k.walk = Math.min(1, Math.abs(v) / dt / 200); if (Math.abs(v) > .4) k.dir = Math.sign(v); px = k.x; });
       const c = kids.filter(k => !k.got && !k.run).map(k => [Math.abs(k.x - bora.x), k]).sort((a, b) => a[0] - b[0])[0]; if (c && c[0] < 62) near = c[1];
-      if (near && !wave && (i.aNew || i.mouse && bora.want === near && c[0] < 34)) { const k = near; near = null; bora.want = null; bora.goal = undefined; k.got = 1; k.pose = 'stand'; chain.push(k); g.fx('pop'); g.note(523 * 2 ** (chain.length / 12), .06, .3, .08); g.side(hats(j => kids[j].got)); if (!k.told) { k.told = 1; if (k.id === 'lamp') lampTalk(k); else g.say('kid' + k.j, k.line); } if (chain.length === N) g.cap('Eight hands, and Bora has two. It works out.'); }
+      if (near && !wave && (i.aNew || i.mouse && bora.want === near && c[0] < 34)) { const k = near; near = null; bora.want = null; bora.goal = undefined; k.got = 1; k.pose = 'stand'; chain.push(k); g.fx('pop'); g.note(523 * 2 ** (chain.length / 12), .06, .3, .08); g.side(hats(j => kids[j].got)); if (!k.told) { k.told = 1; if (k.id === 'lamp') lampTalk(k); else g.hear('kid' + k.j, k.line); } if (chain.length === N) g.cap('Eight hands, and Bora has two. It works out.'); }
       // a train on the other side lets everybody out at once
       if (!wave && waves < 3 && chain.length >= [2, 4, 7][waves] && !near && (nag += dt) > 1.6) { nag = 0; sweep(); }
       if (wave) { wave.t += dt; if (!wave.warned && wave.t > .1) { wave.warned = 1; g.fx('creak'); wave.dir = bora.x > g.cam.x ? -1 : 1; wave.dir = 1; for (let n = 0; n < 15; n++) crowd.push({ x: g.view().l - 330 - n * 47 - rnd(0, 26), y: FY + [-20, 22, 4][n % 3], p: Math.random() * 4 | 0, v: rnd(395, 430), at: n }); }
@@ -108,7 +108,7 @@ SetPieces.metro = async kit => {
         if (!crowd.some(p => p.x < g.view().r + 80)) { if (!wave.hit) { g.fx('ok'); g.cap('The crowd went round, like water round something small.'); } wave = null; crowd.length = 0; g.lev('windG', 0, 1); } }
       if (chain.length === N && !wave && bora.x > 2700) done = 1;
     };
-    async function lampTalk(k) { await g.say('kid2', k.line); await g.say('kid8', 'That\'s my lamp. We can share. I\'m not lost, I\'m always here.'); }
+    async function lampTalk(k) { await g.hear('kid2', k.line); await g.hear('kid8', 'That\'s my lamp. We can share. I\'m not lost, I\'m always here.'); }
     g.paint = v => {
       g.box(v.l - 5, v.t - 5, v.w + 10, g.cam.h + 10, '#cbb79c'); g.put('pback', 0, 0); [430, 1000, 1425, 1850, 2150, 2584, 3000].forEach((a, n) => { g.glow(a, 72, 300, '#fff0b8', .5); g.put('glass', a, 60 + Math.sin(g.t * .8 + n) * 1.5); });
       const all = []; const add = (y, f) => all.push([y, f]); kids.forEach(k => { const p = k.run ? 'stand' : k.pose, low = k.id === 'mural' && !k.got && !k.run && k.hy < 440; add(low ? 400 : k.y, () => g.body(`k${k.j}_${p}`, k.x, k.y, { walk: k.run ? 1 : k.got ? k.walk : 0, dir: k.dir, at: k.j * 1.7, lean: p === 'sleep' ? .15 : 0 })); });
@@ -189,9 +189,9 @@ SetPieces.metro = async kit => {
     };
     const leg = async (to, sec, line) => { g.goal(`Next stop: ${to}`); name = ''; g.lev('windG', .3, 1); await g.until((dt) => (speed = Math.min(1100, speed + dt * 900)) >= 1100); legT = 0; tmr = .3; on = true; await g.until(() => legT > sec && !fall); on = false; best++; if (line) await line(); };
     const stop = async to => { name = to; where = run_ + 1500; g.lev('windG', .06, 1.2); await g.until(dt => { const left = where - run_; speed = Math.max(24, Math.min(1100, left * 1.6)); return left < 3; }); run_ = where; speed = 0; g.fx('ok'); };
-    await g.curtain(''); await g.say('yun', 'Hold on to Bora, everybody. Bora, hold on to the idea.'); await leg('Glory', 13); await stop('Glory');
-    await g.say('spk', 'Glory! This is Glory. Passengers for Glory, please be quick.'); await g.say('kid4', 'It\'s beautiful. Can we get off?'); await g.say('yun', 'We are only passing through Glory. Everybody is.');
-    await leg('Beacon', 15); await stop('Beacon'); await g.say('spk', 'Beacon! Next, Victory. The rails between Beacon and Victory are perfectly straight.');
+    await g.curtain(''); await g.say('yun', 'Hold on to Bora, everybody. Bora, hold on to the idea.'); await leg('Glory', 13); g.hear('spk', 'Glory! This is Glory. Passengers for Glory, please be quick.'); await stop('Glory');
+    g.hear('kid4', 'It\'s beautiful. Can we get off?'); g.hear('yun', 'We are only passing through Glory. Everybody is.');
+    await leg('Beacon', 15); g.hear('spk', 'Beacon! Next, Victory. The rails between Beacon and Victory are perfectly straight.'); await stop('Beacon');
     g.goal('Next stop: Victory'); name = ''; await g.until(dt => (speed = Math.min(1100, speed + dt * 900)) >= 1100); legT = 0; tmr = .2; on = true; await g.until(() => legT > 8 && !fall); on = false;
     // the quiet part
     black = 1; g.music(0, .15); g.lev('windG', 0, .6); g.kit.box.classList.add('dark'); g.goal(''); await g.until(dt => (speed = Math.max(0, speed - dt * 700)) <= 0); await g.wait(1.2);
@@ -213,7 +213,7 @@ SetPieces.metro = async kit => {
     g.paint = v => { g.box(v.l - 5, v.t - 5, v.w + 10, g.cam.h + 10, '#cbb79c'); g.put('vback', 0, 0); g.text('승리', -24, 277, 38, '#ffd34d'); g.text('Victory', 72, 279, 25, '#fff'); g.box(LINE - 5, FY - 40, 10, 100, '#f1c94f', 4);
       const all = line.map(o => [o.y, () => g.body(o.t === 'p' ? 'p' + o.j : `k${o.j}_${o.done ? 'up' : 'stand'}`, o.x, o.y, { walk: 1, dir: -1, at: o.j * 2 })]); if (!on && !line.length) { KIDS.slice(0, N).forEach((k, j) => all.push([FY + (j % 2) * 8, () => g.body(`k${j}_stand`, 90 + j * 46, FY + (j % 2) * 8, { at: j })])); all.push([FY + 4, () => g.body(`k8_${dan.go ? 'stand' : 'read'}`, dan.x, FY + 4, { walk: dan.go ? 1 : 0, dir: dan.go || 1 })]); }
       all.push([FY - 12, () => g.body('yun', -215, FY - 12)], [FY + 16, () => g.bora(-120, FY + 16, { arms: on ? [.1, -1.3 - pop * .7] : undefined })]); all.sort((a, b) => a[0] - b[0]).forEach(a => a[1]()); };
-    queue(cast); await g.curtain(''); await g.say('spk', 'You have arrived at Victory! Please do not lean on it.'); await g.say('yun', 'Count them off, Bora. Grown-ups don\'t need counting. They\'ve been done.'); on = true; await g.until(() => !on); kit.count(''); g.tip(''); g.cap(''); dan.x = 40;
+    queue(cast); await g.curtain(''); g.hear('spk', 'You have arrived at Victory! Please do not lean on it.'); await g.say('yun', 'Count them off, Bora. Grown-ups don\'t need counting. They\'ve been done.'); on = true; await g.until(() => !on); kit.count(''); g.tip(''); g.cap(''); dan.x = 40;
     const a = await g.ask('yun', 'How many have you got?', ['Nine.', 'Eight. And one more.']); await g.say('yun', a ? 'Then that is nine. "And one more" isn\'t a number.' : 'Nine. We left with eight.', 'It\'s always nice when there\'s enough.');
     await g.say('kid8', 'I\'m not with them. I only come for the light. I do my homework at Revival and I check it at Victory. They\'ve got more of it here.'); out.ninth = 1 - await g.ask('kid8', 'Are you going up on the tower? All of you?', ['Come with us. You\'ve been counted.', 'Stay with your lamp. It\'s a good one.']);
     if (out.ninth) { dan.go = 1; await g.say('kid8', 'Will the lamp be all right?'); await g.say('yun', 'It has been on since 1973. It can manage an afternoon.'); } else { dan.go = -1; await g.say('kid8', 'All right. If you come back, I\'ll be on fractions.'); }

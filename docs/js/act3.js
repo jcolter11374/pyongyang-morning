@@ -1388,12 +1388,32 @@ function telling(lines, per = 26) {
   T.ready = () => T.rest <= 0 && T.shown >= T.goal;
   T.pull = () => {
     if (!T.ready() || T.over) return false; if (T.i < 0 || T.goal >= len()) { if (T.i + 1 >= lines.length) return T.over = true; T.i++; T.goal = T.shown = 0; }
-    const s = lines[T.i][1]; T.goal = Math.min(s.length, T.goal + per); while (T.goal < s.length && s[T.goal] !== ' ') T.goal++; T.rest = T.goal >= s.length ? .75 : .05; return true;
+    const s = lines[T.i][1], was = T.goal; T.goal = Math.min(s.length, T.goal + per); while (T.goal < s.length && s[T.goal] !== ' ') T.goal++; T.rest = (T.goal - was) * .032 + (T.goal >= s.length ? .5 : 0); return true;
   };
   T.tick = dt => {
     if (T.shown < T.goal) { T.shown = Math.min(T.goal, T.shown + dt * 42); const [who, s] = lines[T.i], n = Math.ceil(T.shown), a = document.createElement('span'), b = document.createElement('span'), o = document.createElement('span'); a.textContent = `${who ? who + ': ' : ''}“${s.slice(0, n)}${n >= s.length ? '”' : ''}`; b.textContent = s.slice(n); b.style.opacity = 0; o.append(a, b); q2('.cap').replaceChildren(o); } else T.rest -= dt;
   };
   return T;
+}
+
+// Walking along with somebody while they talk. Every so often there's something that has to be done before you can go on past it.
+// o: { cls, head, start, wall(from, to), who(), me(), lines, first, every, stop(i, done, t), key, slow, after(n), done }
+async function strollTask(o) {
+  page2(o.head, '<g id="sw"></g>', o.start, BTN('left', '◀', 'Back') + BTN('a', '', o.key) + BTN('right', '▶', 'Walk'), '0 20 760 310'); ov.classList.add('own', 'stroll', o.cls);
+  const h = hands(), tell = telling(o.lines, 60), FIRST = o.first || 520, EV = o.every || 420, at = i => FIRST + i * EV; let bx = 250, px = 110, n = 0, act = 0, t = 0, walk = 0, pw = 0, mx = null, clk = 0, end = 0, still = 0, face = 1; mouse2((x, y, d) => { mx = x; if (d) clk = 1; });
+  await frames(dt => {
+    h.read(); t += dt; tell.tick(dt); if (h.x) mx = null; const cam = Math.max(0, bx - 330), near = Math.abs(bx - at(n)) < 74; let v = h.x || (mx !== null && Math.abs(mx - (bx - cam)) > 70 ? Math.sign(mx - (bx - cam)) : 0);
+    if (act) { act += dt; v = 0; if (act > .95) { act = 0; n++; } } else if ((h.a || clk) && near) { act = .01; Snd.fx('ok'); if (o.after) o.after(n); } else if ((h.a || clk) && !mx) Snd.fx('click'); clk = 0; if (end) v = 0;
+    const was = bx; bx = Math.max(180, Math.min(at(n) + 52, bx + v * 172 * dt)); const go = Math.abs(bx - was) > .1; if (go) { walk += dt; face = bx > was ? 1 : -1; still = 0; } else still += dt; const blocked = !act && bx >= at(n) + 50;
+    const to = bx - 138, pv = Math.max(-190 * dt, Math.min(190 * dt, to - px)); px += pv; if (Math.abs(pv) > .3) pw += dt;
+    if (!end && t > .8 && (go || act || tell.i >= 0 && tell.goal < o.lines[tell.i][1].length) && tell.pull() && tell.over) { end = .01; Snd.fx('ok'); } if (end) end += dt; if (end) head2(o.done || o.head);
+    q2('.moves').querySelectorAll('button').forEach(b => b.classList.toggle('hint', !end && (b.dataset.m === 'a' ? near && !act : b.dataset.m === 'right' && still > 1.2 && !blocked && !near && !act)));
+    const X = x => x - cam, k0 = Math.max(0, Math.floor((cam - FIRST - 200) / EV)), items = [0, 1, 2, 3].map(j => k0 + j).filter(i => at(i) > cam - 160 && at(i) < cam + 920);
+    put2('#sw', o.wall(cam) + items.map(i => G(X(at(i)), 0, o.stop(i, i < n || i === n && act > .4, t))).join('') + E(X(px), 308, 40, 7, '#0002') + G(X(px), 306 - Math.abs(Math.sin(pw * 9)) * 4, `<g transform="scale(${act && o.both ? 1.14 : 1.14} ${act && o.both ? 1.14 * (1 - Math.sin(Math.min(1, act) * Math.PI) * .16) : 1.14})">${o.who()}</g>`)
+      + E(X(bx), 314, 42, 8, '#0002') + G(X(bx), 312 - Math.abs(Math.sin(walk * 9)) * 4, `<g transform="scale(${1.18 * face} ${1.18 * (1 - (act ? Math.sin(Math.min(1, act) * Math.PI) : 0) * (o.dip === undefined ? .2 : o.dip))})">${(o.me || hero)(act)}</g>`));
+    return end > 1.8;
+  });
+  h.off(); ov.onpointermove = ov.onpointerdown = null; closeOv(); return n;
 }
 // ======== act 3: rooms/act3-a-rooms.js ========
 // Act three in rooms that fill the window: the schoolyard, the classroom, the embankment and the hill.
@@ -1987,6 +2007,37 @@ D.wallTalk = async () => {
   await say('min', ...[['One minute. Only that.', 'What if they ask why?'], ['Which bit?', 'There’s quite a lot of it.'], ['What happened.', 'It isn’t anything bad. It’s just what happened.']][k]);
   f.talked = 1; await step('evening');
 };
+
+// ---- Eun-bi's list: which faults are small enough to have ----
+async function smallTask(lines) {
+  const I = [['Late, by one minute', 1], ['Wondered', 0], ['Scarf a bit crooked', 1], ['Asked what the wall is for', 0], ['Proud of handwriting', 1], ['Had an idea', 0], ['Yawned, but quietly', 1], ['Said that it was cold', 0], ['Lost one glove', 1], ['Said nothing, loudly', 0], ['Ran in the corridor', 1], ['Was right', 0]];
+  page2('Is it a small one?', R(-1800, -900, 4400, 2400, '#cfe6ea') + R(-1800, 226, 4400, 1300, '#d8c39b') + R(-1800, 226, 4400, 8, '#0002') + L('M-1800 40Q380 74 2560 40', '#8a7a6a', 4) + '<g id="sm"></g>', 'A small fault goes on the list. One that would worry people gets washed again.', BTN('left', '◀', 'Small enough') + BTN('right', '▶', 'Too big'), '0 20 760 310'); ov.classList.add('own', 'small3');
+  const h = hands(), tell = telling(lines, 50); let t = 0, n = 0, u = 0, out = 0, dir = 0, cl = 0, bad = 0, end = 0, ok = 0; mouse2((x, y, d) => { if (d) cl = x < 380 ? -1 : 1; });
+  await frames(dt => {
+    h.read(); t += dt; tell.tick(dt); u = Math.min(1, u + dt * 4); bad = Math.max(0, bad - dt * 2); const [w, small] = I[n % I.length], want = small ? -1 : 1, d = h.dir === 'left' ? -1 : h.dir === 'right' ? 1 : cl; cl = 0;
+    if (out) { out += dt * 2.6; if (out >= 1) { out = 0; if (dir < 0) ok++; n++; u = 0; if (tell.over) { end = .01; Snd.fx('ok'); } } } else if (d && !end && t > .8 && u >= 1 && tell.ready()) { if (d === want) { dir = d; out = .01; Snd.fx(d < 0 ? 'pop' : 'click'); tell.pull(); } else { bad = 1; Snd.fx('click'); } }
+    if (end) end += dt; head2(end ? 'Six, and one to spare' : `${ok} small enough`); q2('.moves').querySelectorAll('button').forEach(b => b.classList.toggle('hint', !end && !out && u >= 1 && tell.ready() && t > 3 && b.dataset.m === (want < 0 ? 'left' : 'right')));
+    const x = 380 + dir * out * 200 + Math.sin(bad * 24) * 7, y = 62 + out * out * 130 - (1 - u) * 30;
+    put2('#sm', G(118, 310, `<g transform="scale(1.2)">${Who.eunbi()}</g>`) + G(646, 310, `<g transform="scale(1.2)">${hero()}</g>`) + R(196, 244, 60, 62, '#fffaf0', 4) + R(196, 244, 60, 14, '#d9322e', 4) + [...Array(Math.min(5, ok))].map((_, i) => L(`M204 ${268 + i * 8}h${[42, 34, 40, 28, 38][i]}`, '#8a8078', 3)).join('')
+      + E(560, 296, 62, 14, '#7f8a90') + P('M498 250h124l-12 46q-50 14-100 0z', '#b9c4ca') + E(560, 250, 62, 13, '#dfeef3') + [0, 1, 2].map(i => C(530 + i * 28, 246 - i % 2 * 9, 8, '#fff', 'opacity=".85"')).join('') + (end ? '' : `<g transform="translate(${x} ${y}) rotate(${Math.sin(t * 1.8) * 3 + dir * out * 16}) scale(${1 - out * .45})" opacity="${u}">` + R(-122, 0, 244, 108, '#fffaf0', 5) + R(-94, -12, 12, 28, '#c98d4e', 3) + R(82, -12, 12, 28, '#c98d4e', 3) + T(0, 62, w.length > 20 ? 18 : 22, w, '#3a2430') + L('M-88 80h176', '#d8cdb8', 3) + '</g>'));
+    return end > 1.6;
+  });
+  h.off(); ov.onpointermove = ov.onpointerdown = null; closeOv();
+}
+D.eunbi = (old => async function () {
+  const f = S.f; if (S.scene === 'class' || S.scene === 'bank' || f.market || f.m_eunbi) return old.call(this); f.m_eunbi = 1; const e = s => ['Eun-bi', s];
+  await say('eunbi', 'I’ve got the list. Help me go through it.'); await smallTask([e('Six faults, and five of us, so there’s one to spare if somebody’s isn’t good enough.'), e('They’re all quite small. I washed them up a bit.'), e('I can’t have Late, because I ring the bell. I can’t have Scarf, because I won the prize.'), e('And I’ve been proud of my handwriting three weeks running.'), e('Go and ask the others what they’ve had already. It has to be something they might have done.')]); render(1);
+})(D.eunbi);
+
+// ---- along the embankment with Min-ho, tidying ----
+const bankWalk = lines => strollTask({ cls: 'bank3', head: 'Tidy the embankment', done: 'Not a scrap', start: 'Walk with Min-ho. Tidy up anything that’s been dropped. He’ll want to look at it first.', key: 'Tidy it up', dip: .26, first: 440, every: 370, lines,
+  wall: cam => R(-1800, -900, 4400, 2400, '#cfe6ea') + [...Array(9)].map((_, i) => { const x = -160 + i * 120 - cam * .4 % 120, k = i + Math.floor(cam * .4 / 120), q = 60 + (k * 37 % 4) * 18; return R(x, 150 - q, 84, q + 10, '#b9d0d8') + R(x + 14, 164 - q, 14, 12, '#dcebf0') + R(x + 46, 164 - q, 14, 12, '#dcebf0'); }).join('') + R(-1800, 156, 4400, 100, '#8fbccb') + [...Array(10)].map((_, i) => L(`M${-120 + i * 96 - cam * .7 % 96} ${180 + i % 3 * 18}h44`, '#b5d6e0', 4)).join('') + R(-1800, 226, 4400, 1300, '#a9a08f') + R(-1800, 226, 4400, 14, '#c4bcaa'),
+  stop: (i, ok, t) => ok ? '' : E(0, 304, 34, 6, '#0002') + G(0, 296, [C(0, -10, 14, '#b9bfc4') + C(0, -10, 8, '#d9322e'), P('M-30 0q26-34 60-26-14 30-60 26z', '#fff') + L('M-30 0Q0-16 30-26', '#b9b2a6', 3), L('M-30-4q14-22 28 0t28-6', '#c9a06a', 5), R(-20, -20, 40, 22, '#4a7fb0', 3) + T(0, -4, 13, '껌', '#fff')][i % 4]) + `<g transform="translate(0 ${232 + Math.sin(t * 5) * 5})">${P('M0 14l-13-16h26z', '#ffd34d', 'stroke="#fff" stroke-width="3"')}</g>`, who: () => Who.min() });
+D.min = (old => async function () {
+  if (S.scene !== 'bank' || S.f.met || S.night) return old.call(this); S.f.met = 1; const m = s => ['Min-ho', s]; await say('min', 'I’m going to do it today. The kite.');
+  await bankWalk([m('I need two sticks, and some paper, and something to wind the string on.'), m('And more string. I’ve only got eleven meters. I measured it on the stairs.'), m('I told Teacher Yun about it. Teacher Yun said ‘that’s nice’ and went a funny color.'), ['Bora', 'What a tidy idea!']]); render(1);
+  note('Volunteering has begun! If you see any rubbish, such as sticks, you may tidy it up.');
+})(D.min);
 
 // ======== joined game ========
 const ownTitle = title, ownEnd = end;

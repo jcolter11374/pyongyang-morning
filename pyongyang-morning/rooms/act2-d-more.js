@@ -4,7 +4,7 @@
 // Every head has a line, and every hair has to stop between it and the scalp. The clippers go round the head, and in and out.
 async function hairTask() {
   const HEADS = [
-    { id: 'oh', name: 'Mr. Oh', line: 34, skin: '#f0c7a2', c: '#33262a', len: i => 46 + (i * 37) % 30, first: 'Five centimeters is socialist. Anything longer is eating the food that was meant for the brain.', end: 'Mr. Oh looks just as he does on the card.' },
+    { id: 'oh', name: 'Mr. Oh', line: 34, skin: '#f0c7a2', c: '#33262a', len: i => 46 + (i * 37) % 30, first: 'Five centimeters is socialist. Anything longer is eating the food that was meant for the brain.', end: 'Leader Ri: “It isn’t so that you’ll look like him. Nobody may look like him. It’s so that you’ll look like each other.”' },
     { id: 'jin', name: 'Comrade Jin', line: 48, skin: '#e3b18d', c: '#8d8788', len: i => i % 5 === 2 ? 74 + i % 3 * 9 : 5, few: 1, first: 'Over fifty, a man may have seven centimeters, to go over the top. Jin has six hairs, and all of them have applied.', end: 'All six, within the limit. “I’d have liked to be asked,” says Jin.' },
     { id: 'min', name: 'Min-ho', line: 34, skin: '#f5cfb1', c: '#2d2028', len: i => 42 + (i * 53) % 26, tuft: 1, first: 'Min-ho has a piece that stands up. Leader Ri would like it to sit down, or to stand for something.', end: 'It has stayed down for a whole second. Leader Ri has written “stays down”.' }
   ];
@@ -71,7 +71,7 @@ const out2 = D2.out; D2.out = async function () {
 const practice2 = X2.practice; X2.practice = async () => {
   if (!S.f.hair) {
     S.p = 8; S.next = 'practice'; S.scene = 'yard'; S.bx = 830; save(); render(1);
-    await say('ri', 'First, hair. It’s been on the television. “Let us trim our hair in accordance with the socialist lifestyle.” Here are the clippers.', 'It isn’t so that you’ll look like him. Nobody may look like him. It’s so that you’ll look like each other.');
+    await say('ri', 'First, hair. It’s been on the television. “Let us trim our hair in accordance with the socialist lifestyle.” Here are the clippers.');
     S.f.short = await hairTask(); S.f.hair = 1; warm(40); save(); render(1); await say('gran', 'They used to do that with a bowl. You got to eat out of it afterwards.');
   }
   return practice2();
@@ -101,4 +101,31 @@ async function stringTask(Q) {
     return end > 1.2;
   });
   h.off(); ov.onpointermove = ov.onpointerdown = null; closeOv(); S.f.string = 1;
+}
+
+// ---- along the windows of Abundance Avenue ----
+const windowWalk = lines => strollTask({ cls: 'window2', head: 'Look at all that', done: 'You are quite full', start: 'Walk along the windows with Min-ho. Stop at each one and admire it, until you feel you have eaten.', key: 'Admire it', dip: 0, first: 430, every: 380, lines,
+  wall: cam => R(-1800, -900, 4400, 2400, '#f3dcc8') + R(-1800, -900, 4400, 916, '#e9c9ae') + [...Array(8)].map((_, i) => R(-140 + i * 140 - cam % 140, 16, 5, 220, '#e2c3a6')).join('') + R(-1800, 236, 4400, 1300, '#c9c0b4') + R(-1800, 236, 4400, 8, '#0002'),
+  stop: (i, ok, t) => R(-120, 28, 240, 26, '#d9322e', 5) + [0, 1, 2, 3, 4, 5].map(k => P(`M${-120 + k * 40} 54h40q0 16-20 16t-20-16z`, k % 2 ? '#fff3e4' : '#d9322e')).join('') + R(-108, 72, 216, 132, '#8a5c3b', 6) + R(-100, 80, 200, 116, '#dff0f2', 3)
+    + [[0, 1, 2].map(k => bunArt(-60 + k * 60, 176, .62)).join('') + [0, 1].map(k => bunArt(-30 + k * 60, 144, .62)).join(''), [0, 1, 2].map(k => P(`M${-88 + k * 64} 184q24-30 48 0l12-10v24l-12-10q-24 24-48-4z`, '#9fb9c4') + C(-78 + k * 64, 182, 3, '#3a2430')).join('') + R(-94, 190, 188, 6, '#fff'), [0, 1, 2, 3].map(k => C(-66 + k * 44, 174, 19, ['#e2483a', '#f0a13a'][k % 2]) + P(`M${-68 + k * 44} 156q8-12 14-6-4 8-14 6z`, '#4f8f52')).join('') + [0, 1, 2].map(k => C(-44 + k * 44, 142, 19, ['#f0a13a', '#e2483a'][k % 2])).join('')][i % 3]
+    + P('M-88 84h34l-46 60v-48z', '#fff', 'opacity=".6"') + (ok ? '' : L(`M0 ${16 + Math.sin(t * 5) * 3}v-14M-9 ${8 + Math.sin(t * 5) * 3}l9 10 9-10`, '#d9322e', 6)),
+  who: () => Who.min(), me: a => hero() + (a ? [0, 1].map(k => P(`M${-34 + k * 62} ${-150 - a * 26 - k * 10}c-9-13-23 0 0 14 23-14 9-27 0-14z`, '#ff6f91')).join('') : '') });
+
+// ---- six real buns, counted into the box ----
+async function countTask() {
+  const N = ['One.', 'Two.', 'Three.', 'Four.', '', 'Six.'], bun = (x, y, s = 1) => bunArt(x, y, s), X = i => 212 + i * 46;
+  page2('Official buns', bakeWall(150) + R(-1800, 150, 4400, 1200, '#b98a5c') + R(-1800, 150, 4400, 8, '#a37748') + '<g id="cb"></g>', 'Comrade Jin: “I’ll count them into the box, so it’s official.”', BTN('a', '', 'Put one in')); ov.classList.add('own', 'count2');
+  const h = hands(), key = q2('.moves button'); let clk = 0, down = 0, n = 0, u = 0, bag = 0, t = 0, end = 0, lit = 0; mouse2((x, y, d) => { if (d && !down) clk = 1; down = d; });
+  await frames(dt => {
+    h.read(); t += dt; const press = (h.a || clk) && !u && t > .9; clk = 0; const five = n === 4;
+    if (u) { u += dt / .75; if (u >= 1) { u = 0; Snd.fx('click'); cap(`Comrade Jin: “${N[n]}”`); n++; if (n === 4) { key.lastChild.textContent = 'Hold your bag open'; cap('Comrade Jin: “Four. Hold your bag open a second. It’s in my light.”'); } if (n === 6) { end = .01; Snd.fx('ok'); } } }
+    else if (!end && five) { bag = Math.max(0, Math.min(1, bag + ((h.hold || down) && t > .9 ? dt / 2.6 : -dt * .8))); if (bag >= 1) { n = 5; Snd.fx('pop'); cap('Comrade Jin looks at the ceiling. Something in your bag is warm.'); key.lastChild.textContent = 'Put one in'; t = -.4; } }
+    else if (press && !end) { u = .01; Snd.fx('pop'); }
+    if (end) end += dt; head2(end ? 'Six, officially' : five ? 'The light is bad here' : 'Official buns'); key.classList.toggle('hint', !end && !u); const open = five ? .35 + .65 * Math.min(1, bag * 3) : n > 4 && !end ? .2 : 0, f = Math.max(0, bag * 1.5 - .5), left = n >= 5 ? 6 - n : 6 - n;
+    put2('#cb', E(380, 308, 330, 14, '#0002') + E(108, 256, 92, 13, '#fffaf0') + [...Array(Math.max(0, left - (u ? 1 : 0) - (five && f > 0 ? 1 : 0)))].map((_, i) => bun([58, 108, 158, 82, 132, 108][i], [246, 246, 246, 214, 214, 182][i], .8)).join('')
+      + (u ? (() => { const x = 120 + (X(n > 4 ? 4 : n) - 120) * u, y = 214 + 32 * u - Math.sin(u * Math.PI) * 90; return bun(x, y, .8); })() : '') + [...Array(n > 5 ? 5 : Math.min(n, 4))].map((_, i) => bun(X(i), 246, .8)).join('') + R(180, 252, 270, 58, '#c02624', 7) + R(172, 242, 286, 16, '#dba83c', 5) + T(315, 292, 19, 'For the Marshal', '#fff3cd')
+      + G(640, 314, `<g transform="scale(-1.2 1.2)">${hero()}</g>`) + G(570, 262, `<path d="M-34-8q-4 54 34 54t34-54z" fill="#7a5a8a"/><ellipse cy="-8" rx="34" ry="${3 + open * 11}" fill="#4d3759"/>`) + (five && f > 0 ? bun(120 + 450 * f, 214 + 36 * f - Math.sin(f * Math.PI) * 130, .8 * (1 - f * .2)) + `<path d="M536 262q0 46 34 46t34-46q-34 14-68 0z" fill="#7a5a8a"/>` : '') + (n > 4 ? [0, 1].map(k => L(`M${558 + k * 22} ${238 - (t * 14 + k * 9) % 22}q6-8 0-16`, '#fff', 4)).join('') : ''));
+    return end > 1.8;
+  });
+  h.off(); ov.onpointermove = ov.onpointerdown = null; closeOv();
 }

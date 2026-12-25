@@ -1301,12 +1301,32 @@ function telling(lines, per = 26) {
   T.ready = () => T.rest <= 0 && T.shown >= T.goal;
   T.pull = () => {
     if (!T.ready() || T.over) return false; if (T.i < 0 || T.goal >= len()) { if (T.i + 1 >= lines.length) return T.over = true; T.i++; T.goal = T.shown = 0; }
-    const s = lines[T.i][1]; T.goal = Math.min(s.length, T.goal + per); while (T.goal < s.length && s[T.goal] !== ' ') T.goal++; T.rest = T.goal >= s.length ? .75 : .05; return true;
+    const s = lines[T.i][1], was = T.goal; T.goal = Math.min(s.length, T.goal + per); while (T.goal < s.length && s[T.goal] !== ' ') T.goal++; T.rest = (T.goal - was) * .032 + (T.goal >= s.length ? .5 : 0); return true;
   };
   T.tick = dt => {
     if (T.shown < T.goal) { T.shown = Math.min(T.goal, T.shown + dt * 42); const [who, s] = lines[T.i], n = Math.ceil(T.shown), a = document.createElement('span'), b = document.createElement('span'), o = document.createElement('span'); a.textContent = `${who ? who + ': ' : ''}“${s.slice(0, n)}${n >= s.length ? '”' : ''}`; b.textContent = s.slice(n); b.style.opacity = 0; o.append(a, b); q2('.cap').replaceChildren(o); } else T.rest -= dt;
   };
   return T;
+}
+
+// Walking along with somebody while they talk. Every so often there's something that has to be done before you can go on past it.
+// o: { cls, head, start, wall(from, to), who(), me(), lines, first, every, stop(i, done, t), key, slow, after(n), done }
+async function strollTask(o) {
+  page2(o.head, '<g id="sw"></g>', o.start, BTN('left', '◀', 'Back') + BTN('a', '', o.key) + BTN('right', '▶', 'Walk'), '0 20 760 310'); ov.classList.add('own', 'stroll', o.cls);
+  const h = hands(), tell = telling(o.lines, 60), FIRST = o.first || 520, EV = o.every || 420, at = i => FIRST + i * EV; let bx = 250, px = 110, n = 0, act = 0, t = 0, walk = 0, pw = 0, mx = null, clk = 0, end = 0, still = 0, face = 1; mouse2((x, y, d) => { mx = x; if (d) clk = 1; });
+  await frames(dt => {
+    h.read(); t += dt; tell.tick(dt); if (h.x) mx = null; const cam = Math.max(0, bx - 330), near = Math.abs(bx - at(n)) < 74; let v = h.x || (mx !== null && Math.abs(mx - (bx - cam)) > 70 ? Math.sign(mx - (bx - cam)) : 0);
+    if (act) { act += dt; v = 0; if (act > .95) { act = 0; n++; } } else if ((h.a || clk) && near) { act = .01; Snd.fx('ok'); if (o.after) o.after(n); } else if ((h.a || clk) && !mx) Snd.fx('click'); clk = 0; if (end) v = 0;
+    const was = bx; bx = Math.max(180, Math.min(at(n) + 52, bx + v * 172 * dt)); const go = Math.abs(bx - was) > .1; if (go) { walk += dt; face = bx > was ? 1 : -1; still = 0; } else still += dt; const blocked = !act && bx >= at(n) + 50;
+    const to = bx - 138, pv = Math.max(-190 * dt, Math.min(190 * dt, to - px)); px += pv; if (Math.abs(pv) > .3) pw += dt;
+    if (!end && t > .8 && (go || act || tell.i >= 0 && tell.goal < o.lines[tell.i][1].length) && tell.pull() && tell.over) { end = .01; Snd.fx('ok'); } if (end) end += dt; if (end) head2(o.done || o.head);
+    q2('.moves').querySelectorAll('button').forEach(b => b.classList.toggle('hint', !end && (b.dataset.m === 'a' ? near && !act : b.dataset.m === 'right' && still > 1.2 && !blocked && !near && !act)));
+    const X = x => x - cam, k0 = Math.max(0, Math.floor((cam - FIRST - 200) / EV)), items = [0, 1, 2, 3].map(j => k0 + j).filter(i => at(i) > cam - 160 && at(i) < cam + 920);
+    put2('#sw', o.wall(cam) + items.map(i => G(X(at(i)), 0, o.stop(i, i < n || i === n && act > .4, t))).join('') + E(X(px), 308, 40, 7, '#0002') + G(X(px), 306 - Math.abs(Math.sin(pw * 9)) * 4, `<g transform="scale(${act && o.both ? 1.14 : 1.14} ${act && o.both ? 1.14 * (1 - Math.sin(Math.min(1, act) * Math.PI) * .16) : 1.14})">${o.who()}</g>`)
+      + E(X(bx), 314, 42, 8, '#0002') + G(X(bx), 312 - Math.abs(Math.sin(walk * 9)) * 4, `<g transform="scale(${1.18 * face} ${1.18 * (1 - (act ? Math.sin(Math.min(1, act) * Math.PI) : 0) * (o.dip === undefined ? .2 : o.dip))})">${(o.me || hero)(act)}</g>`));
+    return end > 1.8;
+  });
+  h.off(); ov.onpointermove = ov.onpointerdown = null; closeOv(); return n;
 }
 // ======== act 4: rooms/act4-a-rooms.js ========
 // Act four in rooms that fill the window: the foot of the hill, the gate, and the inside of a house that is always about to be lived in.
@@ -1809,18 +1829,14 @@ Object.assign(D, {
     await say('jang', 'I’m Housekeeper Jang, and this is the House Book. Whatever comes in goes into the book, and then it goes into the house, and then it stays.');
     await ask('jang', 'Now, let’s see what Building 14 has sent him.', ['It’s splendid!', 'I hope it’s splendid enough!', 'It was no trouble to anybody!'], 'You may answer in the hall. It’s the speaker’s favorite room.');
     await quiltTask(); lose('gift'); give('quilt'); f.gift = 1; warm(60); Snd.fx('ok'); render(1);
-    await say('jang', 'It’s twenty-two degrees in every room, day and night. So you can imagine how glad we are of a quilt. It’s to go in the gift wing, through the metal door, when you’ve a hand free.');
-    await say('jang', 'Now. The Marshal takes one rice ball a day, and sleeps in naps, for our sake. Everyone knows that. So this house has to be ready for a man who doesn’t eat and doesn’t sleep.', 'To each according to his needs. He needs six courses and a bed, so that he can go without them.');
-    await ask('jang', 'You look as if you were about to say something.', ['It’s so that he can turn them down!', 'What a lot of not eating!', 'I was about to say hooray!'], 'It’s all right. I say it quite often. I say it on the stairs.');
     await say('jang', 'The girl who does the evening round with me is away. She has been away for some time. You’ll have her apron.'); give('apron'); render(1);
-    await say('jang', 'The house has to be ready by eight. It has been ready by eight every evening for twenty-two years. For the General, Kim Jong Il, and then for his son, the Marshal.', 'Cook has the rice, and the deliveries. Groundsman Shin has the bath. Mr. Do is upstairs with the chair. Then it’s dinner, and then it’s the lamps.');
+    await hallWalk([['Jang', 'It’s twenty-two degrees in every room, day and night. So you can imagine how glad we are of a quilt.'], ['Jang', 'It’s to go in the gift wing, through the metal door, when you’ve a hand free.'], ['Jang', 'Now. The Marshal takes one rice ball a day, and sleeps in naps, for our sake. Everyone knows that.'], ['Jang', 'To each according to his needs. He needs six courses and a bed, so that he can go without them.'], ['Bora', 'What a lot of not eating!'], ['Jang', 'The house has to be ready by eight. It has been, every evening for twenty-two years. For the General, Kim Jong Il, and then for his son, the Marshal.'], ['Jang', 'Cook has the rice, and the deliveries. Groundsman Shin has the bath. Mr. Do is upstairs with the chair. Then it’s dinner, and then it’s the lamps.']]); render(1);
     note('A whole house to get ready! Start wherever you like, as long as you finish by eight.');
   },
   async cook() {
     const f = S.f; if (S.scene === 'dining' || f.cookmet && f.rice) return D4.cook(); if (f.cookmet) return say('cook', 'The rice first, love. It’s on the table there, under the glass.');
-    await say('cook', 'You’re from Fourteen. I can always tell. You looked at the shelf, and then you looked at the floor.', 'I’m Ok-ja. I’ve cooked dinner here for twenty-two years. Six courses, and a rice ball.');
-    const a = await ask('cook', 'You’ll be wanting to know what he likes to eat. They all do.', ['Does he like the rice balls?', 'Does he ever have seconds?', 'Does he finish everything?'], 'Take your time. It’s warm in here.');
-    await say('cook', ['There’s never been one word against them.', 'Never asked. That’s breeding.', 'Every plate comes back finished with. Never a mark on it. I’ve never known such a tidy eater.'][a], 'I’ve not met him, mind. I send it up through the hatch. It’s Mr. Do upstairs you want. He has the chair straight after. Or straight before. I forget which.');
+    await say('cook', 'You’re from Fourteen. I can always tell. You looked at the shelf, and then you looked at the floor.');
+    await shelfWalk([['Ok-ja', 'I’m Ok-ja. I’ve cooked dinner here for twenty-two years. Six courses, and a rice ball.'], ['Ok-ja', 'You’ll be wanting to know what he likes to eat. They all do.'], ['Bora', 'Does he finish everything?'], ['Ok-ja', 'Every plate comes back finished with. Never a mark on it. I’ve never known such a tidy eater.'], ['Ok-ja', 'I’ve not met him, mind. I send it up through the hatch. It’s Mr. Do upstairs you want. He has the chair straight after. Or straight before. I forget which.']]);
     f.cookmet = 1; render(1); await say('cook', 'Now, his rice. It’s done by hand, one grain at a time. Nothing chipped, nothing cracked. It’s cooked over wood from Mount Paektu, so that it’ll feel at home.', 'You’ve got young eyes. I’ll do the wood.'); note('The rice is on the table, under the glass!');
   },
   async rice() {
@@ -1841,9 +1857,9 @@ Object.assign(D, {
   },
   async chair() {
     const f = S.f; if (f.doo) return D4.chair();
-    await say('doo', 'Don’t get up. No. I mean that I can’t get up. One more minute, please. It has to be warm all the way through.', '…', 'There. Thirty-seven degrees.');
-    f.doo = 1; render(1); await say('doo', 'I’m Do. I do the chair. There was an examination. They measured my feet, and I’d passed.', 'You’re to help make it look as if he sleeps here. But he doesn’t sleep. Everybody knows that. So it’s got to look as if he slept here for four minutes, and was sorry.');
-    await say('doo', 'It’s the bed, the slippers, the book and the fruit. It should be careless, but it mustn’t be untidy.'); note('Make the room look lived in! Try not to be seen to have tried.');
+    await say('doo', 'Don’t get up. No. I mean that I can’t get up. It has to be warm all the way through, and I’ve lost the feeling in one side. Would you?');
+    await chairTask([['Mr. Do', 'I’m Do. I do the chair. There was an examination. They measured my feet, and I’d passed.'], ['Mr. Do', 'It’s to be thirty-seven degrees. So that if he ever sits down, it’ll be as if he’d never got up.'], ['Mr. Do', 'You’re to help make it look as if he sleeps here. But he doesn’t sleep. Everybody knows that.'], ['Mr. Do', 'So it’s got to look as if he slept here for four minutes, and was sorry.']]); f.doo = 1; render(1);
+    await say('doo', 'There. Now it’s the bed, the slippers, the book and the fruit. It should be careless, but it mustn’t be untidy.'); note('Make the room look lived in! Try not to be seen to have tried.');
   },
   async dinner() {
     const f = S.f; if (f.served) return D4.dinner(); if (f.news) return say('jang', 'The table, please. Seven pieces, and nobody at the other thirty-nine places.'); return D4.dinner();
@@ -1933,6 +1949,53 @@ async function sewTask(sewn, till) {
   });
   h.off(); ov.onpointermove = ov.onpointerdown = null; closeOv(); return sits;
 }
+
+// ---- through the house with Housekeeper Jang ----
+const hallWalk = lines => strollTask({ cls: 'jang4', head: 'This way, please', done: 'The House Book is satisfied', start: 'Walk with Housekeeper Jang. When you come to the portraits, bow. Everybody does, on the way to anything.', key: 'Bow', both: 1, first: 470, every: 520, lines,
+  wall: cam => R(-1800, -900, 4400, 2400, '#f0dcae') + [...Array(12)].map((_, i) => R(-130 + i * 90 - cam * 1 % 90, -900, 34, 1130, '#ead29b')).join('') + R(-1800, 196, 4400, 60, '#9c5238') + R(-1800, 196, 4400, 7, '#e6bd62') + R(-1800, 256, 4400, 1300, '#b63a34') + R(-1800, 256, 4400, 9, '#e6bd62') + [...Array(5)].map((_, i) => G(-80 + i * 260 - cam % 260, 0, L('M0 236v26', '#e6bd62', 4) + C(0, 262, 5, '#e6bd62'))).join(''),
+  stop: (i, ok) => trio4(-104, 66, 60, 78, 14) + (ok ? P('M-9 172l7 8 14-17', '#0000', 'stroke="#4fb286" stroke-width="6"') : R(-34, 164, 68, 9, '#ffd34d', 4)), who: () => Who.jang() });
+
+// ---- the chair has to be warm all the way through ----
+async function chairTask(lines) {
+  page2('Warm the chair', R(-1800, -900, 4400, 2400, '#e6cf9f') + [...Array(30)].map((_, i) => R(-1000 + i * 90, -900, 34, 1120, '#dfc48c')).join('') + R(-1800, 214, 4400, 1300, '#8f4a3a') + R(-1800, 214, 4400, 8, '#e6bd62') + '<g id="ch"></g>', 'It has to be warm all the way through. Move along, and don’t leave a cold place behind you.', BTN('left', '◀', 'Shuffle') + BTN('right', '▶', 'Shuffle'), '0 20 760 310');
+  ov.classList.add('own', 'chair4'); const h = hands(), tell = telling(lines, 58), N = 5, X = i => 236 + i * 72, heat = Array(N).fill(.2); let x = 380, t = 0, to = null, end = 0, all = 0; mouse2((a, b, d) => { to = a; });
+  const mix = v => { const a = [120, 150, 190], b = [226, 96, 60]; return `rgb(${a.map((q, i) => Math.round(q + (b[i] - q) * v)).join(',')})`; };
+  await frames(dt => {
+    h.read(); t += dt; tell.tick(dt); if (h.x) to = null; const v = h.x || (to !== null && Math.abs(to - x) > 8 ? Math.sign(to - x) : 0); x = near4(x + v * 190 * dt, X(0), X(N - 1));
+    heat.forEach((q, i) => { const d = Math.abs(X(i) - x); heat[i] = near4(q + (d < 80 ? .95 * (1 - d / 95) : -.03) * dt, 0, 1); }); const low = Math.min(...heat), deg = Math.round(20 + low * 19), ok = low > .5; all = ok ? all + dt : 0;
+    if (!end && t > 2.5) { tell.pull(); if (tell.over && ok) { end = .01; Snd.fx('ok'); } } if (end) end += dt; head2(end ? '37 degrees' : `Coldest place: ${Math.min(36, deg)}°`);
+    const cold = heat.indexOf(low); q2('.moves').querySelectorAll('button').forEach(b => b.classList.toggle('hint', !ok && !end && Math.abs(X(cold) - x) > 40 && b.dataset.m === (X(cold) < x ? 'left' : 'right')));
+    put2('#ch', R(176, 40, 408, 190, '#7b2420', 34) + R(196, 58, 368, 160, '#a5332f', 26) + [...Array(8)].map((_, i) => C(234 + i % 4 * 97, 96 + (i >> 2) * 62, 6, '#e6bd62')).join('') + G(x, 262 - Math.abs(Math.sin(t * 9)) * (v ? 3 : 0), `<g transform="scale(1.1)">${hero()}</g>`) + R(166, 236, 428, 46, '#7b2420', 12) + heat.map((q, i) => R(X(i) - 35, 240, 70, 30, mix(q), 6)).join('') + R(150, 180, 42, 118, '#8a2a26', 16) + R(568, 180, 42, 118, '#8a2a26', 16) + R(170, 296, 26, 18, '#e6bd62', 4) + R(564, 296, 26, 18, '#e6bd62', 4) + E(670, 312, 38, 7, '#0002') + G(672, 310, `<g transform="scale(1.1)">${Who.doo()}</g>`));
+    return end > 1.8;
+  });
+  h.off(); ov.onpointermove = ov.onpointerdown = null; closeOv();
+}
+
+// ---- between Cook Ok-ja's shelves ----
+const shelfWalk = lines => strollTask({ cls: 'shelf4', head: 'Past the shelves', done: 'You didn’t see a thing', start: 'Cook Ok-ja shows you round. Whenever you come to something nice, look at the floor.', key: 'Look at the floor', dip: .1, first: 430, every: 370, lines,
+  wall: cam => R(-1800, -900, 4400, 2400, '#e4efe9') + [...Array(20)].map((_, i) => R(-120 + i * 52 - cam % 52, -900, 4, 1130, '#d2e2da')).join('') + R(-1800, 236, 4400, 1300, '#b9a58a') + R(-1800, 236, 4400, 8, '#0002'),
+  stop: (i, ok, t) => R(-112, 30, 224, 12, '#8a6244') + R(-112, 118, 224, 12, '#8a6244') + R(-112, 206, 224, 12, '#8a6244') + L('M-106 30v200M106 30v200', '#6b4a34', 9) + [[0, 1, 2].map(k => P(`M${-66 + k * 66} 46q-26 26-14 54 14 20 28 0 12-28-14-54z`, '#c5533f') + L(`M${-66 + k * 66} 40v8`, '#fff', 5)).join('') + [0, 1, 2, 3].map(k => C(-72 + k * 48, 186, 20, '#f08a35') + P(`M${-82 + k * 48} 168h20l-10 8z`, '#4f8f52')).join(''), [0, 1].map(k => R(-88 + k * 98, 66, 78, 52, '#fff3dc', 6) + R(-88 + k * 98, 66, 78, 16, '#ff8fa3', 6) + C(-49 + k * 98, 60, 8, '#d9322e')).join('') + [0, 1, 2, 3, 4].map(k => R(-92 + k * 38, 154, 28, 52, ['#d9a45c', '#a2566a', '#75805e'][k % 3], 6) + R(-88 + k * 38, 146, 20, 10, '#cfd4d8', 3)).join(''), [0, 1, 2].map(k => E(-64 + k * 64, 92, 30, 24, '#ffd34d') + [0, 1, 2].map(q => C(-76 + k * 64 + q * 12, 86, 2.5, '#e0a92e')).join('')).join('') + [0, 1, 2].map(k => P(`M${-92 + k * 64} 190q24-24 48 0l14-12v28l-14-12q-24 22-48-4z`, '#8fb0bd')).join('')][i % 3] + (ok ? '' : [0, 1, 2].map(k => L(`M${-70 + k * 70} ${20 + Math.sin(t * 5 + k) * 3}v-14`, '#ffd34d', 6)).join('')), who: () => Who.cook(),
+  me: a => hero() + (a ? '' : '') });
+
+// ---- what the wind leaves in the pond ----
+async function pondTask(lines) {
+  page2('What blows over the wall', '<g id="pd"></g>', 'The wind puts things in the pond. Move the net up and down, and lift them out.', BTN('up', '▲', 'Up') + BTN('down', '▼', 'Down'), '0 20 760 310'); ov.classList.add('own', 'pond4');
+  const h = hands(), tell = telling(lines, 56), art = [P('M-26 0q24-26 52 0-26 24-52 0z', '#d98a3d') + L('M-26 0h52', '#a8622a', 3), L('M-30 4q14-20 28 0t30-6', '#d9322e', 6), R(-26, -18, 52, 36, '#fffdf5', 2) + [0, 1, 2].map(i => L(`M-18 ${-9 + i * 9}h${[34, 26, 30][i]}`, '#8a8078', 3)).join(''), P('M-30 6Q0-26 34-14 14 14-30 6z', '#fff') + L('M-30 6Q4-8 34-14', '#c9c2b6', 3), P('M-24-20h48L0 24z', '#d9322e', 'opacity=".9"')]; let t = 0, y = 160, n = 0, x = 800, k = 0, end = 0, to = null, got = 0, miss = 0; mouse2((a, b) => { to = b; });
+  await frames(dt => {
+    h.read(); t += dt; tell.tick(dt); if (h.y) to = null; const v = h.y || (to !== null ? near4((to - y) / 24, -1, 1) : 0); y = near4(y + v * 230 * dt, 92, 246); const row = [118, 216, 150, 236, 104, 190][k % 6], ty = row + Math.sin(t * 2 + k) * 7; if (!end && !got) x -= (190 + k % 3 * 26) * dt;
+    if (!got && !end && x < 232 && x > 176 && Math.abs(ty - y) < 32) { got = .01; n++; Snd.fx('pop'); tell.pull(); } if (got) { got += dt; if (got > .7) { got = 0; k++; x = 800; if (tell.over) { end = .01; Snd.fx('ok'); } } } else if (x < -40) { k++; x = 800; miss++; } if (end) end += dt;
+    head2(end ? 'A clean pond' : `${n} out of the pond`); q2('.moves').querySelectorAll('button').forEach(b => b.classList.toggle('hint', !end && !got && Math.abs(ty - y) > 22 && b.dataset.m === (ty < y ? 'up' : 'down')));
+    put2('#pd', R(-1800, -900, 4400, 2400, '#8fae74') + R(-1800, 66, 4400, 220, '#5fa3b5') + R(-1800, 66, 4400, 10, '#d8d2c2') + R(-1800, 278, 4400, 12, '#d8d2c2') + [...Array(12)].map((_, i) => L(`M${(i * 173 - t * 34 % 173) - 140} ${96 + i * 53 % 170}h52`, '#7fbccb', 4)).join('') + [0, 1, 2].map(i => { const a = (i * 290 + t * 26) % 1100 - 150; return `<g transform="translate(${a} ${130 + i * 46})" opacity=".55">${E(0, 0, 44, 15, '#e07a3a') + P('M-40 0l-24-14v28z', '#e07a3a')}</g>`; }).join('') + [[590, 100], [470, 262]].map(([a, b]) => E(a, b, 34, 12, '#6f9d5a')).join('')
+      + (end ? '' : G(got ? 204 : x, got ? y - Math.sin(got / .7 * Math.PI) * 30 : ty, art[k % 5])) + L(`M96 306L204 ${y}`, '#8a6244', 9) + E(204, y, 40, 34, '#ffffff', 'opacity=".35"') + `<ellipse cx="204" cy="${y}" rx="40" ry="34" fill="none" stroke="#e8e2d4" stroke-width="6"/>` + G(78, 330, `<g transform="scale(1.05)">${hero()}</g>`) + G(690, 330, `<g transform="scale(1.1)">${Who.shin()}</g>`));
+    return end > 1.6;
+  });
+  h.off(); ov.onpointermove = ov.onpointerdown = null; closeOv();
+}
+D.pond = (old => async function () {
+  const f = S.f; if (!has('buns') || !f.shinmet) return old.call(this); await carpTask(); f.carp = 1; lose('buns'); warm(60); render(1); const s = q => ['Shin', q];
+  await say('shin', 'Eleven. Well, ten and one floating. Take the net, will you, while you’re here.'); await pondTask([s('They used to be about so long, those carp. When I started.'), s('We get all sorts in that pond. Things blow over the wall. There was a kite only yesterday.'), ['Bora', 'Nobody has lost one that I know of!'], s('No. That’s what I thought.'), s('It had a red corner on it. I dried it off, before I hung it up. No reason.')]); render(1);
+  note('The buns have been retired, with honors!');
+})(D.pond);
 
 // ======== joined game ========
 const ownTitle = title, ownEnd = end;

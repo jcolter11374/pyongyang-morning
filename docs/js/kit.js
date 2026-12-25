@@ -142,7 +142,8 @@ async function runPiece(name, { ov, Snd, bag = {}, people = {} }) {
     button: t => new Promise(done => { let out = 0, n = 0; moves.innerHTML = `<button class="full">${t}</button>`; moves.firstElementChild.onclick = () => out = 1; frames(dt => (n += dt) > .3 && (out || kit.pad.aNew)).then(() => { moves.innerHTML = ''; Snd.fx('pop'); done(); }); }),
     // speech, over the scene: say('ri', 'One.', 'Two.') waits for a press after each. ask() resolves to the number of the answer.
     async say(who, ...lines) { for (const t of lines) await card(who, t, ['Next']); },
-    ask: (who, t, answers) => card(who, t, answers), people
+    ask: (who, t, answers) => card(who, t, answers), people,
+    called: who => ((NO[who] && NO[who].name) || NAMES[who] || [who])[0], voice: who => Snd.fx(VOICE[who] || who)
   };
   const NO = people;
   async function card(who, text, answers) {

@@ -13,18 +13,16 @@ const D5 = Object.assign({}, D), X5 = Object.assign({}, X), place5 = (scene, x, 
 
 // ---- the scenes ----
 X.open = async () => {
-  await say('spk', 'Good morning, happy residents of Building 14! It is Friday, the ninth of October.', 'Tomorrow the Party is eighty-one years old. It has never once been wrong, so it has had nothing to learn.', 'There will be a lantern on every roof. That is our oldest tradition. It was decided on Tuesday.');
-  await say('spk', 'In America they have streetlights, and nobody is thanked for them. We pity them.', 'A camera is coming to film our single-hearted unity, exactly as it always is. So today, everyone will practice it.');
+  await say('spk', 'Good morning, happy residents of Building 14! It is Friday, the ninth of October. Scarves on, please!');
+  await scarfTask([['Loudspeaker', 'Tomorrow the Party is eighty-one years old. It has never once been wrong, so it has had nothing to learn.'], ['Loudspeaker', 'There will be a lantern on every roof. That is our oldest tradition. It was decided on Tuesday.'], ['Loudspeaker', 'In America they have streetlights, and nobody is thanked for them. We pity them.'], ['Loudspeaker', 'A camera is coming to film our single-hearted unity, exactly as it always is. So today, everyone will practice it.']]); render(1);
   note('What a treat! Say good morning to Grandma. She has been up since the announcement.'); S.step = 'gran1';
 };
 X.evening = async () => {
   await curtain('That evening'); place5('apt', 1296, { time: 'eve', seated: 0, sitting: 0, step: 'eve', riIn: 0 }); render(1);
   if (!S.f.games) {
     note('A quiet evening at home! It will be loud shortly.');
-    await say('gran', 'Three times I gasped. I’ve pulled something.', 'Sit. There’s soup. It’s mostly the bowl, but the bowl’s warm.');
-    await ask('gran', 'Did you enjoy being surprised?', ['I can’t wait to be surprised again!', 'It was just as I remembered it!', 'I was surprised every time!'], '(to the loudspeaker) She’s speechless. It’s going round.');
-    await say('spk', 'Building 14! In honor of tomorrow, you have been granted two hours of electricity. It is for the television. Please do not use it for anything else, such as seeing.');
-    await say('gran', 'The Ohs’ set works. They’re carrying it up. Everybody’s coming in here, because of our wall. It’s got the best portraits.', 'Mind your bowl.');
+    await say('gran', 'Three times I gasped. I’ve pulled something. Sit. There’s soup.');
+    await soupTask([['Grandma', 'It’s mostly the bowl, but the bowl’s warm.'], ['Grandma', 'Did you enjoy being surprised?'], ['Bora', 'I was surprised every time!'], ['Loudspeaker', 'Building 14! In honor of tomorrow, you have been granted two hours of electricity.'], ['Loudspeaker', 'It is for the television. Please do not use it for anything else, such as seeing.'], ['Grandma', 'The Ohs’ set works. They’re carrying it up. Everybody’s coming in here, because of our wall. It’s got the best portraits.'], ['Grandma', 'Mind your bowl.']]); render(1);
     if (!S.f.aerial) { const w = await aerialTask(); S.f.aerial = 1; S.f.weather = w.south; warm(30); save(); } const r = await setPiece('act5/mass-games'); Object.assign(S.f, { games: 1, said: r.said, leaned: r.leaned, turns: r.turns, together: r.together }); warm(60); save(); render(1);
   }
   await say('gran', 'That’s them all gone home. Mind the… no. Leader Ri’s still here.');
@@ -89,8 +87,8 @@ Object.assign(D, {
     if (S.step === 'flower') {
       if (!S.f.flower) { const r = await setPiece('act5/flower-show'); Object.assign(S.f, { flower: 1, petals: r.petals, sentOut: r.sentOut, warmed: r.warmed }); warm(80); }
       S.step = 'smiles'; place5('yard', 700); render(1);
-      await say('ri', 'First prize. We’re sharing it with everyone who entered, and everyone entered.', 'There’s a man in Samsu County who grew them for a living. He’s having six months’ rest. The boiler went out.');
-      await say('ri', 'Now. That box there is the rehearsal camera. The real one is still coming.', 'Everybody’s been given a smile, and nobody’s got it on properly. Grandma, Comrade Jin and the boy. You’ve got a good eye, Bora. Put them right.'); return note('Match each smile to the chart. Grandma, Comrade Jin and Min-ho are waiting to be happy.');
+      await potWalk([['Leader Ri', 'First prize! We’re sharing it with everyone who entered, and everyone entered.'], ['Leader Ri', 'There’s a man in Samsu County who grew them for a living. He’s having six months’ rest. The boiler went out.'], ['Bora', 'Was it his boiler?'], ['Leader Ri', 'It was the General’s flower. Mind the step.'], ['Leader Ri', 'Now. That box there is the rehearsal camera. The real one is still coming.']]); render(1);
+      await say('ri', 'Everybody’s been given a smile, and nobody’s got it on properly. Grandma, Comrade Jin and the boy. You’ve got a good eye, Bora. Put them right.'); return note('Match each smile to the chart. Grandma, Comrade Jin and Min-ho are waiting to be happy.');
     }
     return D5.up();
   },

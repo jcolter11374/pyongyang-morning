@@ -114,7 +114,7 @@ const Stage2D = (() => {
       if (over) return; if (!cv.isConnected) return g.close(); requestAnimationFrame(loop); const dt = Math.min(.04, (now - last) / 1000), go = g.talking ? 0 : dt; last = now; g.t += dt; read(); low += ((g.talking ? 136 : 86) - low) * (1 - Math.exp(-dt * 7));
       if (g.sim) g.sim(go, dt); for (const w of [...waits]) if ((go || w.always) && w.f(dt)) { waits.delete(w); w.done(); }
       x.setTransform(dpr, 0, 0, dpr, 0, 0); x.globalAlpha = 1; if (g.paint) { const v = g.view(); x.save(); x.translate(v.ox, v.oy); x.scale(v.s, v.s); g.paint(v); x.restore(); if (g.after) g.after(); }
-      if (hold > 0) hold -= go; const t = hold > 0 ? shown : typeof tip === 'function' ? tip() : tip; if (t !== g._cap) kit.cap(g._cap = t);
+      next(go); if (hold > 0) hold -= go; const t = hold > 0 ? shown : typeof tip === 'function' ? tip() : tip; if (t !== g._cap) kit.cap(g._cap = t);
     };
     g.until = (f, always) => new Promise(done => waits.add({ f, done, always })); g.wait = s => { let t = 0; return g.until(dt => (t += dt) >= s); };
     g.close = () => { over = true; removeEventListener('resize', fit); for (const k of ['pointerup', 'pointercancel', 'blur']) removeEventListener(k, up); root.classList.remove('s2', 'dark'); kit.ov.classList.remove('s2-on'); };
@@ -123,11 +123,20 @@ const Stage2D = (() => {
     g.goal = t => kit.head(t); g.side = h => { if (hud._h !== h) hud.innerHTML = hud._h = h; };
     g.cap = t => { shown = t; hold = t ? 1.6 + t.length * .055 : 0; }; g.tip = t => { tip = t || ''; };
     const talk = async f => { g.talking = true; g.in.down = false; const r = await f(); g.talking = false; return r; };
-    g.say = (id, ...lines) => talk(() => kit.say(id, ...lines)); g.ask = (id, t, answers) => talk(() => kit.ask(id, t, answers));
+    // g.hear: somebody talks while the game goes on. Lines wait for one another, and g.say and g.ask wait for them.
+    const strip = document.createElement('p'), line = []; strip.className = 's2-hear'; strip.hidden = true; strip.setAttribute('aria-live', 'polite'); strip.innerHTML = '<b></b><span></span>'; root.append(strip);
+    let hearing = null; const quiet = () => g.until(() => !hearing && !line.length);
+    const next = dt => {
+      if (hearing) { const cap = kit.ov.querySelector('.cap'), r = cap.getBoundingClientRect(); strip.style.bottom = (innerHeight > 260 && cap.textContent && r.height ? root.getBoundingClientRect().bottom - r.top + 5 : 10) + 'px'; }
+      if (hearing && (hearing.t -= dt) <= 0) { hearing.done(); hearing = null; strip.hidden = true; } if (hearing || !line.length || !dt) return;
+      hearing = line.shift(); strip.firstChild.textContent = kit.called(hearing.id); strip.lastChild.textContent = hearing.text; strip.hidden = false; kit.voice(hearing.id);
+    };
+    g.hear = (id, ...lines) => Promise.all(lines.map(text => new Promise(done => line.push({ id, text, done, t: 1.1 + text.split(' ').length * .29 }))));
+    g.say = async (id, ...lines) => { await quiet(); return talk(() => kit.say(id, ...lines)); }; g.ask = async (id, t, answers) => { await quiet(); return talk(() => kit.ask(id, t, answers)); };
     // Each part of a piece starts with a curtain that lifts, with or without a line on it, and ends with one that falls.
     g.curtain = async t => { cur.textContent = t || ''; cur.classList.add('in'); kit.ov.classList.add('s2-cut'); let n = 0; const long = .35 + (t ? .9 + t.length * .035 : .1); await g.until(dt => (n += dt) > long, 1); cur.classList.remove('in'); kit.ov.classList.remove('s2-cut'); };
-    g.fall = async f => { cur.textContent = ''; cur.classList.add('in'); kit.ov.classList.add('s2-cut'); let n = 0; await g.until(dt => (n += dt) > .35, 1); g.sim = g.paint = null; g.goal(''); g.side(''); g.tip(''); g.cap(''); g.lev('windG', 0, .4); if (f) f(); };
-    g.end = async () => { cur.textContent = ''; cur.classList.add('in'); kit.ov.classList.add('s2-cut'); let n = 0; await g.until(dt => (n += dt) > .4, 1); g.close(); kit.ov.classList.remove('s2-cut'); };
+    g.fall = async f => { await quiet(); cur.textContent = ''; cur.classList.add('in'); kit.ov.classList.add('s2-cut'); let n = 0; await g.until(dt => (n += dt) > .35, 1); g.sim = g.paint = null; g.goal(''); g.side(''); g.tip(''); g.cap(''); g.lev('windG', 0, .4); if (f) f(); };
+    g.end = async () => { await quiet(); cur.textContent = ''; cur.classList.add('in'); kit.ov.classList.add('s2-cut'); let n = 0; await g.until(dt => (n += dt) > .4, 1); g.close(); kit.ov.classList.remove('s2-cut'); };
 
     // Bora. walk: 0 to 1, how fast. dir: 1 or -1. arms: how far each is raised, in radians.
     g.bora = (px, py, o = {}) => {

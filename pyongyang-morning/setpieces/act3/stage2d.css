@@ -6,3 +6,7 @@
 .s2-cur{position:absolute;inset:0;z-index:3;background:#241c26;color:#fff8f4;display:grid;place-items:center;text-align:center;text-wrap:balance;font:400 calc(28px*var(--u))/1.35 Jua,sans-serif;padding:0 10vw;opacity:0;transition:opacity .3s;pointer-events:none}.s2-cur.in{opacity:1}#ov.s2-cut .call,#ov.s2-cut .cap{visibility:hidden}
 #ov:has(.s2.dark) .said{background:#17131f;color:#f3e6d8}#ov:has(.s2.dark) .said .who{color:#ffcf7a}#ov:has(.s2.dark) .said small{color:#9fc7bd}#ov:has(.s2.dark) .call,#ov:has(.s2.dark) .s2-side{visibility:hidden}#ov:has(.s2.dark) .cap{background:#17131fe0;color:#f3e6d8}
 #ov.s2-on .cap{text-wrap:pretty;max-width:min(94vw,calc(760px*var(--u)))}
+/* words heard while the game goes on: just above the caption, where the floor is */
+.s2-hear{position:absolute;z-index:2;left:50%;bottom:calc(10px*var(--u));transform:translateX(-50%);box-sizing:border-box;margin:0;width:max-content;max-width:min(94vw,calc(860px*var(--u)));font:400 calc(18px*var(--u))/1.32 Jua,sans-serif;color:#3a2430;background:#fff8f4;border-radius:calc(16px*var(--u));padding:calc(6px*var(--u)) calc(14px*var(--u));box-shadow:0 2px 0 #3a243033;pointer-events:none;text-wrap:pretty;text-align:center}
+.s2-hear[hidden],#ov.s2-cut .s2-hear,#ov.talking .s2-hear{display:none}.s2-hear b{color:#b3423a;font-weight:400;margin-right:.5em}
+@media(max-height:260px){#ov.s2-on:has(.s2-hear:not([hidden])) .cap{opacity:0}}

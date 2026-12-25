@@ -786,8 +786,7 @@ const X = {
     S.f.ri1 = 1; Snd.fx('knock'); await wait(700); render(1);
     await say('ri', 'Household inspection! It’s only a social call. I’ve brought the form.', 'The Great Leader, straight. The Dear Leader, straight. The Marshal… straight. I’ll put Adequate.', 'And the room is, let me see…');
     S.f.deg = 1; S.land = 'deg'; render(1); Snd.fx('ok');
-    const a = await ask('ri', '…twenty-two degrees. So warm that you should both keep your coats on.', ['We were about to open a window!', 'Some nights it’s nearly twenty-three!', 'I’m wearing two coats, for joy!'], 'Take your time, Bora. I’m only writing down how long.');
-    if (a === 1) await say('ri', 'Don’t say twenty-three. Then I’d have to go and get the other form.');
+    await breathTask([['Leader Ri', '…twenty-two degrees. So warm that you should both keep your coats on.'], ['Leader Ri', 'It was twenty-two in January, too. It’s been a very good year for it.'], ['Leader Ri', 'If anybody’s breath could be seen, I’d have to write it down. And then it would be cold.'], ['Leader Ri', 'You’re both very quiet. I’ll put “content”.']]); render(1);
     const b = await ask('ri', 'And Comrade Pak, downstairs. He’s cheerful?', ['Extremely cheerful!', 'He’s cheerful in a quiet way!', 'So cheerful he never leaves his radio!'], 'It’s only a box on the form. It wants a word in it.');
     S.f.told = b;
     await say('ri', ['Extremely. Good. I’ll write that down.', 'Quiet. How do you spell… no. I know how to spell it.', 'His radio. Yes. He does love that radio.'][b], 'Broadcast at eight tonight. There will be electricity for it.');
@@ -1052,7 +1051,7 @@ const D = {
     if (f.ration) return say('ok', 'Come back next week. The brick will save your place.');
     await say('ok', 'Twenty-four! That adds up. Now come round here and help me weigh. My wrists are too happy for it.');
     await weighTask(); f.ration = 1; f.coup = 1; lose('coup'); give('ration'); give('stamp'); warm(40); Snd.fx('ok'); render(1);
-    await say('ok', 'There’s your half kilo. Everything’s free, dear, that’s socialism. Communism is when there’s some.', 'And Comrade Pak’s sugar coupon. No sugar this month. He sends it every month, and every month I put it on the spike.', 'It’s a good coupon. Tell him it’s been very well looked after. Here’s his stamp.');
+    await say('ok', 'There’s your half kilo. Hold it where people can see it.'); await ricePast([['Comrade Ok', 'Everything’s free, dear, that’s socialism. Communism is when there’s some.'], ['Comrade Ok', 'And Comrade Pak’s sugar coupon. No sugar this month. He sends it every month, and every month I put it on the spike.'], ['Comrade Ok', 'It’s a good coupon. Tell him it’s been very well looked after. Here’s his stamp.']]); render(1);
     note('You received 500 g! Please carry it with both hands, so that people can see.');
   },
   // ---- courtyard ----
@@ -1076,7 +1075,7 @@ const D = {
       await letterTask();
       await say('pak', 'Well. That’s very good. It doesn’t sound like me at all.');
       await ask('pak', 'She’ll read it and think, he’d never say that. And then she’ll know it was me.', ['It sounds so happy!', 'She’ll love the part about the loudspeaker!', 'I’ve never improved anything so much!']);
-      await say('pak', 'I’ll just fold it up. There.', 'It wants a stamp. Comrade Ok has them, at the People’s Shop. And take my sugar coupon. One lump. I hand it in every month, and one of these months it’ll work.', 'Mind the fourth step in the lobby. I painted the edge white, so it shows in the dark. Nobody asked me to.');
+      await say('pak', 'I’ll just fold it up. There. I’ll walk you to the corner.'); await pakWalk([['Uncle Pak', 'It wants a stamp. Comrade Ok has them, at the People’s Shop.'], ['Uncle Pak', 'And take my sugar coupon. One lump. I hand it in every month, and one of these months it’ll work.'], ['Uncle Pak', 'Mind the fourth step in the lobby. I painted the edge white, so it shows in the dark. Nobody asked me to.']]); render(1);
       f.letter = 1; give('letter'); give('coup'); warm(20); Snd.fx('ok'); return note('You got a letter! Fetch your ration from the shop, and a stamp with it.');
     }
     if (!f.posted) return say('pak', has('stamp') ? 'You’ve got the stamp? The post box is in the lobby. Then come and help me with this radio.' : 'Comrade Ok has the stamps. Follow the sign. She’s fair, you know. It isn’t her scale.');
@@ -1193,12 +1192,32 @@ function telling(lines, per = 26) {
   T.ready = () => T.rest <= 0 && T.shown >= T.goal;
   T.pull = () => {
     if (!T.ready() || T.over) return false; if (T.i < 0 || T.goal >= len()) { if (T.i + 1 >= lines.length) return T.over = true; T.i++; T.goal = T.shown = 0; }
-    const s = lines[T.i][1]; T.goal = Math.min(s.length, T.goal + per); while (T.goal < s.length && s[T.goal] !== ' ') T.goal++; T.rest = T.goal >= s.length ? .75 : .05; return true;
+    const s = lines[T.i][1], was = T.goal; T.goal = Math.min(s.length, T.goal + per); while (T.goal < s.length && s[T.goal] !== ' ') T.goal++; T.rest = (T.goal - was) * .032 + (T.goal >= s.length ? .5 : 0); return true;
   };
   T.tick = dt => {
     if (T.shown < T.goal) { T.shown = Math.min(T.goal, T.shown + dt * 42); const [who, s] = lines[T.i], n = Math.ceil(T.shown), a = document.createElement('span'), b = document.createElement('span'), o = document.createElement('span'); a.textContent = `${who ? who + ': ' : ''}“${s.slice(0, n)}${n >= s.length ? '”' : ''}`; b.textContent = s.slice(n); b.style.opacity = 0; o.append(a, b); q2('.cap').replaceChildren(o); } else T.rest -= dt;
   };
   return T;
+}
+
+// Walking along with somebody while they talk. Every so often there's something that has to be done before you can go on past it.
+// o: { cls, head, start, wall(from, to), who(), me(), lines, first, every, stop(i, done, t), key, slow, after(n), done }
+async function strollTask(o) {
+  page2(o.head, '<g id="sw"></g>', o.start, BTN('left', '◀', 'Back') + BTN('a', '', o.key) + BTN('right', '▶', 'Walk'), '0 20 760 310'); ov.classList.add('own', 'stroll', o.cls);
+  const h = hands(), tell = telling(o.lines, 60), FIRST = o.first || 520, EV = o.every || 420, at = i => FIRST + i * EV; let bx = 250, px = 110, n = 0, act = 0, t = 0, walk = 0, pw = 0, mx = null, clk = 0, end = 0, still = 0, face = 1; mouse2((x, y, d) => { mx = x; if (d) clk = 1; });
+  await frames(dt => {
+    h.read(); t += dt; tell.tick(dt); if (h.x) mx = null; const cam = Math.max(0, bx - 330), near = Math.abs(bx - at(n)) < 74; let v = h.x || (mx !== null && Math.abs(mx - (bx - cam)) > 70 ? Math.sign(mx - (bx - cam)) : 0);
+    if (act) { act += dt; v = 0; if (act > .95) { act = 0; n++; } } else if ((h.a || clk) && near) { act = .01; Snd.fx('ok'); if (o.after) o.after(n); } else if ((h.a || clk) && !mx) Snd.fx('click'); clk = 0; if (end) v = 0;
+    const was = bx; bx = Math.max(180, Math.min(at(n) + 52, bx + v * 172 * dt)); const go = Math.abs(bx - was) > .1; if (go) { walk += dt; face = bx > was ? 1 : -1; still = 0; } else still += dt; const blocked = !act && bx >= at(n) + 50;
+    const to = bx - 138, pv = Math.max(-190 * dt, Math.min(190 * dt, to - px)); px += pv; if (Math.abs(pv) > .3) pw += dt;
+    if (!end && t > .8 && (go || act || tell.i >= 0 && tell.goal < o.lines[tell.i][1].length) && tell.pull() && tell.over) { end = .01; Snd.fx('ok'); } if (end) end += dt; if (end) head2(o.done || o.head);
+    q2('.moves').querySelectorAll('button').forEach(b => b.classList.toggle('hint', !end && (b.dataset.m === 'a' ? near && !act : b.dataset.m === 'right' && still > 1.2 && !blocked && !near && !act)));
+    const X = x => x - cam, k0 = Math.max(0, Math.floor((cam - FIRST - 200) / EV)), items = [0, 1, 2, 3].map(j => k0 + j).filter(i => at(i) > cam - 160 && at(i) < cam + 920);
+    put2('#sw', o.wall(cam) + items.map(i => G(X(at(i)), 0, o.stop(i, i < n || i === n && act > .4, t))).join('') + E(X(px), 308, 40, 7, '#0002') + G(X(px), 306 - Math.abs(Math.sin(pw * 9)) * 4, `<g transform="scale(${act && o.both ? 1.14 : 1.14} ${act && o.both ? 1.14 * (1 - Math.sin(Math.min(1, act) * Math.PI) * .16) : 1.14})">${o.who()}</g>`)
+      + E(X(bx), 314, 42, 8, '#0002') + G(X(bx), 312 - Math.abs(Math.sin(walk * 9)) * 4, `<g transform="scale(${1.18 * face} ${1.18 * (1 - (act ? Math.sin(Math.min(1, act) * Math.PI) : 0) * (o.dip === undefined ? .2 : o.dip))})">${(o.me || hero)(act)}</g>`));
+    return end > 1.8;
+  });
+  h.off(); ov.onpointermove = ov.onpointerdown = null; closeOv(); return n;
 }
 
 // ======== act 1: rooms/act1-apartment.js ========
@@ -2119,7 +2138,7 @@ async function leafletTask() {
 }
 X.leaf = async () => {
   S.next = 'leaf'; save(); render(1); S.f.ri1 = 1;
-  await say('spk', 'Happy residents! The puppets in the south have been dropping paper on us, because they have nothing to say.', 'Please pick it all up. Do not read it. Touching it may cause the hand to rot, so please be quick, and use your hands.');
+  await say('spk', 'Happy residents! Please pick up all of the paper. Touching it may cause the hand to rot, so please be quick, and use your hands.');
   await say('ri', 'There you are, Bora. You’re quick, and you’re not a great reader. I put that down as a kindness.');
   const r = await leafletTask(); S.f.leaf = 1; S.f.read = r.read; warm(40); render(1);
   await ask('ri', 'Thirteen. And what do they say?', ['I don’t know!', 'Lies!', 'I couldn’t tell you!'], 'It isn’t a trick. It’s the next box.');
@@ -2185,6 +2204,40 @@ async function woolTask() {
   });
   h.off(); ov.onpointermove = ov.onpointerdown = null; closeOv(); S.f.wool = 1;
 }
+
+// ---- twenty-two degrees ----
+// The form says that it's warm. Breath can be seen in a cold room, so while Ri is looking, nobody has any.
+async function breathTask(lines) {
+  page2('Twenty-two degrees', R(-1800, -900, 4400, 2400, '#a9d8c6') + [...Array(46)].map((_, i) => R(-1000 + i * 60, -900, 26, 1100, '#b4dfce')).join('') + R(-1800, 196, 4400, 70, '#e9aea4') + R(-1800, 196, 4400, 8, '#fbf1e6') + R(-1800, 262, 4400, 1300, '#d9a55a') + R(-1800, 262, 4400, 8, '#0002') + R(16, 34, 150, 112, '#fbf1e6', 4) + R(26, 44, 130, 92, '#5d6f96') + L('M91 44v92M26 90h130', '#fbf1e6', 5) + '<g id="br"></g>', 'In a warm room, nobody can see your breath. When Leader Ri looks up, hold it.', BTN('a', '', 'Hold: don’t breathe'), '0 20 760 310');
+  ov.classList.add('own', 'breath1'); const h = hands(), tell = telling(lines, 60); let t = 0, st = 'write', u = 0, len = 2.6, air = 1, md = 0, end = 0, seen = 0, told = 0, puffT = 0; const puffs = []; mouse2((x, y, d) => { if (d) md = 1; }); const up = () => md = 0; addEventListener('pointerup', up);
+  const puff = (x, y, q) => puffs.push({ x, y, q, a: 1 });
+  await frames(dt => {
+    h.read(); t += dt; u += dt; const want = h.hold || md, held = want && air > 0; air = Math.max(0, Math.min(1, air + (held ? -dt / 4.6 : dt / 1.3))); if (!held) { puffT += dt; if (puffT > .55) { puffT = 0; puff(322, 178, 1); } } else puffT = .4;
+    if (st === 'write' && (t % 1.5) < dt) puff(196, 196, 1);                 // Grandma never gets it wrong
+    if (st === 'write' && u > len) { st = 'soon'; u = 0; Snd.fx('click'); } else if (st === 'soon' && u > .95) { st = 'look'; u = 0; told = 0; len = 2.3 + Math.random() * .7; if (!end) tell.pull(); if (tell.over) { end = .01; Snd.fx('ok'); } }
+    else if (st === 'look') { if (!held && !end && !told && u > .3) { told = 1; seen++; Snd.fx('ri'); cap(['“What was that?” It was steam, from the tea. “I didn’t think it was hot enough for steam.”', '“Something came out of you.” Joy, Leader Ri! “…Try to keep it in.”', '“I nearly saw that,” says Leader Ri, and looks at the ceiling until it has gone.'][(seen - 1) % 3]); } if (u > len && (told || tell.ready())) { st = 'write'; u = 0; len = 1.7 + Math.random() * .9; } }
+    if (!told) tell.tick(dt); if (end) end += dt;
+    for (const p of puffs) { p.x += p.q * 26 * dt; p.y -= 12 * dt; p.a -= dt * .85; } while (puffs.length && puffs[0].a <= 0) puffs.shift();
+    head2(end ? '22 degrees' : st === 'look' ? 'She’s looking!' : st === 'soon' ? 'The pencil has stopped' : 'She’s writing');
+    q2('.moves').querySelectorAll('button').forEach(b => b.classList.toggle('hint', (st === 'soon' || st === 'look') && !held && !end)); const looks = st === 'look', r = 1.2;
+    put2('#br', G(150, 312, `<g transform="scale(${r})">${Who.gran()}</g>`) + G(276, 312, `<g transform="scale(${r})">${hero()}</g>`) + (held ? E(262, 197, 9, 7, '#f0a99c') + E(291, 197, 9, 7, '#f0a99c') : '') + puffs.map(p => `<g opacity="${(p.a * .85).toFixed(2)}">${C(p.x, p.y, 9 + (1 - p.a) * 14, '#fff') + C(p.x + 13, p.y - 5, 7 + (1 - p.a) * 10, '#fff')}</g>`).join('')
+      + G(590, 314 + (looks ? 0 : 3), `<g transform="scale(${looks ? -1.2 : -1.16} 1.2) rotate(${looks ? 0 : 5})">${Who.ri()}</g>`) + (looks ? '' : L(`M520 236l${st === 'write' ? Math.sin(t * 22) * 6 : 0} -14`, '#d9a441', 5)) + (st === 'soon' ? T(590, 96, 44, '!', '#d9322e') : '')
+      + R(214, 268, 124, 12, '#fffaf0', 6) + R(214, 268, Math.max(1, 124 * air), 12, air < .3 ? '#d9322e' : '#4fb0dd', 6));
+    return end > 2;
+  });
+  removeEventListener('pointerup', up); h.off(); ov.onpointermove = ov.onpointerdown = null; closeOv(); S.f.breath = seen;
+}
+
+// ---- to the corner with Uncle Pak: everybody at a window gets a wave ----
+const pakWalk = lines => strollTask({ cls: 'pak1', head: 'To the corner', done: 'Everybody knows him', start: 'Walk with Uncle Pak. When there’s somebody at a window, wave.', key: 'Wave', dip: -.08, first: 430, every: 370, lines,
+  wall: cam => R(-1800, -900, 4400, 2400, '#cfe3ea') + R(-1800, 0, 4400, 262, '#f0b9ad') + [...Array(8)].map((_, i) => { const x = -190 + i * 370 / 2 - cam % 185; return R(x + 60, 54, 70, 92, '#fbf1e6', 4) + R(x + 66, 60, 58, 80, '#a9c4c9', 2); }).join('') + R(-1800, 250, 4400, 1300, '#c9bda9') + R(-1800, 250, 4400, 8, '#0002'),
+  stop: (i, ok, t) => { const w = ['baek', 'cha', 'gran', 'ok'].filter(k => Who[k]), k = w[i % w.length]; return R(-66, 40, 132, 128, '#fbf1e6', 5) + R(-58, 48, 116, 112, '#8fabb5', 3) + `<svg x="-58" y="48" width="116" height="112" viewBox="-58 -112 116 112"><g transform="translate(0 ${(k === 'gran' ? 46 : 74) + (ok ? Math.sin(t * 6) * 3 : 10)})"><g transform="scale(.98)">${k ? Who[k]() : ''}</g></g></svg>` + R(-72, 158, 144, 12, '#fffaf0', 3) + (ok ? T(78, 60 + Math.sin(t * 4) * 5, 26, '♥', '#d9322e') : ''); }, who: () => Who.pak() });
+
+// ---- past the queue, with half a kilo held where everybody can see it ----
+const ricePast = lines => strollTask({ cls: 'rice1', head: 'Past the queue', done: 'Everybody has seen it', start: 'Comrade Ok sees you out. Whenever you pass a place in the queue, hold up the half kilo, so that it can see.', key: 'Hold it up', dip: 0, first: 430, every: 360, lines,
+  wall: cam => R(-1800, -900, 4400, 2400, '#f3e3c2') + [...Array(5)].map((_, i) => { const x = -160 + i * 230 - cam % 230; return R(x, 48, 206, 12, '#b98a5b') + R(x, 128, 206, 12, '#b98a5b') + L(`M${x + 8} 60v68M${x + 198} 60v68`, '#a87a4c', 5); }).join('') + R(-1800, 250, 4400, 1300, '#c98d63') + R(-1800, 250, 4400, 8, '#0002'),
+  stop: (i, ok, t) => G(0, ok ? -Math.abs(Math.sin(t * 5)) * 8 : 0, [R(-34, 236, 68, 34, '#b5543f', 4) + L('M-34 253h68', '#944131', 3), E(0, 268, 46, 9, '#6d5a44') + P('M-28 266q0-42 28-42t28 42z', '#8b7355'), R(-26, 204, 52, 66, '#8f969c', 8) + R(-32, 198, 64, 12, '#b9bfc4', 5), P('M-44 270v-20q22 0 28-26h26v46z', '#4a3a3a')][i % 4]) + R(-46, 280, 92, 26, '#fffaf0', 4) + T(0, 299, 17, ['Mrs. Baek', 'Mr. Cha', 'First', 'Tuesday'][i % 4], '#5b432f') + (ok ? T(46, 220, 24, '♥', '#d9322e') : ''), who: () => Who.ok(),
+  me: a => { const u = a ? Math.sin(Math.min(1, a) * Math.PI) * 74 : 0; return hero() + G(0, -52 - u, P('M-24 16q-6-36 12-42h24q18 6 12 42z', '#efe0bd') + L('M-14-24h28', '#b9713e', 5) + T(0, 8, 13, '500 g', '#7a5a3a')) + (u > 8 ? L(`M-15-62L-14 ${-44 - u}M15-62L14 ${-44 - u}`, '#f4efe6', 9) : ''); } });
 
 // ======== joined game ========
 const ownTitle = title, ownEnd = end;

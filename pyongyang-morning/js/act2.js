@@ -1299,12 +1299,32 @@ function telling(lines, per = 26) {
   T.ready = () => T.rest <= 0 && T.shown >= T.goal;
   T.pull = () => {
     if (!T.ready() || T.over) return false; if (T.i < 0 || T.goal >= len()) { if (T.i + 1 >= lines.length) return T.over = true; T.i++; T.goal = T.shown = 0; }
-    const s = lines[T.i][1]; T.goal = Math.min(s.length, T.goal + per); while (T.goal < s.length && s[T.goal] !== ' ') T.goal++; T.rest = T.goal >= s.length ? .75 : .05; return true;
+    const s = lines[T.i][1], was = T.goal; T.goal = Math.min(s.length, T.goal + per); while (T.goal < s.length && s[T.goal] !== ' ') T.goal++; T.rest = (T.goal - was) * .032 + (T.goal >= s.length ? .5 : 0); return true;
   };
   T.tick = dt => {
     if (T.shown < T.goal) { T.shown = Math.min(T.goal, T.shown + dt * 42); const [who, s] = lines[T.i], n = Math.ceil(T.shown), a = document.createElement('span'), b = document.createElement('span'), o = document.createElement('span'); a.textContent = `${who ? who + ': ' : ''}“${s.slice(0, n)}${n >= s.length ? '”' : ''}`; b.textContent = s.slice(n); b.style.opacity = 0; o.append(a, b); q2('.cap').replaceChildren(o); } else T.rest -= dt;
   };
   return T;
+}
+
+// Walking along with somebody while they talk. Every so often there's something that has to be done before you can go on past it.
+// o: { cls, head, start, wall(from, to), who(), me(), lines, first, every, stop(i, done, t), key, slow, after(n), done }
+async function strollTask(o) {
+  page2(o.head, '<g id="sw"></g>', o.start, BTN('left', '◀', 'Back') + BTN('a', '', o.key) + BTN('right', '▶', 'Walk'), '0 20 760 310'); ov.classList.add('own', 'stroll', o.cls);
+  const h = hands(), tell = telling(o.lines, 60), FIRST = o.first || 520, EV = o.every || 420, at = i => FIRST + i * EV; let bx = 250, px = 110, n = 0, act = 0, t = 0, walk = 0, pw = 0, mx = null, clk = 0, end = 0, still = 0, face = 1; mouse2((x, y, d) => { mx = x; if (d) clk = 1; });
+  await frames(dt => {
+    h.read(); t += dt; tell.tick(dt); if (h.x) mx = null; const cam = Math.max(0, bx - 330), near = Math.abs(bx - at(n)) < 74; let v = h.x || (mx !== null && Math.abs(mx - (bx - cam)) > 70 ? Math.sign(mx - (bx - cam)) : 0);
+    if (act) { act += dt; v = 0; if (act > .95) { act = 0; n++; } } else if ((h.a || clk) && near) { act = .01; Snd.fx('ok'); if (o.after) o.after(n); } else if ((h.a || clk) && !mx) Snd.fx('click'); clk = 0; if (end) v = 0;
+    const was = bx; bx = Math.max(180, Math.min(at(n) + 52, bx + v * 172 * dt)); const go = Math.abs(bx - was) > .1; if (go) { walk += dt; face = bx > was ? 1 : -1; still = 0; } else still += dt; const blocked = !act && bx >= at(n) + 50;
+    const to = bx - 138, pv = Math.max(-190 * dt, Math.min(190 * dt, to - px)); px += pv; if (Math.abs(pv) > .3) pw += dt;
+    if (!end && t > .8 && (go || act || tell.i >= 0 && tell.goal < o.lines[tell.i][1].length) && tell.pull() && tell.over) { end = .01; Snd.fx('ok'); } if (end) end += dt; if (end) head2(o.done || o.head);
+    q2('.moves').querySelectorAll('button').forEach(b => b.classList.toggle('hint', !end && (b.dataset.m === 'a' ? near && !act : b.dataset.m === 'right' && still > 1.2 && !blocked && !near && !act)));
+    const X = x => x - cam, k0 = Math.max(0, Math.floor((cam - FIRST - 200) / EV)), items = [0, 1, 2, 3].map(j => k0 + j).filter(i => at(i) > cam - 160 && at(i) < cam + 920);
+    put2('#sw', o.wall(cam) + items.map(i => G(X(at(i)), 0, o.stop(i, i < n || i === n && act > .4, t))).join('') + E(X(px), 308, 40, 7, '#0002') + G(X(px), 306 - Math.abs(Math.sin(pw * 9)) * 4, `<g transform="scale(${act && o.both ? 1.14 : 1.14} ${act && o.both ? 1.14 * (1 - Math.sin(Math.min(1, act) * Math.PI) * .16) : 1.14})">${o.who()}</g>`)
+      + E(X(bx), 314, 42, 8, '#0002') + G(X(bx), 312 - Math.abs(Math.sin(walk * 9)) * 4, `<g transform="scale(${1.18 * face} ${1.18 * (1 - (act ? Math.sin(Math.min(1, act) * Math.PI) : 0) * (o.dip === undefined ? .2 : o.dip))})">${(o.me || hero)(act)}</g>`));
+    return end > 1.8;
+  });
+  h.off(); ov.onpointermove = ov.onpointerdown = null; closeOv(); return n;
 }
 // ======== act 2: rooms/act2-a-rooms.js ========
 // Act two in rooms that fill the window. The apartment, the lobby and the courtyard are act one's (see [shared in rooms/act1-*.js),
@@ -1737,8 +1757,7 @@ Object.assign(D2, {
     const p = S.p; if (S.scene === 'under') return X2.share(); if (p === 9) return wt('min');
     if (p === 13) { await say('min', 'Psst. Bora. It’s Min-ho.', 'I want to show you something. It’s round the back. There isn’t supposed to be a back.'); await curtain(''); return X2.under(); }
     if (p === 3) {
-      await say('min', 'Hello. I’m Min-ho. I live in 502. I’m waiting to cross.'); await ask('min', 'You’ve got the umbrella. It isn’t raining, though.', ['It’s never raining!', 'It’s for the sun!', 'I just like holding it!']); await say('min', 'It rained yesterday. I was in it.', 'Are you going to the bakery? I go every day to look. The ones in the window are plaster. I licked one.');
-      await ask('min', 'It tasted like the wall of our stairs. I licked that too, to be sure.', ['What delicious-looking plaster!', 'They’re so well made!', 'Did anybody see you?']); await say('min', 'I’ve been counting cars since breakfast. None.', 'She won’t let us over until she’s ironed her glove. I think she wants somebody to stand on the box.'); S.p = 4; render(1); return note('Lieutenant Kang needs somebody who has arms.');
+      await say('min', 'Hello. I’m Min-ho. I live in 502. I’m waiting to cross.'); await ask('min', 'You’ve got the umbrella. It isn’t raining, though.', ['It’s never raining!', 'It’s for the sun!', 'I just like holding it!']); await windowWalk(['It rained yesterday. I was in it.', 'Are you going to the bakery? I go every day to look. The ones in the window are plaster. I licked one.', 'It tasted like the wall of our stairs. I licked that too, to be sure.', 'I’ve been counting cars since breakfast. None.', 'She won’t let us over until she’s ironed her glove. I think she wants somebody to stand on the box.'].map(t => ['Min-ho', t])); S.p = 4; render(1); return note('Lieutenant Kang needs somebody who has arms.');
     }
     if (p === 4) return say('min', 'I’ve got arms, but I’ve got a cap on. You’re not allowed two caps.'); if (p === 5) return say('min', 'That’s the queue. I’ll stand behind you. If you’re behind me, people think I’m by myself.'); if (p === 6) return say('min', 'I’ll wait here. I’m not allowed in since the licking. Will you tell me what it’s like? Not the shop. The smell.');
     if (!S.f.told7) {
@@ -1755,7 +1774,7 @@ Object.assign(D2, {
     if (S.scene === 'yard') return wt('jin'); if (S.p > 6) return say('jin', 'Go on. Walk, don’t run. Running looks like you’ve got something.');
     if (!S.f.shaped) { await say('jin', 'Let’s see it. A hundred. Hm. It’s always a hundred. It’s a very round number, for something nobody’s counted.'); await ask('jin', 'You know what this coupon’s made of? Better flour than I get.', ['How generous!', 'It’s a beautiful coupon!', 'Could we bake the coupon?']); await say('jin', 'Hah. I’ve thought about it.', 'There’s an apron on the hook. Everybody’s too short for it since my boy.', 'He’s well. He writes. It’s very good handwriting. It isn’t his, but it’s very good. Hands on the dough.'); await bunTask(); S.f.shaped = 1; S.f.stuck = 1; S.next = ''; warm(112); render(1); save(); await say('jin', 'A hundred and twelve. It’ll be in the paper tomorrow. It was in the paper yesterday, in fact.', 'Now the six. These ones need steam. Did anybody ever teach you to count under your breath?', 'It’s how you keep hold of a number while somebody’s shouting a better one at you.'); }
     if (!S.f.steamed) { await steamTask(); S.f.steamed = 1; render(1); save(); }
-    await say('jin', 'Now the part I don’t like. Best ones for the Marshal. The rest for the building. You choose. It’ll come out the same.'); await sortTask(); S.f.box = 1; render(1); await say('jin', 'I’ll count them into the box, so it’s official.', 'One. Two. Three. Four.', 'Hold your bag open a second. It’s in my light.'); Snd.fx('pop'); await wait(900); await say('jin', 'Six.');
+    await say('jin', 'Now the part I don’t like. Best ones for the Marshal. The rest for the building. You choose. It’ll come out the same.'); await sortTask(); S.f.box = 1; render(1); await countTask();
     await ask('jin', 'I make that six. What do you make it?', ['Six!', 'I also make it six!', 'There was no five!'], 'I’ve been a baker for thirty years, and I’ve never once been good at sums.'); give('bun'); lose('coupon'); S.p = 7; Snd.fx('ok'); await say('jin', 'Then that’s six in the box and nothing in your bag.', 'Keep the nothing the right way up. It’s hot. And don’t eat it by yourself. It’s bad for you, eating nothing by yourself.'); note('112 buns! They’ll be delivered with a ribbon. You are carrying nothing.');
   },
   mrs() { return wt('mrs'); }, seat() { return wt('seat'); }, nabi() { Snd.fx('nabi'); note(S.p === 9 ? 'Nabi has walked down the middle of the red carpet. Two people bowed.' : 'Nabi has washed one ear for the occasion.'); }, display() { note('Look at them all! They look exactly as good as they did last year.'); },
@@ -1790,7 +1809,7 @@ ACTS[2].end = end;
 // Every head has a line, and every hair has to stop between it and the scalp. The clippers go round the head, and in and out.
 async function hairTask() {
   const HEADS = [
-    { id: 'oh', name: 'Mr. Oh', line: 34, skin: '#f0c7a2', c: '#33262a', len: i => 46 + (i * 37) % 30, first: 'Five centimeters is socialist. Anything longer is eating the food that was meant for the brain.', end: 'Mr. Oh looks just as he does on the card.' },
+    { id: 'oh', name: 'Mr. Oh', line: 34, skin: '#f0c7a2', c: '#33262a', len: i => 46 + (i * 37) % 30, first: 'Five centimeters is socialist. Anything longer is eating the food that was meant for the brain.', end: 'Leader Ri: “It isn’t so that you’ll look like him. Nobody may look like him. It’s so that you’ll look like each other.”' },
     { id: 'jin', name: 'Comrade Jin', line: 48, skin: '#e3b18d', c: '#8d8788', len: i => i % 5 === 2 ? 74 + i % 3 * 9 : 5, few: 1, first: 'Over fifty, a man may have seven centimeters, to go over the top. Jin has six hairs, and all of them have applied.', end: 'All six, within the limit. “I’d have liked to be asked,” says Jin.' },
     { id: 'min', name: 'Min-ho', line: 34, skin: '#f5cfb1', c: '#2d2028', len: i => 42 + (i * 53) % 26, tuft: 1, first: 'Min-ho has a piece that stands up. Leader Ri would like it to sit down, or to stand for something.', end: 'It has stayed down for a whole second. Leader Ri has written “stays down”.' }
   ];
@@ -1857,7 +1876,7 @@ const out2 = D2.out; D2.out = async function () {
 const practice2 = X2.practice; X2.practice = async () => {
   if (!S.f.hair) {
     S.p = 8; S.next = 'practice'; S.scene = 'yard'; S.bx = 830; save(); render(1);
-    await say('ri', 'First, hair. It’s been on the television. “Let us trim our hair in accordance with the socialist lifestyle.” Here are the clippers.', 'It isn’t so that you’ll look like him. Nobody may look like him. It’s so that you’ll look like each other.');
+    await say('ri', 'First, hair. It’s been on the television. “Let us trim our hair in accordance with the socialist lifestyle.” Here are the clippers.');
     S.f.short = await hairTask(); S.f.hair = 1; warm(40); save(); render(1); await say('gran', 'They used to do that with a bowl. You got to eat out of it afterwards.');
   }
   return practice2();
@@ -1887,6 +1906,33 @@ async function stringTask(Q) {
     return end > 1.2;
   });
   h.off(); ov.onpointermove = ov.onpointerdown = null; closeOv(); S.f.string = 1;
+}
+
+// ---- along the windows of Abundance Avenue ----
+const windowWalk = lines => strollTask({ cls: 'window2', head: 'Look at all that', done: 'You are quite full', start: 'Walk along the windows with Min-ho. Stop at each one and admire it, until you feel you have eaten.', key: 'Admire it', dip: 0, first: 430, every: 380, lines,
+  wall: cam => R(-1800, -900, 4400, 2400, '#f3dcc8') + R(-1800, -900, 4400, 916, '#e9c9ae') + [...Array(8)].map((_, i) => R(-140 + i * 140 - cam % 140, 16, 5, 220, '#e2c3a6')).join('') + R(-1800, 236, 4400, 1300, '#c9c0b4') + R(-1800, 236, 4400, 8, '#0002'),
+  stop: (i, ok, t) => R(-120, 28, 240, 26, '#d9322e', 5) + [0, 1, 2, 3, 4, 5].map(k => P(`M${-120 + k * 40} 54h40q0 16-20 16t-20-16z`, k % 2 ? '#fff3e4' : '#d9322e')).join('') + R(-108, 72, 216, 132, '#8a5c3b', 6) + R(-100, 80, 200, 116, '#dff0f2', 3)
+    + [[0, 1, 2].map(k => bunArt(-60 + k * 60, 176, .62)).join('') + [0, 1].map(k => bunArt(-30 + k * 60, 144, .62)).join(''), [0, 1, 2].map(k => P(`M${-88 + k * 64} 184q24-30 48 0l12-10v24l-12-10q-24 24-48-4z`, '#9fb9c4') + C(-78 + k * 64, 182, 3, '#3a2430')).join('') + R(-94, 190, 188, 6, '#fff'), [0, 1, 2, 3].map(k => C(-66 + k * 44, 174, 19, ['#e2483a', '#f0a13a'][k % 2]) + P(`M${-68 + k * 44} 156q8-12 14-6-4 8-14 6z`, '#4f8f52')).join('') + [0, 1, 2].map(k => C(-44 + k * 44, 142, 19, ['#f0a13a', '#e2483a'][k % 2])).join('')][i % 3]
+    + P('M-88 84h34l-46 60v-48z', '#fff', 'opacity=".6"') + (ok ? '' : L(`M0 ${16 + Math.sin(t * 5) * 3}v-14M-9 ${8 + Math.sin(t * 5) * 3}l9 10 9-10`, '#d9322e', 6)),
+  who: () => Who.min(), me: a => hero() + (a ? [0, 1].map(k => P(`M${-34 + k * 62} ${-150 - a * 26 - k * 10}c-9-13-23 0 0 14 23-14 9-27 0-14z`, '#ff6f91')).join('') : '') });
+
+// ---- six real buns, counted into the box ----
+async function countTask() {
+  const N = ['One.', 'Two.', 'Three.', 'Four.', '', 'Six.'], bun = (x, y, s = 1) => bunArt(x, y, s), X = i => 212 + i * 46;
+  page2('Official buns', bakeWall(150) + R(-1800, 150, 4400, 1200, '#b98a5c') + R(-1800, 150, 4400, 8, '#a37748') + '<g id="cb"></g>', 'Comrade Jin: “I’ll count them into the box, so it’s official.”', BTN('a', '', 'Put one in')); ov.classList.add('own', 'count2');
+  const h = hands(), key = q2('.moves button'); let clk = 0, down = 0, n = 0, u = 0, bag = 0, t = 0, end = 0, lit = 0; mouse2((x, y, d) => { if (d && !down) clk = 1; down = d; });
+  await frames(dt => {
+    h.read(); t += dt; const press = (h.a || clk) && !u && t > .9; clk = 0; const five = n === 4;
+    if (u) { u += dt / .75; if (u >= 1) { u = 0; Snd.fx('click'); cap(`Comrade Jin: “${N[n]}”`); n++; if (n === 4) { key.lastChild.textContent = 'Hold your bag open'; cap('Comrade Jin: “Four. Hold your bag open a second. It’s in my light.”'); } if (n === 6) { end = .01; Snd.fx('ok'); } } }
+    else if (!end && five) { bag = Math.max(0, Math.min(1, bag + ((h.hold || down) && t > .9 ? dt / 2.6 : -dt * .8))); if (bag >= 1) { n = 5; Snd.fx('pop'); cap('Comrade Jin looks at the ceiling. Something in your bag is warm.'); key.lastChild.textContent = 'Put one in'; t = -.4; } }
+    else if (press && !end) { u = .01; Snd.fx('pop'); }
+    if (end) end += dt; head2(end ? 'Six, officially' : five ? 'The light is bad here' : 'Official buns'); key.classList.toggle('hint', !end && !u); const open = five ? .35 + .65 * Math.min(1, bag * 3) : n > 4 && !end ? .2 : 0, f = Math.max(0, bag * 1.5 - .5), left = n >= 5 ? 6 - n : 6 - n;
+    put2('#cb', E(380, 308, 330, 14, '#0002') + E(108, 256, 92, 13, '#fffaf0') + [...Array(Math.max(0, left - (u ? 1 : 0) - (five && f > 0 ? 1 : 0)))].map((_, i) => bun([58, 108, 158, 82, 132, 108][i], [246, 246, 246, 214, 214, 182][i], .8)).join('')
+      + (u ? (() => { const x = 120 + (X(n > 4 ? 4 : n) - 120) * u, y = 214 + 32 * u - Math.sin(u * Math.PI) * 90; return bun(x, y, .8); })() : '') + [...Array(n > 5 ? 5 : Math.min(n, 4))].map((_, i) => bun(X(i), 246, .8)).join('') + R(180, 252, 270, 58, '#c02624', 7) + R(172, 242, 286, 16, '#dba83c', 5) + T(315, 292, 19, 'For the Marshal', '#fff3cd')
+      + G(640, 314, `<g transform="scale(-1.2 1.2)">${hero()}</g>`) + G(570, 262, `<path d="M-34-8q-4 54 34 54t34-54z" fill="#7a5a8a"/><ellipse cy="-8" rx="34" ry="${3 + open * 11}" fill="#4d3759"/>`) + (five && f > 0 ? bun(120 + 450 * f, 214 + 36 * f - Math.sin(f * Math.PI) * 130, .8 * (1 - f * .2)) + `<path d="M536 262q0 46 34 46t34-46q-34 14-68 0z" fill="#7a5a8a"/>` : '') + (n > 4 ? [0, 1].map(k => L(`M${558 + k * 22} ${238 - (t * 14 + k * 9) % 22}q6-8 0-16`, '#fff', 4)).join('') : ''));
+    return end > 1.8;
+  });
+  h.off(); ov.onpointermove = ov.onpointerdown = null; closeOv();
 }
 
 // ======== joined game ========

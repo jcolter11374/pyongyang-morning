@@ -57,18 +57,14 @@ Object.assign(D, {
     await say('jang', 'I’m Housekeeper Jang, and this is the House Book. Whatever comes in goes into the book, and then it goes into the house, and then it stays.');
     await ask('jang', 'Now, let’s see what Building 14 has sent him.', ['It’s splendid!', 'I hope it’s splendid enough!', 'It was no trouble to anybody!'], 'You may answer in the hall. It’s the speaker’s favorite room.');
     await quiltTask(); lose('gift'); give('quilt'); f.gift = 1; warm(60); Snd.fx('ok'); render(1);
-    await say('jang', 'It’s twenty-two degrees in every room, day and night. So you can imagine how glad we are of a quilt. It’s to go in the gift wing, through the metal door, when you’ve a hand free.');
-    await say('jang', 'Now. The Marshal takes one rice ball a day, and sleeps in naps, for our sake. Everyone knows that. So this house has to be ready for a man who doesn’t eat and doesn’t sleep.', 'To each according to his needs. He needs six courses and a bed, so that he can go without them.');
-    await ask('jang', 'You look as if you were about to say something.', ['It’s so that he can turn them down!', 'What a lot of not eating!', 'I was about to say hooray!'], 'It’s all right. I say it quite often. I say it on the stairs.');
     await say('jang', 'The girl who does the evening round with me is away. She has been away for some time. You’ll have her apron.'); give('apron'); render(1);
-    await say('jang', 'The house has to be ready by eight. It has been ready by eight every evening for twenty-two years. For the General, Kim Jong Il, and then for his son, the Marshal.', 'Cook has the rice, and the deliveries. Groundsman Shin has the bath. Mr. Do is upstairs with the chair. Then it’s dinner, and then it’s the lamps.');
+    await hallWalk([['Jang', 'It’s twenty-two degrees in every room, day and night. So you can imagine how glad we are of a quilt.'], ['Jang', 'It’s to go in the gift wing, through the metal door, when you’ve a hand free.'], ['Jang', 'Now. The Marshal takes one rice ball a day, and sleeps in naps, for our sake. Everyone knows that.'], ['Jang', 'To each according to his needs. He needs six courses and a bed, so that he can go without them.'], ['Bora', 'What a lot of not eating!'], ['Jang', 'The house has to be ready by eight. It has been, every evening for twenty-two years. For the General, Kim Jong Il, and then for his son, the Marshal.'], ['Jang', 'Cook has the rice, and the deliveries. Groundsman Shin has the bath. Mr. Do is upstairs with the chair. Then it’s dinner, and then it’s the lamps.']]); render(1);
     note('A whole house to get ready! Start wherever you like, as long as you finish by eight.');
   },
   async cook() {
     const f = S.f; if (S.scene === 'dining' || f.cookmet && f.rice) return D4.cook(); if (f.cookmet) return say('cook', 'The rice first, love. It’s on the table there, under the glass.');
-    await say('cook', 'You’re from Fourteen. I can always tell. You looked at the shelf, and then you looked at the floor.', 'I’m Ok-ja. I’ve cooked dinner here for twenty-two years. Six courses, and a rice ball.');
-    const a = await ask('cook', 'You’ll be wanting to know what he likes to eat. They all do.', ['Does he like the rice balls?', 'Does he ever have seconds?', 'Does he finish everything?'], 'Take your time. It’s warm in here.');
-    await say('cook', ['There’s never been one word against them.', 'Never asked. That’s breeding.', 'Every plate comes back finished with. Never a mark on it. I’ve never known such a tidy eater.'][a], 'I’ve not met him, mind. I send it up through the hatch. It’s Mr. Do upstairs you want. He has the chair straight after. Or straight before. I forget which.');
+    await say('cook', 'You’re from Fourteen. I can always tell. You looked at the shelf, and then you looked at the floor.');
+    await shelfWalk([['Ok-ja', 'I’m Ok-ja. I’ve cooked dinner here for twenty-two years. Six courses, and a rice ball.'], ['Ok-ja', 'You’ll be wanting to know what he likes to eat. They all do.'], ['Bora', 'Does he finish everything?'], ['Ok-ja', 'Every plate comes back finished with. Never a mark on it. I’ve never known such a tidy eater.'], ['Ok-ja', 'I’ve not met him, mind. I send it up through the hatch. It’s Mr. Do upstairs you want. He has the chair straight after. Or straight before. I forget which.']]);
     f.cookmet = 1; render(1); await say('cook', 'Now, his rice. It’s done by hand, one grain at a time. Nothing chipped, nothing cracked. It’s cooked over wood from Mount Paektu, so that it’ll feel at home.', 'You’ve got young eyes. I’ll do the wood.'); note('The rice is on the table, under the glass!');
   },
   async rice() {
@@ -89,9 +85,9 @@ Object.assign(D, {
   },
   async chair() {
     const f = S.f; if (f.doo) return D4.chair();
-    await say('doo', 'Don’t get up. No. I mean that I can’t get up. One more minute, please. It has to be warm all the way through.', '…', 'There. Thirty-seven degrees.');
-    f.doo = 1; render(1); await say('doo', 'I’m Do. I do the chair. There was an examination. They measured my feet, and I’d passed.', 'You’re to help make it look as if he sleeps here. But he doesn’t sleep. Everybody knows that. So it’s got to look as if he slept here for four minutes, and was sorry.');
-    await say('doo', 'It’s the bed, the slippers, the book and the fruit. It should be careless, but it mustn’t be untidy.'); note('Make the room look lived in! Try not to be seen to have tried.');
+    await say('doo', 'Don’t get up. No. I mean that I can’t get up. It has to be warm all the way through, and I’ve lost the feeling in one side. Would you?');
+    await chairTask([['Mr. Do', 'I’m Do. I do the chair. There was an examination. They measured my feet, and I’d passed.'], ['Mr. Do', 'It’s to be thirty-seven degrees. So that if he ever sits down, it’ll be as if he’d never got up.'], ['Mr. Do', 'You’re to help make it look as if he sleeps here. But he doesn’t sleep. Everybody knows that.'], ['Mr. Do', 'So it’s got to look as if he slept here for four minutes, and was sorry.']]); f.doo = 1; render(1);
+    await say('doo', 'There. Now it’s the bed, the slippers, the book and the fruit. It should be careless, but it mustn’t be untidy.'); note('Make the room look lived in! Try not to be seen to have tried.');
   },
   async dinner() {
     const f = S.f; if (f.served) return D4.dinner(); if (f.news) return say('jang', 'The table, please. Seven pieces, and nobody at the other thirty-nine places.'); return D4.dinner();
