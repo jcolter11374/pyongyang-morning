@@ -134,3 +134,4 @@ body.dark .talk .who small{display:none}
 /* The smallest windows: a smaller heading and a lower bottom row, so that they don't sit on the task. */
 @media(max-height:259px){#ov.own .call{top:calc(6px*var(--u))}#ov.own .call b{display:block;font-size:calc(17px*var(--u));padding:.22em .8em}}
 @media(max-height:259px) and (min-aspect-ratio:2/1){#ov.own .cap:not(:has(+.moves[hidden])):not(:has(+.moves:empty)){font-size:calc(15px*var(--u));min-height:calc(38px*var(--u));bottom:calc(8px*var(--u))}#ov.own .moves{bottom:calc(8px*var(--u))}#ov.own .moves button{min-height:calc(38px*var(--u))}#ov.own:is(.seat5,.strike5,.smile5,.confess,.weep6,.tear6,.stay6,.lights6,.frame6,.bow6,.hum6,.wool1,.string2,.phone5,.pick,.bath) .scene{top:calc(12px*var(--u));bottom:calc(52px*var(--u))}#ov.own:is(.seat5,.strike5,.smile5) .scene{left:130px}}
+@media(min-aspect-ratio:2/1){#ov.own.weep6 .call{left:auto;right:1.2vw}} /* clear of the big screen, and of the director's sign */
