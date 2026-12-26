@@ -50,4 +50,7 @@ export default [
   ['js/game.js', /await say\('jin', 'The director says that the table looks empty\. It isn\\'t empty[^\n]*?Give me a hand\.'\);/, "await say('jin', 'The director says that the table looks empty. Give me a hand.');"],
   ['js/game.js', /await say\('dir', 'I need a moon behind their heads\.[^\n]*?'Ours is on a pole\. Pull it up for me\?'\);/, "await say('dir', 'I need a moon behind their heads. Ours is on a pole. Pull it up for me?');"],
   ['js/game.js', /return say\('dir', 'Lovely\. That moon\\'s been over[^\n]*?from the front\.'\);/, "return;"],
+  // The far lights are looked for from the roof, while people talk
+  ['js/game.js', /let q = 'Are you cold\?';\n    for \(let i = 0; ; i\+\+\) \{[^\n]*\n/, () => `if (S.f.ninth) L2.splice(1, 0, [is('told') ? 'mrs' : 'min', 'There\\'s one by the metro that isn\\'t moving. That\\'ll be somebody doing fractions.']);
+    if (!await ask('gran', 'Are you cold?', ['Stay a bit longer', 'Go down'])) { await cityTask(L2.flatMap(([w, ...l]) => l.map(t => [{ jin: 'Comrade Jin', mrs: 'Mrs. Oh', min: 'Min-ho', ri: 'Leader Ri', gran: 'Grandma' }[w], t]))); S.far = 12; render(1); await ask('gran', 'It\\'ll rain before light. I can smell it. Bring yours in with you, so it stays dry.', ['Go down']); }\n`],
 ];

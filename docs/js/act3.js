@@ -888,7 +888,7 @@ const X = {
   async climb() {
     // the wire only goes so far up
     const f = S.f; await curtain('Up the hill, to look at how clean it is');
-    Object.assign(S, { scene: 'hill', bx: 400 }); render(1); $('#panel').innerHTML = ''; document.body.classList.add('fading'); Snd.lev('windG', .1, 3); music(.2, 1);
+    Object.assign(S, { scene: 'hill', bx: 363 }); render(1); $('#panel').innerHTML = ''; document.body.classList.add('fading'); Snd.lev('windG', .1, 3); music(.2, 1);
     note('What a lovely tidy hill! The Marsh'); await wait(3000); music(.06, 1); note('What a    ely  idy   ll'); await wait(2300); note('   t           y'); music(0, .6); Snd.lev('windG', .17, 2); await wait(2200); note('');
     document.body.classList.remove('fading'); await wait(1600);
     await say('min', 'That’s the last one. The wire stops there. I walked along it once, to see.', 'You can hear it stop, if you stand here.');
@@ -898,7 +898,7 @@ const X = {
   },
   async evening() {
     document.body.classList.add('fading'); music(.5, 1); Snd.lev('windG', 0, 1); await curtain('Back down, and one minute late');
-    document.body.classList.remove('fading'); Object.assign(S, { scene: 'class', night: true, bx: 625 }); lose('paper'); lose('thread'); lose('bamboo'); lose('tin'); oldJoys = []; render(1); Snd.fx('ok');
+    document.body.classList.remove('fading'); Object.assign(S, { scene: 'class', night: true, bx: 726 }); lose('paper'); lose('thread'); lose('bamboo'); lose('tin'); oldJoys = []; render(1); Snd.fx('ok');
     note('There you are! Nothing happened this afternoon, and it was all counted.'); warm(60);
     await say('spk', 'Good evening, happy volunteers! Today you moved four thousand stones, and the American imperialists moved none. There is electricity for this.');
     await say('yun', 'Sit down, sit down. Everybody’s here. Leader Ri has come to listen.', 'Remember, a small one each. And then one for a friend.');
@@ -1489,7 +1489,7 @@ addRoom('class', { w: CW3, far: 1560, enter: { school: 220 }, who: { get yun() {
 // ---- the embankment ----
 const BW3 = 2560;
 addRoom('bank', { w: BW3, far: 2420, enter: { school: 200 }, who: { chol: 330, min: 900, hana: 1560, eunbi: 1960 }, get marks() { return { stones: [470, 380], broom: [1190, 340], scales: [1760, 330], min: [900, 380], path: [2330, 290], sun: [820, 176] }; },
-  stand: { stones: 600, broom: 1110, scales: 1660, min: 990, path: 2330, hill: 2360, speaker: 1400, sun: 820, river: 1250, tower3: 1250, eunbi: 1880, chol: 420, hana: 1480 },
+  stand: { stones: 600, broom: 1110, scales: 1660, min: 1036, path: 2330, hill: 2360, speaker: 1400, sun: 820, river: 1250, tower3: 1250, eunbi: 1824, chol: 466, hana: 1424 },
   draw: S => {
     const f = S.f; let s = sky3('bs', '#8fb0c0', '#f1dcc6', BW3);
     // the city over the river
@@ -1513,7 +1513,7 @@ addRoom('bank', { w: BW3, far: 2420, enter: { school: 200 }, who: { chol: 330, m
 
 // ---- the hill, where the wire stops ----
 const HW3 = 1720;
-addRoom('hill', { w: HW3, get far() { return S.f.flown ? 1320 : 900; }, enter: { bank: 420 }, who: { get min() { return S.f.flown ? 1240 : 760; } }, stand: { get min() { return S.f.flown ? 1140 : 660; }, get minw() { return 1140; }, wall: 1320, pole: 260 }, get marks() { return { min: [760, 390], wall: [1420, 210], minw: [1240, 380] }; },
+addRoom('hill', { w: HW3, get far() { return S.f.flown ? 1320 : 900; }, enter: { bank: 420 }, who: { get min() { return S.f.flown ? 1240 : 760; } }, stand: { get min() { return S.f.flown ? 1104 : 624; }, get minw() { return 1104; }, wall: 1320, pole: 260 }, get marks() { return { min: [760, 390], wall: [1420, 210], minw: [1240, 380] }; },
   draw: S => {
     const f = S.f; let s = sky3('hs', f.flown ? '#8e93a6' : '#a5b1ba', f.flown ? '#d9b8a4' : '#dcdcd6', HW3);
     s += [[260, -40, 220], [760, 40, 280], [1240, -10, 230]].map(([x, y, w]) => E(x, y, w, 34, '#fff', 'opacity=".3"') + E(x + 70, y + 24, w * .7, 26, '#fff', 'opacity=".25"')).join('');
@@ -1996,13 +1996,18 @@ async function windTask(lines) {
   });
   h.off(); ov.onpointermove = ov.onpointerdown = null; ov.className = ''; closeOv();
 }
+// ---- late for Circle, past everything that has to be saluted ----
+const lateWalk = lines => strollTask({ cls: 'late3', head: 'Late for Circle', done: 'Only one minute late', start: 'Hurry back with Min-ho. Nobody may hurry past a slogan. Stop at each one and salute.', key: 'Salute', dip: 0, both: 1, first: 430, every: 330, lines,
+  wall: cam => R(-1800, -900, 4400, 2400, '#e9b98f') + R(-1800, 60, 4400, 180, '#dca578') + [...Array(7)].map((_, i) => E(-160 + i * 190 - cam * .4 % 190, 74, 130, 46, '#cf9468')).join('') + R(-1800, 226, 4400, 1300, '#9c8a68') + R(-1800, 226, 4400, 8, '#0002'),
+  stop: (i, ok, t) => R(-84, 120, 10, 118, '#7a5236') + R(74, 120, 10, 118, '#7a5236') + R(-116, 40, 232, 92, '#d9322e', 6) + R(-108, 48, 216, 76, 'none', 4, 'stroke="#ffd34d" stroke-width="3"') + [['부럼없어라', 'We have nothing to envy'], ['하나는 전체를', 'One for all, and all for one'], ['앞으로', 'Forward, without hurrying'], ['오늘도 래일도', 'Today, and tomorrow too']][i % 4].map((w, k) => T(0, k ? 112 : 88, k ? 14 : 27, w, '#fff3dc')).join('') + (ok ? '' : L(`M0 ${26 + Math.sin(t * 5) * 3}v-14M-9 ${18 + Math.sin(t * 5) * 3}l9 10 9-10`, '#d9322e', 6)),
+  who: () => Who.min(), me: a => hero() + (a ? L('M15-62L34-92L17-118', '#f0c4a4', 9) : '') });
 D.wallTalk = async () => {
   const f = S.f; await say('min', 'It went down on the other side. I saw the tail go.'); Snd.fx('knock'); await wait(1300);
   await say('min', 'I’ve knocked. I knocked twice.', 'Put your ear on it. Go on.');
   $('#panel').innerHTML = ''; Snd.lev('windG', .04, 2); Snd.lev('rainG', .05, 3); note('Water, falling on water. Nothing else.'); await wait(4200); note('It smells of bread.'); await wait(3400); note(''); Snd.lev('rainG', 0, 2); Snd.lev('windG', .12, 2);
   await windTask([['Min-ho', 'That’s Comrade Jin’s buns. That’s the one that got burnt on the side. I’d know it anywhere.'], ['Bora', 'Do you think somebody will throw it back?'], ['Min-ho', 'No. You’d hear feet. There aren’t any feet.'], ['Bora', 'Are you scared of anything?'], ['Min-ho', 'Dogs. Big ones.'], ['Min-ho', 'And when grown-ups stop in the middle of what they’re saying. I always think they’ve seen a dog.'], ['Bora', S.knows ? 'Uncle Pak gave you this string.' : 'The man on the bench gave you this string.']]);
   render(1); const a = await ask('min', 'Is he in there?', ['I don’t know.', 'I don’t think so.', '(Say nothing.)']); await say('min', ...[['Me neither. I looked in the places I could think of.'], ['No. He’d have knocked back.'], ['He’d have liked the kite. He’d have said it was crooked, and then he’d have liked it.']][a]);
-  Snd.fx('bell'); await wait(1500); await say('min', 'That’s Circle. We’re really late.');
+  Snd.fx('bell'); await wait(1500); await lateWalk([['Min-ho', 'That’s Circle. We’re really late.'], ['Min-ho', 'We’ve got to do this one as well. It’s red.'], ['Min-ho', 'If we didn’t stop at all of them, we’d have been early.']]);
   const k = await ask('min', 'What do I say, if they ask me?', ['Say one minute. Only that. Please, Min-ho.', 'Whatever you say, don’t say this.', 'What do you want to say?']);
   await say('min', ...[['One minute. Only that.', 'What if they ask why?'], ['Which bit?', 'There’s quite a lot of it.'], ['What happened.', 'It isn’t anything bad. It’s just what happened.']][k]);
   f.talked = 1; await step('evening');

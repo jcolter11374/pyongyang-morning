@@ -46,7 +46,7 @@ const wideYard5 = S => {
   const f = S.f, t = S.time, dark = S.dark, night = t === 'eve' || t === 'late', skip = ['banner', 'gate', 'pump', ...(dark ? ['tree', 'poster'] : [])], d6 = S.step;
   const people = () => {
     let q = HS('pump', 'The water pump', pumpArt()) + HS('banner', 'The banner', R(388, 196, 300, 62, '#0002', 4, 'transform="translate(4 5)"') + R(388, 196, 300, 62, '#d9322e', 4) + T(538, 227, 25, '자연스럽게 웃자', '#fff') + T(538, 247, 15, 'Let’s smile naturally', '#ffe08a'));
-    q += HS('cellar', 'Steps down to the workroom', R(318, 520, 132, 58, '#4b3c46', 5) + [0, 1, 2, 3].map(i => R(328 + i * 8, 526 + i * 12, 112 - i * 16, 10, '#8f7f77')).join('') + L('M318 520v-50h132v50', '#40706a', 6) + R(338, 420, 92, 30, '#fffaf0', 3) + T(384, 441, 17, 'workroom', '#3a2430'));
+    q += HS('cellar', 'Down the steps', R(318, 520, 132, 58, '#4b3c46', 5) + [0, 1, 2, 3].map(i => R(328 + i * 8, 526 + i * 12, 112 - i * 16, 10, '#8f7f77')).join('') + L('M318 520v-50h132v50', '#40706a', 6) + R(338, 420, 92, 30, '#fffaf0', 3) + T(384, 441, 17, 'workroom', '#3a2430'));
     q += HS('tel', 'The telephone', G(340, 352, `<g transform="scale(1.35)">${phone(0, 0, S.ring)}</g>`));
     if (S.day === 7 || f.seated) q += L('M330 60Q900 190 1500 60', '#6d4a2e', 3) + L('M1500 60V560', '#6f5240', 10) + [...Array(11)].map((_, i) => { const u = (i + .5) / 11; return lantern(330 + 1170 * u, 60 + 260 * u * (1 - u) + 36, .62, { f: !dark, on: night && !dark, c: i % 2 ? '#d9322e' : '#e0813c' }); }).join('');
     // the stands, and whoever has been put in them

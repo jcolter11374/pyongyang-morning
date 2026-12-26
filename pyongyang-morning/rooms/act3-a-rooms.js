@@ -71,7 +71,7 @@ addRoom('class', { w: CW3, far: 1560, enter: { school: 220 }, who: { get yun() {
 // ---- the embankment ----
 const BW3 = 2560;
 addRoom('bank', { w: BW3, far: 2420, enter: { school: 200 }, who: { chol: 330, min: 900, hana: 1560, eunbi: 1960 }, get marks() { return { stones: [470, 380], broom: [1190, 340], scales: [1760, 330], min: [900, 380], path: [2330, 290], sun: [820, 176] }; },
-  stand: { stones: 600, broom: 1110, scales: 1660, min: 990, path: 2330, hill: 2360, speaker: 1400, sun: 820, river: 1250, tower3: 1250, eunbi: 1880, chol: 420, hana: 1480 },
+  stand: { stones: 600, broom: 1110, scales: 1660, min: 1036, path: 2330, hill: 2360, speaker: 1400, sun: 820, river: 1250, tower3: 1250, eunbi: 1824, chol: 466, hana: 1424 },
   draw: S => {
     const f = S.f; let s = sky3('bs', '#8fb0c0', '#f1dcc6', BW3);
     // the city over the river
@@ -95,7 +95,7 @@ addRoom('bank', { w: BW3, far: 2420, enter: { school: 200 }, who: { chol: 330, m
 
 // ---- the hill, where the wire stops ----
 const HW3 = 1720;
-addRoom('hill', { w: HW3, get far() { return S.f.flown ? 1320 : 900; }, enter: { bank: 420 }, who: { get min() { return S.f.flown ? 1240 : 760; } }, stand: { get min() { return S.f.flown ? 1140 : 660; }, get minw() { return 1140; }, wall: 1320, pole: 260 }, get marks() { return { min: [760, 390], wall: [1420, 210], minw: [1240, 380] }; },
+addRoom('hill', { w: HW3, get far() { return S.f.flown ? 1320 : 900; }, enter: { bank: 420 }, who: { get min() { return S.f.flown ? 1240 : 760; } }, stand: { get min() { return S.f.flown ? 1104 : 624; }, get minw() { return 1104; }, wall: 1320, pole: 260 }, get marks() { return { min: [760, 390], wall: [1420, 210], minw: [1240, 380] }; },
   draw: S => {
     const f = S.f; let s = sky3('hs', f.flown ? '#8e93a6' : '#a5b1ba', f.flown ? '#d9b8a4' : '#dcdcd6', HW3);
     s += [[260, -40, 220], [760, 40, 280], [1240, -10, 230]].map(([x, y, w]) => E(x, y, w, 34, '#fff', 'opacity=".3"') + E(x + 70, y + 24, w * .7, 26, '#fff', 'opacity=".25"')).join('');

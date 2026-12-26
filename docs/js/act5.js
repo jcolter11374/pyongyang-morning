@@ -717,7 +717,7 @@ const D = {
     const s = S.step;
     if (s === 'gran1') {
       await say('gran', 'There she is. You were late down off that hill last night.');
-      await ask('gran', 'Did they like the quilt?', ['They put it straight into a room!', 'It will never be used up!', 'I got a certificate!'], '(to the loudspeaker) She’s still full of wonder. It takes a while to go down.');
+      await ask('gran', 'Did they like the quilt?', [S.f.croc ? 'A crocodile is wearing it!' : 'They put it straight into a room!', 'It will never be used up!', 'I got a certificate!'], '(to the loudspeaker) She’s still full of wonder. It takes a while to go down.');
       await say('gran', 'I was eleven weeks on that quilt. I’m glad it’s got a room.', 'Leader Ri wants the gift box back this morning, for the next gift.');
       await ask('gran', 'It is empty, isn’t it?', ['It’s empty!', 'It’s very nearly empty!', 'It’s full of gratitude!'], 'Bora. I moved it to sweep. It rattled.');
       await say('gran', 'Mm. Then see if you can’t make it a bit emptier.'); S.step = 'gift'; return note('Grandma is being so helpful about the box! There is nothing in it.');
@@ -841,7 +841,7 @@ const D = {
       return say('jin', 'Front row. I’ve got a bun to hold. It’s wood. I checked, in case.');
     }
     if (s === 'lantern') {
-      await say('jin', 'One, two, three Boras. No, one. Good. Come and wash your hands. No, there’s no water. Come and shake your hands.', 'It’s only pastry, this. Fold it, seal it, don’t open the oven. I’ll watch you do the first.');
+      await say('jin', 'One, two, three Boras. No, one. Good. Come and wash your hands. No, there’s no water. Come and shake your hands.', S.f.word ? `It’s only pastry, this. It’s to be more ${S.f.word}, the same as the bread. Fold it, seal it. I’ll watch you do the first.` : 'It’s only pastry, this. Fold it, seal it, don’t open the oven. I’ll watch you do the first.');
       await lanternTask(); f.first = 1; warm(20); render(1);
       await say('min', 'That’s a sticker.');
       await say('jin', 'It’s a flame.');
@@ -1373,7 +1373,7 @@ const wideYard5 = S => {
   const f = S.f, t = S.time, dark = S.dark, night = t === 'eve' || t === 'late', skip = ['banner', 'gate', 'pump', ...(dark ? ['tree', 'poster'] : [])], d6 = S.step;
   const people = () => {
     let q = HS('pump', 'The water pump', pumpArt()) + HS('banner', 'The banner', R(388, 196, 300, 62, '#0002', 4, 'transform="translate(4 5)"') + R(388, 196, 300, 62, '#d9322e', 4) + T(538, 227, 25, '자연스럽게 웃자', '#fff') + T(538, 247, 15, 'Let’s smile naturally', '#ffe08a'));
-    q += HS('cellar', 'Steps down to the workroom', R(318, 520, 132, 58, '#4b3c46', 5) + [0, 1, 2, 3].map(i => R(328 + i * 8, 526 + i * 12, 112 - i * 16, 10, '#8f7f77')).join('') + L('M318 520v-50h132v50', '#40706a', 6) + R(338, 420, 92, 30, '#fffaf0', 3) + T(384, 441, 17, 'workroom', '#3a2430'));
+    q += HS('cellar', 'Down the steps', R(318, 520, 132, 58, '#4b3c46', 5) + [0, 1, 2, 3].map(i => R(328 + i * 8, 526 + i * 12, 112 - i * 16, 10, '#8f7f77')).join('') + L('M318 520v-50h132v50', '#40706a', 6) + R(338, 420, 92, 30, '#fffaf0', 3) + T(384, 441, 17, 'workroom', '#3a2430'));
     q += HS('tel', 'The telephone', G(340, 352, `<g transform="scale(1.35)">${phone(0, 0, S.ring)}</g>`));
     if (S.day === 7 || f.seated) q += L('M330 60Q900 190 1500 60', '#6d4a2e', 3) + L('M1500 60V560', '#6f5240', 10) + [...Array(11)].map((_, i) => { const u = (i + .5) / 11; return lantern(330 + 1170 * u, 60 + 260 * u * (1 - u) + 36, .62, { f: !dark, on: night && !dark, c: i % 2 ? '#d9322e' : '#e0813c' }); }).join('');
     // the stands, and whoever has been put in them
@@ -1556,7 +1556,7 @@ dressTask = async function () {
 strikeTask = async function (who, text, bad, min, praise) {
   const words = text.split(' '), cut = new Set(), bare = w => w.toLowerCase().replace(/’/g, "'").replace(/[^a-z']/g, ''), pos = []; let x = 26, y = 52; const big = words.length < 8 ? 44 : words.length > 26 ? 30 : 32, wid = w => w.length * big * .5 + 6;
   if (words.length < 8) x = 380 - words.reduce((a, w) => a + wid(w) + big * .3, 0) / 2, y = 80; const x0 = x; for (const w of words) { const l = wid(w); if (x + l > 730) { x = x0; y += big * 1.72; } pos.push([x + l / 2, y, l]); x += l + big * .3; }
-  page2('Make it spontaneous', wall5('#a87a4c', '#94693f', 700) + R(4, -4, 752, 322, '#fffaf0', 4) + '<g id="wd"></g>', 'Strike out words until it’s cheerful. You can’t add any. Nobody puts words in anyone’s mouth.', LR5(BTN('a', '', 'Strike out'), '', '') + BTN('up', '▲', '') + BTN('down', '▼', 'Read it')); ov.classList.add('strike5'); const h = hands();
+  page2('Make it spontaneous', wall5('#a87a4c', '#94693f', 700) + R(4, -4, 752, 322, '#fffaf0', 4) + '<g id="wd"></g>', 'Strike out words until it’s cheerful. You can’t add any. Nobody puts words in anyone’s mouth.', LR5(BTN('a', '', 'Strike'), '', '') + BTN('up', '▲', '') + BTN('down', '▼', 'Read it')); ov.classList.add('strike5'); const h = hands();
   const left = () => words.filter((_, i) => !cut.has(i)), read = () => { const s = left().join(' ').replace(/[.,]+$/, ''); return s ? s[0].toUpperCase() + s.slice(1) + '.' : '(silence)'; };
   let sel = 0, t = 0, dirty = 1, out5 = null, tap5 = 0; const N = words.length; mouse2((mx, my, d) => { let b = my > 252 ? N : pos.findIndex(p => Math.abs(mx - p[0]) < p[2] / 2 + 4 && Math.abs(my - p[1] + 8) < big * .8); if (b >= 0 && b !== sel) { sel = b; dirty = 1; } if (d && b >= 0) tap5 = 1; });
   await frames(dt => {

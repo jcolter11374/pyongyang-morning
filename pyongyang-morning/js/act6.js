@@ -942,8 +942,8 @@ const X = {
     await say('gran', 'That tune they play. All day long, out of that box.', 'It was a song first. My mother had it from hers. There’s a boat in it, and somebody who said they’d only be a minute.');
     await humTask(); render(1); $('#panel').innerHTML = ''; await wait(1200);
     const L2 = [['jin', 'Over there, past the station. Somebody’s got one lit.', 'And there. And two, by the river. No, that’s three. I’m not miscounting.'], ['mrs', 'She’s gone to sleep again. Twice in one night. We thought she didn’t know how.'], is('told') ? ['ri', 'His father comes off shift at six. I’ll wait for him by the door.', 'I’ll tell him what I know. It’ll take no time at all. I’ll stay anyway.'] : ['min', 'That’s nine. I counted them properly.', 'Do you think they can see us? I think they can see us.'], ['ri', 'I ought to write this down.', '…No.'], ['gran', 'You can see the river from here. I’d forgotten we had one.']];
-    let q = 'Are you cold?';
-    for (let i = 0; ; i++) { const k = await ask('gran', q, i < L2.length ? ['Stay a bit longer', 'Go down'] : ['Go down']); if (k || i >= L2.length) break; S.far = Math.min(12, S.far + 2); render(1); await say(...L2[i]); q = i === L2.length - 1 ? 'It’ll rain before light. I can smell it. Bring yours in with you, so it stays dry.' : 'Well?'; }
+    if (S.f.ninth) L2.splice(1, 0, [is('told') ? 'mrs' : 'min', 'There’s one by the metro that isn’t moving. That’ll be somebody doing fractions.']);
+    if (!await ask('gran', 'Are you cold?', ['Stay a bit longer', 'Go down'])) { await cityTask(L2.flatMap(([w, ...l]) => l.map(t => [{ jin: 'Comrade Jin', mrs: 'Mrs. Oh', min: 'Min-ho', ri: 'Leader Ri', gran: 'Grandma' }[w], t]))); S.far = 12; render(1); await ask('gran', 'It’ll rain before light. I can smell it. Bring yours in with you, so it stays dry.', ['Go down']); }
     if (S.far < 6) S.far = 6; busy = true; render(1); $('#panel').innerHTML = ''; note(''); await wait(4200); S.next = 'end'; save(); return end();
   },
   async morning() {
@@ -1909,7 +1909,7 @@ Object.assign(D, {
     return say('dir', 'That’s it. And off again. The off is the hard part. I had a man on Building 11 who couldn’t find the off.');
   },
   hotel() { note(S.dark ? 'The Ryugyong Hotel. They’ve turned it off. It’s the same as it was before, only you’ve seen it.' : S.f.hotel ? 'A hundred and five floors, and every guest is up!' : 'The Ryugyong Hotel. It has been nearly ready since before Mr. Oh was married. It’s resting.'); },
-  tower() { note(S.dark ? S.f.loose ? 'The torch on the Juche Tower. One of the lamps in it comes and goes. You know which one.' : 'The torch on the Juche Tower. That one stays on.' : 'The Juche Tower! One stone for every day of the Great Leader’s first seventy years.'); },
+  tower() { note((S.dark ? S.f.loose ? 'The torch on the Juche Tower. One of the lamps in it comes and goes. You know which one.' : 'The torch on the Juche Tower. That one stays on.' : 'The Juche Tower! One stone for every day of the Great Leader’s first seventy years.') + (S.f.nest === 1 ? ' There’s a nest on one of them.' : S.f.nest === 0 ? ' A magpie lives in 1962.' : '')); },
   hill() { note(S.dark ? 'The house on the hill. All of its windows are lit. You know who’s in it.' : 'The house on the hill. You have been inside. It was wonderful, and you did not notice anything.'); },
   screen() { note(S.f.screen ? 'The screen! It’s the largest in the district, so that he can see us better.' : 'It’s only a screen. It’s on the end of Building 15, where the windows were.'); },
   board() { note(S.f.hotel ? 'Building 14’s fuse board. Everything on it is off, so it’s very safe.' : 'Building 14’s fuse board. Each switch is somebody’s evening.'); }
@@ -2161,6 +2161,23 @@ D.ri = (old => async function () {
     : [r(is('told') ? 'Everyone’s here. I’ve a box for everyone, and there’s something in every box.' : is('cheerful') ? 'Your friend is in the front row. It’s an honor. I pinned the sash on myself. I pinned it… quite loosely.' : 'You’re over there, with the camera. Good. Stay near the equipment. They count the equipment.'), r('And you’re well? You’re sleeping?'), b('Eight hours, all of them happy!'), r('It isn’t for the form. …It’s also for the form.')]);
   warm(20); render(1); return old.call(this);
 })(D.ri);
+
+// ---- the city, looked at from the roof with its lights off ----
+async function cityTask(lines) {
+  page2('', '<defs><radialGradient id="gz6"><stop stop-color="#7a6a86" stop-opacity=".6"/><stop offset="1" stop-color="#7a6a86" stop-opacity="0"/></radialGradient></defs>' + R(-1800, -900, 4400, 2400, '#12132a') + '<g id="fr6"></g>', 'Look out over the city. It’s all still there.', BTN('left', '◀', '') + BTN('up', '▲', '') + BTN('down', '▼', '') + BTN('right', '▶', ''), '0 0 760 324');
+  ov.classList.add('own', 'still', 'dark', 'far6'); const h = hands(), tell = telling(lines, 44), SPOT = [[588, 132], [668, 176], [96, 206], [196, 226], [138, 158], [470, 148], [560, 206], [716, 112], [52, 130], [232, 128], [506, 122], [640, 226]], found = []; let x = 380, y = 150, to = null, t = 0, i = 0, v = 0, end = 0; mouse2((a, b) => { to = [a, b]; });
+  const block = (a, w, top, c) => R(a, top, w, 400, c) + [...Array(Math.floor(w / 24))].map((_, k) => [0, 1, 2, 3].map(q => R(a + 9 + k * 24, top + 14 + q * 27, 10, 13, '#0c0d1e')).join('')).join('');
+  const back = [-802, 0, 802].map(o => [[-40, 118, 104], [84, 92, 132], [182, 104, 100], [292, 86, 150], [384, 74, 122], [464, 112, 118], [582, 78, 84], [666, 130, 96]].map(([a, w, top], k) => block(a + o, w, top, k % 2 ? '#1d1f3c' : '#191b35')).join('')).join('') + R(-1800, 236, 4400, 30, '#20264a') + [...Array(40)].map((_, k) => L(`M${-820 + k * 61} ${246 + k % 3 * 6}h26`, '#2d3563', 3)).join('');
+  const lamp = (a, b, k) => C(a, b, 26, '#ffb95e', `opacity="${(.2 * k).toFixed(2)}"`) + `<g opacity="${k.toFixed(2)}">${R(a - 5, b - 7, 10, 14, '#ffd98a', 4)}</g>`;
+  await frames(dt => {
+    h.read(); t += dt; tell.tick(dt); if (h.x || h.y) to = null; let vx = h.x, vy = h.y; if (to) { const d = Math.hypot(to[0] - x, to[1] - y); if (d > 6) { vx = (to[0] - x) / d; vy = (to[1] - y) / d; } } x = lim6(x + vx * 250 * dt, 30, 730); y = lim6(y + vy * 220 * dt, 70, 240);
+    const s = SPOT[i]; if (s && !end) { if (Math.hypot(s[0] - x, s[1] - y) < 42) { v = Math.min(1, v + dt * 1.5); if (v >= 1 && tell.ready() && t > 1.4) { found.push(s); i++; v = 0; Snd.note([392, 440, 523, 587][i % 4], Snd.now(), .7, .03, 'sine'); tell.pull(); if (tell.over || i >= SPOT.length) end = .01; } } else v = Math.max(0, v - dt * .5); } if (end) end += dt;
+    put2('#fr6', `<g data-gx="${x}" data-gy="${y}"></g>` + (s && !end ? `<g data-st="1" data-sx="${s[0]}" data-sy="${s[1]}"></g>` : '') + back + `<circle cx="${x}" cy="${y}" r="88" fill="url(#gz6)"/>` + found.map(([a, b], k) => lamp(a, b, .84 + .14 * Math.sin(t * 2.4 + k * 1.9))).join('') + (s && !end ? lamp(s[0], s[1], .14 + .08 * Math.sin(t * 3) + v * .7) : '')
+      + P('M-1800 292h4400v900h-4400z', '#090a16') + `<g opacity=".8">${G(330, 330, `<g transform="scale(.95)">${Who.gran()}</g>`) + G(424, 332, hero())}</g>`);
+    return end > 3;
+  });
+  h.off(); ov.onpointermove = ov.onpointerdown = null; ov.className = ''; closeOv(); return found.length;
+}
 
 // ======== joined game ========
 const ownTitle = title, ownEnd = end;

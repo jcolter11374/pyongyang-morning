@@ -108,13 +108,18 @@ async function windTask(lines) {
   });
   h.off(); ov.onpointermove = ov.onpointerdown = null; ov.className = ''; closeOv();
 }
+// ---- late for Circle, past everything that has to be saluted ----
+const lateWalk = lines => strollTask({ cls: 'late3', head: 'Late for Circle', done: 'Only one minute late', start: 'Hurry back with Min-ho. Nobody may hurry past a slogan. Stop at each one and salute.', key: 'Salute', dip: 0, both: 1, first: 430, every: 330, lines,
+  wall: cam => R(-1800, -900, 4400, 2400, '#e9b98f') + R(-1800, 60, 4400, 180, '#dca578') + [...Array(7)].map((_, i) => E(-160 + i * 190 - cam * .4 % 190, 74, 130, 46, '#cf9468')).join('') + R(-1800, 226, 4400, 1300, '#9c8a68') + R(-1800, 226, 4400, 8, '#0002'),
+  stop: (i, ok, t) => R(-84, 120, 10, 118, '#7a5236') + R(74, 120, 10, 118, '#7a5236') + R(-116, 40, 232, 92, '#d9322e', 6) + R(-108, 48, 216, 76, 'none', 4, 'stroke="#ffd34d" stroke-width="3"') + [['부럼없어라', 'We have nothing to envy'], ['하나는 전체를', 'One for all, and all for one'], ['앞으로', 'Forward, without hurrying'], ['오늘도 래일도', 'Today, and tomorrow too']][i % 4].map((w, k) => T(0, k ? 112 : 88, k ? 14 : 27, w, '#fff3dc')).join('') + (ok ? '' : L(`M0 ${26 + Math.sin(t * 5) * 3}v-14M-9 ${18 + Math.sin(t * 5) * 3}l9 10 9-10`, '#d9322e', 6)),
+  who: () => Who.min(), me: a => hero() + (a ? L('M15-62L34-92L17-118', '#f0c4a4', 9) : '') });
 D.wallTalk = async () => {
   const f = S.f; await say('min', 'It went down on the other side. I saw the tail go.'); Snd.fx('knock'); await wait(1300);
   await say('min', 'I’ve knocked. I knocked twice.', 'Put your ear on it. Go on.');
   $('#panel').innerHTML = ''; Snd.lev('windG', .04, 2); Snd.lev('rainG', .05, 3); note('Water, falling on water. Nothing else.'); await wait(4200); note('It smells of bread.'); await wait(3400); note(''); Snd.lev('rainG', 0, 2); Snd.lev('windG', .12, 2);
   await windTask([['Min-ho', 'That’s Comrade Jin’s buns. That’s the one that got burnt on the side. I’d know it anywhere.'], ['Bora', 'Do you think somebody will throw it back?'], ['Min-ho', 'No. You’d hear feet. There aren’t any feet.'], ['Bora', 'Are you scared of anything?'], ['Min-ho', 'Dogs. Big ones.'], ['Min-ho', 'And when grown-ups stop in the middle of what they’re saying. I always think they’ve seen a dog.'], ['Bora', S.knows ? 'Uncle Pak gave you this string.' : 'The man on the bench gave you this string.']]);
   render(1); const a = await ask('min', 'Is he in there?', ['I don’t know.', 'I don’t think so.', '(Say nothing.)']); await say('min', ...[['Me neither. I looked in the places I could think of.'], ['No. He’d have knocked back.'], ['He’d have liked the kite. He’d have said it was crooked, and then he’d have liked it.']][a]);
-  Snd.fx('bell'); await wait(1500); await say('min', 'That’s Circle. We’re really late.');
+  Snd.fx('bell'); await wait(1500); await lateWalk([['Min-ho', 'That’s Circle. We’re really late.'], ['Min-ho', 'We’ve got to do this one as well. It’s red.'], ['Min-ho', 'If we didn’t stop at all of them, we’d have been early.']]);
   const k = await ask('min', 'What do I say, if they ask me?', ['Say one minute. Only that. Please, Min-ho.', 'Whatever you say, don’t say this.', 'What do you want to say?']);
   await say('min', ...[['One minute. Only that.', 'What if they ask why?'], ['Which bit?', 'There’s quite a lot of it.'], ['What happened.', 'It isn’t anything bad. It’s just what happened.']][k]);
   f.talked = 1; await step('evening');

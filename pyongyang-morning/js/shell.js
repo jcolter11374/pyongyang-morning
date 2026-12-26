@@ -66,14 +66,16 @@ const Game = { acts: {} };
     if (n === 3 || n === 5) s.inv.push('letter');               // Pak's letter, from act one to the roof
     if (n === 3 || n === 6) s.knows = !!(e[2] && e[2].told);     // did Bora tell Min-ho Pak's name in act two?
     if (n === 4 && e[3] && e[3].hook !== undefined) s.f.hook = e[3].hook; // did the hook on the rabbit hutch go up?
-    if (n === 6) Object.assign(s.f, { loose: (e[3] || {}).loose, house: (e[5] || {}).house });
+    if (n === 5) Object.assign(s.f, { word: (e[2] || {}).word, croc: (e[4] || {}).croc }); // what bread officially became, and who got the quilt
+    if (n === 6) Object.assign(s.f, { loose: (e[3] || {}).loose, nest: (e[3] || {}).nest, ninth: (e[3] || {}).ninth, house: (e[5] || {}).house });
     if (n === 6) for (let i = 1; i < 6; i++) s.hes += e[i] ? e[i].hes : 0; // the last page counts the whole week
     return s;
   }
   function ended(n, s) {
     save.ends[n] = { warm: s.warm, hes: s.hes || 0 };
-    if (n === 2) save.ends[2].told = s.f.told === 0;
-    if (n === 3) Object.assign(save.ends[3], { loose: s.f.loose, nest: s.f.nest, hook: s.f.hook, stone: s.inv.includes('stone') }); // the lamp left loose, and the chip of stone
+    if (n === 2) Object.assign(save.ends[2], { told: s.f.told === 0, word: s.f.word });
+    if (n === 4) save.ends[4].croc = s.f.croc;
+    if (n === 3) Object.assign(save.ends[3], { loose: s.f.loose, nest: s.f.nest, ninth: s.f.ninth, hook: s.f.hook, stone: s.inv.includes('stone') }); // the lamp left loose, and the chip of stone
     if (n === 5) Object.assign(save.ends[5], { form: s.form.min, house: s.f.house });                 // what Bora wrote about Min-ho decides who is on the roof
     if (n === 6) return keep();
     delete save.acts[n]; save.act = n + 1; now.done = true; keep();

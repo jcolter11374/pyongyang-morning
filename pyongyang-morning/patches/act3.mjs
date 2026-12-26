@@ -35,4 +35,7 @@ export default [
   ['js/game3.js', `Today you moved four thousand stones. There is electricity for this.`, `Today you moved four thousand stones, and the American imperialists moved none. There is electricity for this.`],
   ['js/tasks3.js', "if (th < .34) { th = .34; if (!down) cap('“It\\'s dropping! Hold it!”'); }", "if (th < .34) { th = .34; if (!down && !low) { low = 1; cap('“It\\'s dropping! Hold it!”'); } } if (low && th > 1) { low = 0; cap('“That\\'s it. Now let it go a bit.”'); }"],
   ['js/tasks3.js', "tight = 0, full = 0; const MAX = 3000;", "tight = 0, full = 0, low = 0; const MAX = 3000;"],
+  // Bora stands beside Min-ho, not in front of him
+  ['js/game3.js', `{ scene: 'hill', bx: 400 }`, `{ scene: 'hill', bx: 363 }`],
+  ['js/game3.js', `{ scene: 'class', night: true, bx: 625 }`, `{ scene: 'class', night: true, bx: 726 }`],
 ];

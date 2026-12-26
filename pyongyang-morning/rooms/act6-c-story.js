@@ -81,7 +81,7 @@ Object.assign(D, {
     return say('dir', 'That’s it. And off again. The off is the hard part. I had a man on Building 11 who couldn’t find the off.');
   },
   hotel() { note(S.dark ? 'The Ryugyong Hotel. They’ve turned it off. It’s the same as it was before, only you’ve seen it.' : S.f.hotel ? 'A hundred and five floors, and every guest is up!' : 'The Ryugyong Hotel. It has been nearly ready since before Mr. Oh was married. It’s resting.'); },
-  tower() { note(S.dark ? S.f.loose ? 'The torch on the Juche Tower. One of the lamps in it comes and goes. You know which one.' : 'The torch on the Juche Tower. That one stays on.' : 'The Juche Tower! One stone for every day of the Great Leader’s first seventy years.'); },
+  tower() { note((S.dark ? S.f.loose ? 'The torch on the Juche Tower. One of the lamps in it comes and goes. You know which one.' : 'The torch on the Juche Tower. That one stays on.' : 'The Juche Tower! One stone for every day of the Great Leader’s first seventy years.') + (S.f.nest === 1 ? ' There’s a nest on one of them.' : S.f.nest === 0 ? ' A magpie lives in 1962.' : '')); },
   hill() { note(S.dark ? 'The house on the hill. All of its windows are lit. You know who’s in it.' : 'The house on the hill. You have been inside. It was wonderful, and you did not notice anything.'); },
   screen() { note(S.f.screen ? 'The screen! It’s the largest in the district, so that he can see us better.' : 'It’s only a screen. It’s on the end of Building 15, where the windows were.'); },
   board() { note(S.f.hotel ? 'Building 14’s fuse board. Everything on it is off, so it’s very safe.' : 'Building 14’s fuse board. Each switch is somebody’s evening.'); }
